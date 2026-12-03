@@ -159,6 +159,11 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .lrow{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--grid);font-size:13.5px}.lrow>b{font-size:12.5px;color:var(--text-secondary)}
 .lq{margin-bottom:6px}.lq span{display:block;font-size:12px;color:var(--text-secondary)}
 .lask .lmain{font-weight:800;font-size:15px;color:var(--text-primary);margin-bottom:3px}
+.scstrip{display:flex;gap:6px;align-items:stretch;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.scs{flex:1 1 0;min-width:140px;background:var(--card,#fff);border:1px solid var(--ring,#e3e5e8);border-radius:12px;padding:10px}
+.scs.hit{border-color:#e8742a;box-shadow:inset 0 3px 0 #e8742a}
+.scn{font-weight:700;margin-bottom:4px}.scb{margin-top:8px;color:#b4531a}.scarr{align-self:center;color:#9aa3ad}
+.todo{border-left:4px solid #e8742a}.tdo{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ring,#eee)}.tdo:first-of-type{border-top:0}
 .lchip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12.5px;margin:0 4px 4px 0}
 .ldraft{margin-top:auto;padding-top:8px;font-size:11.5px;color:var(--text-secondary)}
 #stIn{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1.5px solid var(--axis);border-radius:10px;resize:vertical}
@@ -178,7 +183,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
   </div>
   <div class="tools" id="tools">
     <div class="search"><input id="q" placeholder="키워드 검색: #장기목표, 마케팅 소재, 상점…" list="kw"><datalist id="kw"></datalist><button id="go">검색</button></div>
-    <div class="filters">데이터 <select id="fScope"></select> 결과 <select id="fOut"><option value="all">전체</option><option value="pass">출시 · 흑자</option><option value="down">출시 후 매출 하락</option><option value="stop">출시 전 멈춤</option><option value="go">진행 중</option></select>
+    <div class="filters">데이터 <select id="fScope"></select> 결과 <select id="fOut"><option value="all">전체</option><option value="pass">출시 · 흑자</option><option value="down">출시 후 매출 하락</option><option value="stop">출시 전 기준 미달</option><option value="go">진행 중</option></select>
       시기 <select id="fPhase"><option value="all">전체</option><option>출시 전</option><option>출시</option><option>출시 후</option></select>
       장르 <select id="fGenre"></select> 기간 <select id="fPeriod"><option value="all">전체</option><option value="12m">최근 12개월에 끝남</option><option value="2025">2025 시작</option><option value="2026">2026 시작</option></select>
       <span class="link" id="fReset" style="display:none">필터 지우기</span></div>
@@ -186,7 +191,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
   <div class="sugg" id="sugg"></div>
 </div>
 <main>
-  <details class="notice"><summary><b>데이터 안내</b> · 화면의 프로젝트와 회의록은 과제용으로 쓴 예시예요 (슈퍼센트 내부 자료 아님) — 자세히</summary><div style="margin-top:6px">프로젝트 __REALSUM__는 <b>도구를 모르는 사람이 결과를 모른 채 쓴 회의 기록(슬랙 복사·녹음 받아쓰기·메모)</b>을 다른 AI가 포맷으로 정제하고 변환 프로그램이 규칙으로 읽은 결과예요. 멈춘 원인은 또 다른 AI가 마지막 두 회의만 보고 골랐어요. 숫자를 채우려고 규칙으로 만들어 낸 가상 프로젝트는 넣지 않았어요. 프로젝트 수가 적어서 비율이 아니라 개수로 보여 줘요.</div></details>
+  <details class="notice"><summary><b>데이터 안내</b> · 화면의 프로젝트와 회의록은 과제용으로 쓴 예시예요 (슈퍼센트 내부 자료 아님) — 자세히</summary><div style="margin-top:6px">프로젝트 __REALSUM__는 <b>도구를 모르는 사람이 결과를 모른 채 쓴 회의 기록(슬랙 복사·녹음 받아쓰기·메모)</b>을 다른 AI가 포맷으로 정제하고 변환 프로그램이 규칙으로 읽은 결과예요. 기준 미달 원인은 또 다른 AI가 마지막 두 회의만 보고 골랐어요. 숫자를 채우려고 규칙으로 만들어 낸 가상 프로젝트는 넣지 않았어요. 프로젝트 수가 적어서 비율이 아니라 개수로 보여 줘요.</div></details>
   <div id="view"></div>
 </main>
 <div class="tip" id="tip"></div>
@@ -237,7 +242,7 @@ function scatter(ps,fx,fy,lx,ly,thx,thy,w=560,h=330){ const pts=ps.filter(p=>fx(
   if(thy!=null) s+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(thy)}" y2="${Y(thy)}" stroke="#999" stroke-dasharray="4 4"/><text x="${w-pad.r-4}" y="${Y(thy)-4}" font-size="10.5" text-anchor="end" fill="var(--text-secondary)">기준 ${thy}</text>`;
   s+=`<text x="${(w)/2}" y="${h-6}" font-size="11.5" text-anchor="middle" fill="var(--text-secondary)">${lx}</text><text x="12" y="${h/2}" font-size="11.5" text-anchor="middle" fill="var(--text-secondary)" transform="rotate(-90 12 ${h/2})">${ly}</text>`;
   pts.forEach(p=>{ const c=passed(p)?'var(--s-pass)':'var(--s-stop)';
-    s+=`<circle cx="${X(fx(p))}" cy="${Y(fy(p))}" r="${p.real?8:6}" fill="${c}" stroke="#fff" stroke-width="2" style="cursor:pointer" data-pid="${p.id}" data-tip="<b>${esc(p.name)}</b><br>${esc(p.genre)} · ${passed(p)?'끝까지 통과':esc(p.stopName)+' 단계에서 멈춤'}<br>${lx} ${fx(p)} · ${ly} ${fy(p)}"/>`;
+    s+=`<circle cx="${X(fx(p))}" cy="${Y(fy(p))}" r="${p.real?8:6}" fill="${c}" stroke="#fff" stroke-width="2" style="cursor:pointer" data-pid="${p.id}" data-tip="<b>${esc(p.name)}</b><br>${esc(p.genre)} · ${passed(p)?'끝까지 통과':esc(p.stopName)+' 단계 기준 미달'}<br>${lx} ${fx(p)} · ${ly} ${fy(p)}"/>`;
     if(p.real) s+=`<text x="${X(fx(p))+10}" y="${Y(fy(p))+4}" font-size="11.5" font-weight="700" fill="var(--text-primary)">${esc(p.name.replace('Project ',''))}</text>`; });
   return s+'</svg>'; }
 
@@ -298,7 +303,7 @@ function ovView(){ const ps=projects(), rows=meetingRows(ps), ss=sentences(ps), 
     <div><div class="card"><h3>이 결과가 어떻게 나왔나</h3><div class="sub">원문 한 줄부터 화면 숫자까지</div>
       <div class="how"><div><b>① 원문</b><span>슬랙 복사·녹음 받아쓰기·메모 ${raws.length}개</span></div><i>→</i><div><b>② AI 정제</b><span>정해진 포맷으로 (결정·숫자·약속·질문)</span></div><i>→</i><div><b>③ 규칙 변환</b><span>12칸 값 → 위험 조건, 문장 → 키워드</span></div><i>→</i><div><b>④ 집계</b><span>날짜·시기·프로젝트별</span></div></div>
       <div class="small" style="margin-top:8px"><span class="link" id="ovPP">회의 하나를 골라 줄 단위로 따라가 보기 →</span></div></div>
-     <div class="card"><h3>매출 공식으로 본 멈춘 이유</h3><div class="sub">끝난 프로젝트 ${done.length}개 · 이익 = 설치 수 × (LTV − CPI)</div>
+     <div class="card"><h3>매출 공식으로 본 기준 미달 이유</h3><div class="sub">끝난 프로젝트 ${done.length}개 · 이익 = 설치 수 × (LTV − CPI)</div>
       <table class="t">${lv.map(l=>`<tr><td><b>${esc(l.name)}</b> <span class="small muted">${esc(l.metric)}</span></td><td style="width:35%"><div class="hb"><i style="background:var(--critical);width:${l.n/Math.max(1,...lv.map(x=>x.n))*100}%"></i></div></td><td style="text-align:right"><b>${l.n}</b>개</td></tr>`).join('')}</table>
       <div class="small" style="margin-top:6px"><span class="link" id="ovRev">매출 관점 자세히 →</span></div></div>
 </div></div>
@@ -311,7 +316,7 @@ function ovView(){ const ps=projects(), rows=meetingRows(ps), ss=sentences(ps), 
 const EARLY=['아이디어','기획'];
 const TAG_CAUSE={'#장기목표':['장기 목표 부족'],'#콘텐츠분량':['콘텐츠 소진','출시 후 콘텐츠 소진'],'#마케팅장면':['마케팅 소재-게임 불일치'],'#게임속광고':['게임 속 광고 피로'],'#보상형광고':['수익화 동선 약함'],
   '#마케팅소재':['마케팅 소재 확장 한계','마케팅 소재 피로(CPI 상승)'],'#매출':['인앱 수익 약함','수익화 동선 약함'],'#수익성':['수익화 동선 약함','인앱 수익 약함','확장 시 효율 하락'],'#핵심기능':['첫 재미 지연','조작·난이도'],'#아이디어':['테마 매력 약함','유사작 과다'],'#컨셉테스트':['테마 매력 약함','유사작 과다']};
-const outc=p=>p.ongoing?'진행 중':p.stop<5?`${p.stopName}에서 멈춤`:p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과';
+const outc=p=>p.ongoing?'진행 중':p.stop<5?`${p.stopName} 기준 미달`:p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과';
 const outBad=p=>!p.ongoing&&(p.stop<5||p.live==='매출 하락');
 const stageOf=(p,no)=>(p.meetings.find(m=>m.no===no)||{}).stage||'';
 function earlySignals(p){ const out=[]; p.sentences.forEach(s=>{ if(!EARLY.includes(stageOf(p,s.meeting))) return; if(!(s.signal==='위험'||s.signal==='확인 중'||s.signal==='확인 필요'||s.kind==='질문')) return;
@@ -337,9 +342,9 @@ function idView(){ const ps=projects(), reals=ps.filter(p=>p.real), sig=ps.flatM
   const cands=reals.flatMap(p=>candidates(p).map(c=>({...c,p}))), sel=cands.filter(c=>c.sel);
   const cur=reals.find(p=>p.id===IDP)||reals.find(outBad)||reals[0]; if(cur) IDP=cur.id; const mine=cur?earlySignals(cur):[];
   const sb=k=>`<span class="badge ${k==='실제 원인이 됨'?'b-risk':k==='고침'?'b-fix':k==='아직 모름'?'b-stop':'b-neu'}">${k}</span>`;
-  $('#view').innerHTML=`<div class="card"><h3>아이디어 추적 — 초기 회의에서 나온 것이 나중에 어떻게 됐나</h3><div class="sub">지표만 보면 "D7이 낮아서 멈췄다"까지는 누구나 알아요. 이 화면은 그 앞을 봐요: <b>아이디어·기획 회의에서 나온 후보·결정·우려</b>가 몇 달 뒤 실제 결과와 어떻게 이어졌는지</div>
+  $('#view').innerHTML=`<div class="card"><h3>아이디어 추적 — 초기 회의에서 나온 것이 나중에 어떻게 됐나</h3><div class="sub">지표만 보면 "D7이 낮아서 기준을 못 넘었다"까지는 누구나 알아요. 이 화면은 그 앞을 봐요: <b>아이디어·기획 회의에서 나온 후보·결정·우려</b>가 몇 달 뒤 실제 결과와 어떻게 이어졌는지</div>
     <div class="kpis" style="margin:8px 0 0">
-     <div class="kpi"><div class="l">멈췄거나 매출이 꺾인 프로젝트 중<br>원인이 초기 회의에 이미 나왔던 비율</div><div class="n">${bad.length<5?'<span style="font-size:20px">표본 부족</span>':Math.round(foretold.length/bad.length*100)+'%'}</div><div class="s">${foretold.length} / ${bad.length}개 · 95% 범위 ${Math.round(wilson(foretold.length,bad.length)[0]*100)}~${Math.round(wilson(foretold.length,bad.length)[1]*100)}% (${grade(bad.length)[0]})<br>이 프로젝트들에 쓴 UA비 <b>${money(foretold.reduce((a,p)=>a+(p.ua||0),0))}</b> · 팀 기간 <b>${foretold.reduce((a,p)=>a+(p.weeks||0),0)}주</b></div></div>
+     <div class="kpi"><div class="l">기준을 못 넘었거나 매출이 꺾인 프로젝트 중<br>원인이 초기 회의에 이미 나왔던 비율</div><div class="n">${bad.length<5?'<span style="font-size:20px">표본 부족</span>':Math.round(foretold.length/bad.length*100)+'%'}</div><div class="s">${foretold.length} / ${bad.length}개 · 95% 범위 ${Math.round(wilson(foretold.length,bad.length)[0]*100)}~${Math.round(wilson(foretold.length,bad.length)[1]*100)}% (${grade(bad.length)[0]})<br>이 프로젝트들에 쓴 UA비 <b>${money(foretold.reduce((a,p)=>a+(p.ua||0),0))}</b> · 팀 기간 <b>${foretold.reduce((a,p)=>a+(p.weeks||0),0)}주</b></div></div>
      <div class="kpi"><div class="l">초기 회의의 우려·위험 결정</div><div class="n">${fin.length}건</div><div class="s">끝난 프로젝트 기준 · 진행 중 ${sig.length-fin.length}건은 제외</div></div>
      <div class="kpi"><div class="l">그 뒤 어떻게 됐나</div><div class="n" style="font-size:19px;line-height:1.5">실제 원인 ${cnt('실제 원인이 됨')} · 고침 ${cnt('고침')} · 지나감 ${cnt('문제 없이 지나감')}</div><div class="s">초기 우려의 ${fin.length?Math.round(cnt('문제 없이 지나감')/fin.length*100):0}%는 문제 없이 지나감 → "나왔었다"가 곧 "막을 수 있었다"는 아님</div></div>
      <div class="kpi"><div class="l">초기 아이디어 후보</div><div class="n">${cands.length}개</div><div class="s">컨셉테스트 통과 ${cands.filter(c=>c.pass).length} · 개발로 간 ${sel.length} · 그중 흑자 ${sel.filter(c=>c.p.live==='흑자 유지').length}</div></div></div>
@@ -347,20 +352,20 @@ function idView(){ const ps=projects(), reals=ps.filter(p=>p.real), sig=ps.flatM
    <div class="card"><h3>아이디어 후보 장부</h3><div class="sub">아이디어 회의에 올라온 후보마다: 컨셉테스트 숫자 → 선정 여부 → 만든 뒤 최종 결과 · 실제 변환 프로젝트만 · 기준 CTR ≥ 2 · IPM ≥ 40 · CPI ≤ 0.60</div>
     <table class="t"><tr><th>아이디어 회의</th><th>후보</th><th>CTR</th><th>IPM</th><th>CPI</th><th>컨셉테스트</th><th>그 뒤</th><th>최종 결과</th></tr>
     ${cands.map(c=>`<tr style="${c.sel?'':'color:#888'}"><td class="small">${esc(c.p.name.replace('Project ',''))} #${String(c.m).padStart(2,'0')} · ${esc(c.date)}</td><td><b>${esc(c.name)}</b></td><td>${c.CTR??'-'}</td><td>${c.IPM??'-'}</td><td>${c.CPI!=null?'$'+c.CPI:'-'}</td><td><span class="badge ${c.pass?'b-fix':'b-neu'}">${c.pass?'통과':'미달'}</span></td><td>${c.sel?'<b>개발</b>':c.pass?'통과했지만 드랍':'드랍'}</td><td>${c.sel?`<span class="badge ${outBad(c.p)?'b-risk':c.p.ongoing?'b-stop':'b-fix'}">${esc(outc(c.p))}</span> <span class="small muted">${esc(c.p.causes.slice(0,2).join(', '))}</span>`:'<span class="small muted">만들지 않음</span>'}</td></tr>`).join('')||'<tr><td colspan="8" class="muted small">컨셉테스트 숫자가 있는 회의 없음</td></tr>'}</table>
-    <div class="small muted" style="margin-top:6px">읽는 법: 컨셉테스트를 <b>통과한 아이디어도 ${sel.length}개 중 ${sel.filter(c=>outBad(c.p)).length}개는 그 뒤에 멈췄어요</b> → 아이디어가 나빠서가 아니라 그 뒤 회의의 결정에서 갈렸다는 뜻. 아래 표가 그 결정들이에요</div></div>
+    <div class="small muted" style="margin-top:6px">읽는 법: 컨셉테스트를 <b>통과한 아이디어도 ${sel.length}개 중 ${sel.filter(c=>outBad(c.p)).length}개는 그 뒤에 기준을 못 넘었어요</b> → 아이디어가 나빠서가 아니라 그 뒤 회의의 결정에서 갈렸다는 뜻. 아래 표가 그 결정들이에요</div></div>
    <div class="grid2">
     <div class="card"><h3>초기 회의에 이 주제가 나오면, 실제로 원인이 됐나</h3><div class="sub">아이디어·기획 회의의 우려·위험 결정 → 끝난 뒤 채점 (가상 포함 · 표본 등급 표시)</div>
      <table class="t"><tr><th>초기 회의 주제</th><th>나온 횟수</th><th>실제 원인이 됨</th><th></th><th>중간에 고침</th><th>등급</th></tr>
      ${rows.map(([t,v])=>`<tr><td><span class="word" data-kw="${esc(t)}" style="font-size:12.5px">${esc(t)}</span></td><td>${v.n} <span class="small muted">· ${v.ps.size}개 프로젝트</span></td><td><b>${Math.round(v.hit/v.n*100)}%</b></td><td style="width:22%"><div class="hb"><i style="background:var(--critical);width:${v.hit/v.n*100}%"></i></div></td><td>${Math.round(v.fix/v.n*100)}%</td><td><span class="badge ${grade(v.n)[1]}">${grade(v.n)[0]}</span></td></tr>`).join('')}</table></div>
-    <div class="card"><h3>반대로: 멈춘 원인이 초기 회의에 나왔었나</h3><div class="sub">초기에 한 번도 안 나온 원인 = 회의에서 미리 물어봐야 할 사각지대</div>
-     <table class="t"><tr><th>멈춘 원인</th><th>프로젝트</th><th>초기 회의에 나옴</th><th></th></tr>
+    <div class="card"><h3>반대로: 기준 미달 원인이 초기 회의에 나왔었나</h3><div class="sub">초기에 한 번도 안 나온 원인 = 회의에서 미리 물어봐야 할 사각지대</div>
+     <table class="t"><tr><th>기준 미달 원인</th><th>프로젝트</th><th>초기 회의에 나옴</th><th></th></tr>
      ${Object.entries(causeAll).sort((a,b)=>b[1].n-a[1].n).map(([c,v])=>`<tr><td>${esc(c)}</td><td>${v.n}</td><td><b>${v.early}</b> / ${v.n}</td><td style="width:30%"><div class="hb"><i style="width:${v.early/v.n*100}%"></i></div></td></tr>`).join('')}</table></div></div>
    <div class="card"><h3>프로젝트별로 따라가기</h3><div class="sub">초기 회의에서 나온 말 → 그 뒤 회의 → 최종 결과 · 실제 변환 프로젝트</div>
     <div class="mbar">${reals.map(p=>`<button class="${p.id===IDP?'on':''}" data-idp="${p.id}">${esc(p.name.replace('Project ',''))} <span class="small" style="opacity:.7">${esc(outc(p))}</span></button>`).join('')}</div>
     ${cur?`<div class="small" style="margin-bottom:6px"><b>${esc(cur.name)}</b> · ${esc(cur.genre)} · <span class="link" data-pid="${cur.id}">전체 회의 흐름 보기</span> · 최종 결과 <span class="badge ${outBad(cur)?'b-risk':cur.ongoing?'b-stop':'b-fix'}">${esc(outc(cur))}</span> ${cur.causes.map(c=>`<span class="badge b-risk">${esc(c)}</span>`).join(' ')}</div>
     <table class="t"><tr><th style="width:38%">초기 회의에서 나온 것</th><th style="width:12%">채점</th><th>그 뒤에 무슨 일이</th></tr>
     ${mine.map(x=>`<tr><td><span class="small muted">#${String(x.s.meeting).padStart(2,'0')} ${esc(x.s.date)} · ${esc(stageOf(cur,x.s.meeting))} · ${x.s.kind==='질문'?'열린 질문':'결정'}</span><br>${esc(x.s.text)}<div>${x.s.stags.map(t=>`<span class="word" data-kw="${esc(t)}" style="font-size:11.5px">${esc(t)}</span>`).join(' ')} <span class="link small" data-raw="${x.s.meeting}" data-rawp="${cur.id}">원문 보기</span></div></td>
-      <td>${sb(x.status)}</td><td class="small">${x.status==='실제 원인이 됨'?`최종 원인 <b>${esc(x.hitCause.join(', '))}</b>${x.ev?`<div class="muted" style="margin-top:3px">#${String(x.ev.meeting).padStart(2,'0')} ${esc(x.ev.date)} ${esc(x.ev.text.slice(0,110))}</div>`:''}`:x.fixed?`#${String(x.fixed.meeting).padStart(2,'0')} ${esc(x.fixed.date)} ${esc(x.fixed.text.slice(0,120))}`:x.status==='아직 모름'?'진행 중 — 다음 회의 아젠다에서 추적':'이 주제로 멈추지 않음'}</td></tr>`).join('')||'<tr><td colspan="3" class="muted small">초기 회의의 우려·위험 결정 없음</td></tr>'}</table>`:''}</div>`;
+      <td>${sb(x.status)}</td><td class="small">${x.status==='실제 원인이 됨'?`최종 원인 <b>${esc(x.hitCause.join(', '))}</b>${x.ev?`<div class="muted" style="margin-top:3px">#${String(x.ev.meeting).padStart(2,'0')} ${esc(x.ev.date)} ${esc(x.ev.text.slice(0,110))}</div>`:''}`:x.fixed?`#${String(x.fixed.meeting).padStart(2,'0')} ${esc(x.fixed.date)} ${esc(x.fixed.text.slice(0,120))}`:x.status==='아직 모름'?'진행 중 — 다음 회의 아젠다에서 추적':'이 주제로 기준 미달이 이어지지 않음'}</td></tr>`).join('')||'<tr><td colspan="3" class="muted small">초기 회의의 우려·위험 결정 없음</td></tr>'}</table>`:''}</div>`;
   document.querySelectorAll('[data-idp]').forEach(b=>b.onclick=()=>{ IDP=b.dataset.idp; idView(); });
   bindTips($('#view')); bindCommon(); }
 
@@ -409,7 +414,7 @@ function ideaAnalysis(p){ const {W,e}=splitWords(p), H=P.filter(x=>!x.user&&!x.o
   if(cs.length) L.push(`후보 <b>${cs.length}개</b> 중 <b>${cs.filter(c=>c.pass).length}개</b>가 컨셉테스트 통과${sel?` → <b>${esc(sel.name)}</b> 선정 (IPM ${sel.IPM??'-'}, CPI ${sel.CPI!=null?'$'+sel.CPI:'-'}${sel.IPM!=null&&sel.IPM<45?' · 기준을 겨우 넘긴 수준':''})`:cs.some(c=>c.pass)?'':' → <b>전부 미달</b>, 아이디어 자체가 시장에서 반응이 약했어요'}`);
   else L.push('컨셉테스트 숫자가 회의록에 없어요 — 아이디어가 시장에서 통하는지 확인 없이 출발했을 수 있어요');
   L.push(conds.length?`시작 전에 이미 <b>위험 조건 ${conds.length}개</b>를 안고 출발: ${conds.map(c=>{ const s=e.find(x=>x.signal==='위험'&&x.conds.includes(c)); return `${esc(D.conds[c])}${s?` <span class="muted">(#${String(s.meeting).padStart(2,'0')} ${esc(factsOf(p,s).join(', '))})</span>`:''}`; }).join(' · ')}`:'시작 전 결정에서는 위험 조건에 걸린 것이 없었어요');
-  if(worst) L.push(`그중 '${esc(D.conds[worst.c])}'는 과거 같은 조건 ${worst.st.n}개 중 <b>${Math.round(worst.st.k/worst.st.n*100)}%</b>가 ${D.condStage[worst.c]===5?'출시 후 매출 하락':esc(stageName(D.condStage[worst.c]))+'에서 멈춤'} (${grade(worst.st.n)[0]})`);
+  if(worst) L.push(`그중 '${esc(D.conds[worst.c])}'는 과거 같은 조건 ${worst.st.n}개 중 <b>${Math.round(worst.st.k/worst.st.n*100)}%</b>가 ${D.condStage[worst.c]===5?'출시 후 매출 하락':esc(stageName(D.condStage[worst.c]))+' 기준 미달'} (${grade(worst.st.n)[0]})`);
   L.push(qs.length?(stillOpen?`열린 질문 <b>${qs.length}개</b> 중 <b>${stillOpen}개</b>는 ${p.ongoing?'아직 답이 없어요':'끝까지 답 없이 갔어요'}`:`열린 질문 <b>${qs.length}개</b>는 나중에 모두 답이 났어요${a&&a.risky.filter(q=>isEarly(stageOf(p,q.meeting))).length?` — 다만 <b>${a.risky.filter(q=>isEarly(stageOf(p,q.meeting))).length}개</b>는 위험 조건에 걸리는 값으로 정해졌어요`:''}`):'시작 전에 남긴 열린 질문이 없어요 — 걱정이 없었다기보다 기록이 없었을 수 있어요');
   const verdict=!cs.some(c=>c.pass)&&cs.length?['아이디어 단계에서 이미 어려웠음','no']:conds.length>=3?['시작 전부터 위험을 여러 개 안고 출발','no']:conds.length?['시작 전에 위험 신호가 일부 있었음','mid']:['시작 전에는 큰 위험이 보이지 않음','ok'];
   return {W:W.e,L,verdict,conds}; }
@@ -470,9 +475,9 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
   const rows=GATE.filter(g=>m[g[0]]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), words=wordItems(p.sentences), topR=words.filter(o=>o.sig==='위험')[0];
-  const stopPh=p.stop<5?`${esc(p.stopName)} 단계에서 멈춘`:'출시 후 매출이 꺾인';
+  const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
   const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>지금까지 위험 신호 ${risks.length}건</em>${fixed.length?`, 고친 것 ${fixed.length}건`:''}`:bad?(hit.length?`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의에 이미 나와 있었다`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의에 보이지 않았다`):`${esc(nm)}, <em>출시 후 흑자</em>`;
-  const lead=[`${esc(p.start)}부터 회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`, bad?`멈춘 원인은 ${p.causes.slice(0,3).map(esc).join(', ')||'기록 없음'}.`:p.ongoing?`지금은 ${esc(p.meetings.length?p.meetings[p.meetings.length-1].stage:'')} 단계예요.`:'게이트 숫자를 모두 넘겨 출시했고 회수까지 확인했어요.', fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>`${esc(r.name)} ${r.disp}`).join(', ')}.`:(rows.length?'회의에 나온 게이트 숫자는 모두 기준을 넘었어요.':''), hit.length?`${hitC.map(esc).join(', ')} 이야기는 ${esc(first.s.date)} ${esc(stageOf(p,first.s.meeting))} 회의에서 처음 나왔어요.`:''].filter(Boolean).join(' ');
+  const lead=[`${esc(p.start)}부터 회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`, bad?`기준 미달 원인은 ${p.causes.slice(0,3).map(esc).join(', ')||'기록 없음'}.`:p.ongoing?`지금은 ${esc(p.meetings.length?p.meetings[p.meetings.length-1].stage:'')} 단계예요.`:'게이트 숫자를 모두 넘겨 출시했고 회수까지 확인했어요.', fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>`${esc(r.name)} ${r.disp}`).join(', ')}.`:(rows.length?'회의에 나온 게이트 숫자는 모두 기준을 넘었어요.':''), hit.length?`${hitC.map(esc).join(', ')} 이야기는 ${esc(first.s.date)} ${esc(stageOf(p,first.s.meeting))} 회의에서 처음 나왔어요.`:''].filter(Boolean).join(' ');
   const kinds={}; p.meetings.forEach(x=>{ if(x.kind) kinds[x.kind]=(kinds[x.kind]||0)+1; });
   const kp=[]; const K=(l,v,u,s,hot)=>kp.push(`<div class="bk"><div class="l">${l}</div><div class="v ${hot?'hot':''}">${v}<span>${u}</span></div><div class="s">${s}</div></div>`);
   rows.slice().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)).slice(0,4).forEach(r=>K(esc(r.name),r.name==='LTV ÷ CPI'?r.ratio.toFixed(2):r.disp.replace(/[%$분]/g,''),r.name==='LTV ÷ CPI'?'배':(r.disp.match(/[%분]/)||[r.disp.startsWith('$')?'$':''])[0],`기준 ${r.bar} · ${r.ok?'통과':'<b>미달</b>'}`,!r.ok));
@@ -499,7 +504,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
    ${sec('02',hit.length?`${hitC.slice(0,2).map(esc).join('·')} 이야기는 ${esc(first.s.date.slice(5).replace('-','월 '))}일 ${esc(stageOf(p,first.s.meeting))} 회의에서 이미 나왔다`:es.length?`초기 회의의 우려 ${es.length}건 — ${p.ongoing?'아직 결과를 모른다':'실제 원인이 된 것은 없었다'}`:'초기 회의에는 위험으로 잡힌 결정이 없었다','선은 회의가 지나며 쌓인 "아직 안 풀린 위험 신호" 수예요. 주황 점은 새 위험이 나온 회의, 파란 점은 위험을 고친 회의.')}
    <div class="grid2"><div class="card"><h3>풀리지 않은 위험 신호, 회의별</h3><div class="sub">회의 ${p.meetings.length}번 ${p.real?'· 점을 누르면 그 회의의 원문':''}</div>${sigLine(p)}</div>
     <div class="card"><h3>초기 회의에서 나온 것 → 그 뒤</h3><div class="sub">아이디어·기획 회의의 우려와 위험 결정 ${es.length}건</div>${es.length?`<table class="t"><tr><th>초기 회의에서 나온 말</th><th>결과</th></tr>${es.slice(0,6).map(x=>`<tr><td><span class="small muted">#${String(x.s.meeting).padStart(2,'0')} ${esc(x.s.date)}</span> ${esc(clean(x.s.text).slice(0,70))}</td><td><span class="badge ${x.status==='실제 원인이 됨'?'b-risk':x.status==='고침'?'b-fix':x.status==='아직 모름'?'b-stop':'b-neu'}">${x.status}</span></td></tr>`).join('')}</table>`:'<div class="muted small">없음</div>'}</div></div>
-   <div class="bcall">${hit.length?`초기 회의의 우려·위험 결정 <b>${es.length}건</b> 중 <b>${hit.length}건</b>이 실제 멈춘 원인(${hitC.map(esc).join(', ')})으로 이어졌어요. 중간에 고친 것은 <b>${es.filter(x=>x.status==='고침').length}건</b>.`:p.ongoing?`지금까지 위험 조건 <b>${p.flags.length}개</b>가 걸려 있어요. 아래 '과거 프로젝트'에서 같은 조건이 어떻게 끝났는지 볼 수 있어요.`:bad?'이 프로젝트를 멈추게 한 원인은 초기 회의 기록에서 찾을 수 없었어요. 다음 프로젝트의 초기 회의에서 미리 물어볼 질문 후보예요.':`초기 회의의 우려 <b>${es.length}건</b> 가운데 멈춘 원인이 된 것은 없었어요.`}</div>
+   <div class="bcall">${hit.length?`초기 회의의 우려·위험 결정 <b>${es.length}건</b> 중 <b>${hit.length}건</b>이 실제 기준 미달 원인(${hitC.map(esc).join(', ')})으로 이어졌어요. 중간에 고친 것은 <b>${es.filter(x=>x.status==='고침').length}건</b>.`:p.ongoing?`지금까지 위험 조건 <b>${p.flags.length}개</b>가 걸려 있어요. 아래 '과거 프로젝트'에서 같은 조건이 어떻게 끝났는지 볼 수 있어요.`:bad?'이 프로젝트를 기준을 못 넘게 한 원인은 초기 회의 기록에서 찾을 수 없었어요. 다음 프로젝트의 초기 회의에서 미리 물어볼 질문 후보예요.':`초기 회의의 우려 <b>${es.length}건</b> 가운데 기준 미달 원인이 된 것은 없었어요.`}</div>
    ${quotes.length?`<h4 class="bh4">회의에서 실제로 나온 말</h4><div class="bquotes">${quotes.map(s=>`<div class="${s.signal==='위험'?'r':s.signal==='해결'?'f':''}" ${p.real?`data-raw="${s.meeting}" data-rawp="${p.id}"`:''}>"${esc(clean(s.text).slice(0,110))}"<span>#${String(s.meeting).padStart(2,'0')} ${esc(stageOf(p,s.meeting))} · ${esc(s.date)} · ${s.signal==='해결'?'고침':s.signal}</span></div>`).join('')}</div>`:''}
 
    ${sec('03',`${SP.I.verdict[0]} → ${SP.R.verdict[0]}`,'키워드를 둘로 나눴어요. 왼쪽은 만들기 전(아이디어·기획) 회의에서 나온 말, 오른쪽은 만든 뒤 회의의 말과 숫자예요. 아이디어 단계에서 이미 잘못 출발했는지, 결과에서 새로 드러났는지를 따로 봐요.')}
@@ -507,7 +512,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
    ${SP.R.bridge.length?`<div class="bcall">시작 전 회의에서 우려로 나왔던 <b>${SP.R.bridge.slice(0,5).map(esc).join(' · ')}</b> 이야기가 결과 단계에서 다시 위험으로 나왔어요. 시작 전에 이미 보였던 문제예요.</div>`:''}
 
    ${sec('04',p.ongoing?'같은 결정을 했던 과거 프로젝트는 이렇게 끝났다':'다음 프로젝트가 가져갈 것',p.ongoing?'지금 이 프로젝트에 걸린 위험 조건과, 같은 조건이었던 끝난 프로젝트의 결과예요. 하지 말라는 판정이 아니라 회의에서 같이 볼 근거예요.':'답 없이 끝난 질문, 살릴 것, 그리고 같은 조건이었던 다른 프로젝트.')}
-   <div class="grid2"><div>${past.slice(0,4).map(x=>`<div class="bins"><div class="k">${x.c} · 과거 같은 조건 ${x.st.n}개 (${grade(x.st.n)[0]})</div><b>${esc(D.conds[x.c])} → ${x.st.n?Math.round(x.st.k/x.st.n*100):0}%가 ${x.si===5?'출시 후 매출 하락':esc(stageName(x.si))+'에서 멈춤'}</b><div class="s">조건이 없던 ${x.st.n0}개는 ${x.st.n0?Math.round(x.st.k0/x.st.n0*100):0}%${x.ex?` · 예: <span class="link" data-pid="${x.ex.id}">${esc(x.ex.name.replace('Project ',''))}</span> (${esc(outc(x.ex))})`:''}</div></div>`).join('')||'<div class="bins"><b>걸린 위험 조건이 없어요</b><div class="s">12칸 값이 모두 안전한 쪽이에요</div></div>'}</div>
+   <div class="grid2"><div>${past.slice(0,4).map(x=>`<div class="bins"><div class="k">${x.c} · 과거 같은 조건 ${x.st.n}개 (${grade(x.st.n)[0]})</div><b>${esc(D.conds[x.c])} → ${x.st.n?Math.round(x.st.k/x.st.n*100):0}%가 ${x.si===5?'출시 후 매출 하락':esc(stageName(x.si))+' 기준 미달'}</b><div class="s">조건이 없던 ${x.st.n0}개는 ${x.st.n0?Math.round(x.st.k0/x.st.n0*100):0}%${x.ex?` · 예: <span class="link" data-pid="${x.ex.id}">${esc(x.ex.name.replace('Project ',''))}</span> (${esc(outc(x.ex))})`:''}</div></div>`).join('')||'<div class="bins"><b>걸린 위험 조건이 없어요</b><div class="s">12칸 값이 모두 안전한 쪽이에요</div></div>'}</div>
     <div>${a.open.length?`<div class="bins q"><div class="k">${p.ongoing?'다음 회의에서 볼 것':'답 없이 끝난 질문'} ${a.open.length}개</div>${a.open.slice(0,4).map(q=>`<div class="s" style="color:#1c2733">· ${esc(q.text)}</div>`).join('')}</div>`:''}
      ${a.promises.length?`<div class="bins q"><div class="k">약속 ${a.promises.length}개가 조건을 충족</div>${a.promises.slice(0,3).map(c=>`<div class="s" style="color:#1c2733">· ${esc(c.action)} <span class="muted">— ${c.done?'조치함 '+esc(c.done.id):'조치 기록 없음'}</span></div>`).join('')}</div>`:''}
      ${reuse.length?`<div class="bins q"><div class="k">살릴 것</div>${reuse.map(s=>`<div class="s" style="color:#1c2733">· ${esc(clean(s.text).slice(0,90))}</div>`).join('')}</div>`:''}</div></div>
@@ -561,7 +566,7 @@ function showWord2(w,ps){ const rows=ps.flatMap(p=>ideaCorpus(p).filter(l=>(l.te
 function kwRuleBox(){ return `<details class="rulebox"><summary><b>키워드는 어떻게 뽑았나</b> — 눌러서 보기</summary>
    <table class="t" style="margin-top:8px"><tr><th>무엇</th><th>기준</th><th>가져온 방식</th></tr>
     <tr><td><b>아이디어 단계 키워드</b></td><td>단계가 <b>아이디어·기획</b>인 회의의 결정·열린 질문·메모 문장에서, 아래 <b>게임 회의 용어 목록</b>에 있는 말을 셈 (한 문장에 같은 말은 1번). 좋다·나쁘다는 판단하지 않음</td><td class="small">Gong 트래커(찾을 말을 미리 정해 두고 셈) · 도메인 용어 사전</td></tr>
-    <tr><td><b>실패 판정</b></td><td>프로젝트가 끝날 때 기록된 결과: 시장성·첫인상·지속성·수익성·확장성에서 멈춤, 또는 출시 후 매출 하락</td><td class="small">퍼블리셔 단계 게이트(Voodoo·Supersonic 테스트 단계)</td></tr>
+    <tr><td><b>실패 판정</b></td><td>프로젝트가 끝날 때 기록된 결과: 시장성·첫인상·지속성·수익성·확장성 기준 미달, 또는 출시 후 매출 하락</td><td class="small">퍼블리셔 단계 게이트(Voodoo·Supersonic 테스트 단계)</td></tr>
     <tr><td><b>실패 원인과 같은 주제</b> (주황)</td><td>그 말이 이 프로젝트의 실패 원인 용어와 겹칠 때. 예: 원인 '장기 목표 부족' ↔ 도감·장기 목표·수집</td><td class="small">포스트모템 원인 분류(Washburn 2016, Politowski 2020)</td></tr>
     <tr><td><b>공통 키워드</b></td><td>실패 프로젝트 <b>2개 이상</b>의 아이디어 단계에 나온 말. 글자 크기 = 그 말이 나온 실패 프로젝트 수. 성공·진행 중 프로젝트에도 나왔으면 회색 (모두가 쓰는 말이라 덜 의미 있음)</td><td class="small">썸트렌드 비교 분석(두 집단의 키워드 비교) · 문서 빈도(여러 문서 중 몇 개에 나왔나)</td></tr></table>
    <div class="small" style="margin-top:8px"><b>게임 회의 용어 목록</b> (${LEXLIST.length}개): ${LEXLIST.map(esc).join(' · ')}</div>
@@ -570,12 +575,12 @@ function kwRuleBox(){ return `<details class="rulebox"><summary><b>키워드는 
 /* ── ① 프로젝트 목록 ── */
 function listView(){ const ps=P.slice().sort((a,b)=>(b.meetings.length?b.meetings[b.meetings.length-1].date:'').localeCompare(a.meetings.length?a.meetings[a.meetings.length-1].date:''));
   const bad=ps.filter(outBad).length;
-  $('#view').innerHTML=`<div class="brief"><div class="bsec" style="margin-top:8px"><span>지난 프로젝트 기록</span><h2>프로젝트 ${ps.length}개 — 멈춤·매출 하락 ${bad}개, 흑자 ${ps.filter(p=>p.live==='흑자 유지').length}개, 진행 중 ${ps.filter(p=>p.ongoing).length}개</h2></div>
+  $('#view').innerHTML=`<div class="brief"><div class="bsec" style="margin-top:8px"><span>지난 프로젝트 기록</span><h2>프로젝트 ${ps.length}개 — 기준 미달·매출 하락 ${bad}개, 흑자 ${ps.filter(p=>p.live==='흑자 유지').length}개, 진행 중 ${ps.filter(p=>p.ongoing).length}개</h2></div>
    <p class="blead">프로젝트마다 무엇이 잘못됐는지 회의록에서 찾은 기록이에요. 교훈 카드(① 새 프로젝트 시작 전)의 근거를 확인하는 곳이에요. 프로젝트를 누르면 리포트가 열려요.</p>
    <div class="plist">${ps.map(p=>{ const pr=problems(p), ea=pr.filter(x=>x.early).length; return `<div class="pcard" data-pid="${p.id}"><div class="top"><b>${esc(p.name.replace('Project ',''))}</b><span class="badge ${outBad(p)?'b-risk':p.ongoing?'b-stop':'b-fix'}">${esc(outc(p))}</span></div>
      <div class="small muted">${p.blind?'<span class="badge b-stop">블라인드 시험</span> ':''}${esc(p.genre)} · 회의 ${p.meetings.length}번 · ${esc(p.meetings[0]?p.meetings[0].date:'')} ~ ${esc(p.meetings.length?p.meetings[p.meetings.length-1].date.slice(5):'')}${p.user?' · 직접 입력':''}</div>
-     <div class="why">${pr.length?pr.map(x=>`<span class="bchg no">${esc(x.c)}</span>`).join(' '):p.ongoing?`<span class="bchg ok">문제가 됐던 결정 ${p.flags.length}개</span>`:'<span class="bchg ok">멈춘 원인 없음</span>'}</div>
-     <div class="small" style="margin-top:6px">${pr.length?(ea?`이 중 <b>${ea}개</b>는 아이디어·기획 회의에서 이미 나온 이야기`:'초기 회의에는 나오지 않은 문제'):p.ongoing?(p.flags.length?esc(p.flags.map(c=>D.conds[c]).slice(0,2).join(' · ')):'아직 없음'):'멈춘 원인 없음'}</div></div>`; }).join('')}</div></div>`;
+     <div class="why">${pr.length?pr.map(x=>`<span class="bchg no">${esc(x.c)}</span>`).join(' '):p.ongoing?`<span class="bchg ok">문제가 됐던 결정 ${p.flags.length}개</span>`:'<span class="bchg ok">기준 미달 원인 없음</span>'}</div>
+     <div class="small" style="margin-top:6px">${pr.length?(ea?`이 중 <b>${ea}개</b>는 아이디어·기획 회의에서 이미 나온 이야기`:'초기 회의에는 나오지 않은 문제'):p.ongoing?(p.flags.length?esc(p.flags.map(c=>D.conds[c]).slice(0,2).join(' · ')):'아직 없음'):'기준 미달 원인 없음'}</div></div>`; }).join('')}</div></div>`;
   bindCommon(); }
 /* ── ① 프로젝트 리포트 ── */
 function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').innerHTML='<div class="muted">프로젝트가 없어요. 오른쪽 위 ＋ 회의 입력으로 시작하세요.</div>'; return; } RPID=p.id;
@@ -583,7 +588,7 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
   const rows=GATE.filter(g=>m[g[0]]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), ea=pr.filter(x=>x.early), SP=splitHTML(p,'rp');
-  const stopPh=p.stop<5?`${esc(p.stopName)} 단계에서 멈춘`:'출시 후 매출이 꺾인';
+  const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
   const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>다른 프로젝트에서 문제가 됐던 결정 ${p.flags.length}개</em>`:bad?(ea.length?`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의에 이미 나와 있었다`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의에 보이지 않았다`):`${esc(nm)}, <em>출시 후 흑자</em>`;
   const lead=[`회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`,bad?`잘못된 것은 ${p.causes.length}가지: ${p.causes.map(esc).join(', ')}.`:p.ongoing?`지금은 ${esc(p.meetings.length?p.meetings[p.meetings.length-1].stage:'')} 단계예요.`:'회의에 나온 게이트 숫자를 모두 넘겨 출시했어요.',bad&&pr.length?`그중 ${ea.length}가지는 아이디어·기획 회의에서 이미 나온 이야기예요.`:''].filter(Boolean).join(' ');
   const kp=[]; const K=(l,v,u,s,hot)=>kp.push(`<div class="bk"><div class="l">${l}</div><div class="v ${hot?'hot':''}">${v}<span>${u}</span></div><div class="s">${s}</div></div>`);
@@ -606,7 +611,7 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
       ${x.last&&x.first&&x.last!==x.first?`<div class="pstep"><b>마지막 확인</b> ${mref(x.last)} — ${qt(x.last)}</div>`:''}
       ${x.conds.length?`<div class="pstep"><b>같은 결정</b> ${x.conds.map(c=>esc(D.conds[c])).join(' · ')}</div>`:''}
       ${x.others.length?`<div class="pstep"><b>같은 문제를 겪은 프로젝트</b> ${x.others.map(o=>`<span class="link" data-pid="${o.id}">${esc(o.name.replace('Project ',''))}</span>`).join(' · ')}</div>`:''}</div></div>`).join('')
-    :p.ongoing?(p.flags.map((c,i)=>{ const s=p.sentences.find(x=>x.conds.includes(c)&&x.signal==='위험'), oth=P.filter(o=>o.id!==p.id&&!o.ongoing&&o.flags.includes(c)), hitO=oth.filter(o=>o.causes.includes(D.condCause[c])); return `<div class="prob"><div class="pn">${i+1}</div><div><h3>${esc(D.conds[c])}</h3>${s?`<div class="pstep"><b>정한 회의</b> ${mref(s)} — ${qt(s)}</div>`:''}<div class="pstep"><b>같은 결정을 한 끝난 프로젝트</b> ${oth.length}개 중 <b>${hitO.length}개</b>가 '${esc(D.condCause[c])}'로 멈춤${hitO.length?': '+hitO.map(o=>`<span class="link" data-pid="${o.id}">${esc(o.name.replace('Project ',''))}</span>`).join(' · '):''}</div></div></div>`; }).join('')||'<div class="bcall">지금까지 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 결정은 없어요.</div>')
+    :p.ongoing?(p.flags.map((c,i)=>{ const s=p.sentences.find(x=>x.conds.includes(c)&&x.signal==='위험'), oth=P.filter(o=>o.id!==p.id&&!o.ongoing&&o.flags.includes(c)), hitO=oth.filter(o=>o.causes.includes(D.condCause[c])); return `<div class="prob"><div class="pn">${i+1}</div><div><h3>${esc(D.conds[c])}</h3>${s?`<div class="pstep"><b>정한 회의</b> ${mref(s)} — ${qt(s)}</div>`:''}<div class="pstep"><b>같은 결정을 한 끝난 프로젝트</b> ${oth.length}개 중 <b>${hitO.length}개</b>가 '${esc(D.condCause[c])}'로 기준 미달${hitO.length?': '+hitO.map(o=>`<span class="link" data-pid="${o.id}">${esc(o.name.replace('Project ',''))}</span>`).join(' · '):''}</div></div></div>`; }).join('')||'<div class="bcall">지금까지 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 결정은 없어요.</div>')
     :`<div class="bcall">다른 프로젝트에서 문제가 된 결정 ${Object.keys(D.conds).length}개 중 <b>${safe.length}개는 하지 않았어요</b>: ${safe.slice(0,6).map(c=>esc(D.conds[c])).join(' · ')}${p.flags.length?` / 같은 결정: ${p.flags.map(c=>esc(D.conds[c])).join(' · ')}`:''}</div>`}
 
    ${sec('02',rows.length?(fails.length?`결과 숫자 — 기준에 못 미친 것은 ${fails.map(r=>esc(r.name)).join('·')}`:'결과 숫자 — 모두 기준을 넘었다'):'결과 숫자 — 아직 없음',rows.length?'막대는 기준 대비 배수예요. 점선(1.0배)을 못 넘으면 주황색.':'테스트 회의를 넣으면 채워져요.')}
@@ -633,45 +638,198 @@ function lessonStats(L){ const bad=P.filter(outBad), hit=bad.filter(p=>p.causes.
   const fw=ev.filter(x=>x.first), avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):null, cnt={}; fw.forEach(x=>cnt[x.stage]=(cnt[x.stage]||0)+1);
   return {bad,hit,ev,avgW:avg(fw.map(x=>x.firstW)),minW:fw.length?Math.min(...fw.map(x=>x.firstW)):null,stopW:avg(ev.map(x=>x.stopW)),stages:Object.entries(cnt).sort((a,b)=>b[1]-a[1]),noEv:ev.filter(x=>!x.first).length,earlyN:ev.filter(x=>x.early).length}; }
 function lessonCard(L,i){ const S=lessonStats(L), col=LCOL[L.id]||'#e8742a';
-  return `<div class="lcard" style="--lc:${col}"><div class="lhead"><span class="lno">${i+1}</span><h3>${esc(L.title)}</h3><span class="lcount">멈춘 ${S.bad.length}개 중 <b>${S.hit.length}개</b></span></div>
+  return `<div class="lcard" style="--lc:${col}"><div class="lhead"><span class="lno">${i+1}</span><h3>${esc(L.title)}</h3><span class="lcount">기준 미달 ${S.bad.length}개 중 <b>${S.hit.length}개</b></span></div>
    <div class="lbar"><i style="width:${S.bad.length?S.hit.length/S.bad.length*100:0}%"></i></div>
    <div class="small muted" style="margin:4px 0 10px">${S.hit.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span>`).join(' · ')||'아직 없음'} <span class="muted">— 프로젝트가 끝날 때 고른 원인: ${L.causes.filter(c=>S.hit.some(p=>p.causes.includes(c))).map(esc).join(', ')}</span></div>
    <div class="lrow"><b>시작은 이랬어요</b><div>${L.quotes.map(q=>{ const p=P.find(x=>x.id===q.pid); return `<div class="lq">"${esc(q.text.length>120?q.text.slice(0,118)+'…':q.text)}"<span>${esc(p?pn(p):q.pid)}${p?` (${esc(outc(p))})`:''} · #${String(q.meeting).padStart(2,'0')} ${esc(q.stage)} 회의 · ${esc(q.kind)} <span class="link" data-raw="${q.meeting}" data-rawp="${q.pid}">원문</span></span></div>`; }).join('')}</div></div>
-   <div class="lrow"><b>드러난 때</b><div>${S.avgW!=null?`회의록에서 이 문제가 처음 원인으로 보인 건 주로 <b>${S.stages.slice(0,2).map(([s,n])=>`${esc(s)} 회의(${n}개)`).join(', ')}</b> — 시작하고 평균 <b>${S.avgW}주</b> 뒤. 멈춘 건 평균 ${S.stopW}주 뒤.`:'회의록에서 근거 문장을 못 찾았어요.'}${S.noEv?` <span class="muted">${S.noEv}개는 회의록에 근거 문장이 없음.</span>`:''}</div></div>
+   <div class="lrow"><b>드러난 때</b><div>${S.avgW!=null?`회의록에서 이 문제가 처음 원인으로 보인 건 주로 <b>${S.stages.slice(0,2).map(([s,n])=>`${esc(s)} 회의(${n}개)`).join(', ')}</b> — 시작하고 평균 <b>${S.avgW}주</b> 뒤. 기준을 못 넘은 시점은 평균 ${S.stopW}주 뒤.`:'회의록에서 근거 문장을 못 찾았어요.'}${S.noEv?` <span class="muted">${S.noEv}개는 회의록에 근거 문장이 없음.</span>`:''}</div></div>
+   ${(L.cases||[]).length?`<div class="lrow"><b>실제 게임 사례</b><div>${L.cases.map(c=>`<div class="lq"><b>${esc(c.who)}</b> — ${esc(c.text)}<span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src)}</a> · 공개 자료, 회사 측 주장 포함</span></div>`).join('')}</div></div>`:''}
    <div class="lrow lask"><b>아이디어 회의에서 물어볼 질문</b><div><div class="lmain">${esc(L.question)}</div>${(L.sub||[]).map(s=>`<div class="small">· ${esc(s)}</div>`).join('')}</div></div>
    <div class="lrow"><b>확인할 숫자</b><div>${(L.numbers||[]).map(n=>`<span class="lchip">${esc(n)}</span>`).join(' ')}</div></div>
    ${L.draft?'<div class="ldraft">질문·숫자는 위 근거 문장으로 AI가 쓴 초안이에요. PD가 고쳐서 쓰세요.</div>':''}</div>`; }
+/* ── 회의 패턴: 누가 말했나 · 미룬 것 · '소재가 잘 나온다' ── */
+const ROLE_RE=/^\s*(?:[-*]\s*)?(?:화자\d+\s*\(\s*)?(PD|리드|UA|BM|데이터|개발|디자이너|아트|QA|기획)(?:-?\d)?\s*\)?\s*(?:[:：]|\s+\d{1,2}:\d{2}\s*$)/;
+const ROLES=['PD','리드','UA','BM','데이터','개발','디자이너'];
+const ROLE_Q={PD:'이 후보를 접는 기준은 무엇인가?',리드:'이 후보를 접는 기준은 무엇인가?',UA:'위너 소재 다음 소재는 무엇으로 만드나?',BM:'광고 말고 돈 나올 곳은 무엇이고, 몇 번째 빌드에 넣나?',데이터:'이어갈지 접을지 어떤 숫자로, 언제 정하나?',개발:'광고 속 핵심 장면을 며칠 안에 실제 게임으로 만들 수 있나?',디자이너:'광고 속 장면이 게임 첫 판에 그대로 나오나?'};
+const DEFER_RE=/일단|나중에|보류|미정|추후|프로토 ?(때|나오면|보고|에서)|봐서|따로 (검토|얘기)|다음에|아직|후순위|TBD/;
+const CE_RE=/(소재|영상|그림)[^\n]{0,25}(잘 나|잘나|쉽|쉬움|쉬워|반응은 원래|반응이 좋|뽑기 좋|각이 나)|CTR (잘|높게) 나/;
+const FOLLOW_RE=/(다음|후속|두 ?번째|세 ?번째|새|변형|추가)\s?(마케팅 )?소재|위너|소재 (변형|교체|여러)/;
+const DEF_EXTRA={L1:['소재','UA','CPI'],L2:['광고','수익','돈','BM','과금'],L3:['튜토','첫 판','장면'],L4:['메타','장기','콘텐츠']};
+const stripSp=l=>l.replace(ROLE_RE,'').replace(/^\s*[-*]\s*/,'').trim();
+function speakers(raw){ const c={}; String(raw||'').split('\n').forEach(l=>{ const m=l.match(ROLE_RE); if(m) c[m[1]]=(c[m[1]]||0)+1; }); return c; }
+function lesTopics(l){ const t=stripSp(l); return LES.filter(L=>L.terms.concat(DEF_EXTRA[L.id]||[]).some(w=>t.includes(w))); }
+function defersOf(lines){ return lines.filter(l=>DEFER_RE.test(stripSp(l))).map(l=>({l:stripSp(l),Ls:lesTopics(l)})); }
+function rawLines(p,early){ return (p.meetings||[]).filter(m=>early==null||isEarly(m.stage)===early).flatMap(m=>String(m.raw||'').split('\n').map(l=>({m,l:l.trim()}))).filter(x=>x.l.length>1); }
+function patternStats(){ const N=P.length, bad=P.filter(outBad);
+  const roles=ROLES.map(r=>{ let e=0,l=0; const pe=[],pl=[]; P.forEach(p=>{ let ce=0,cl=0; p.meetings.forEach(m=>{ const c=speakers(m.raw)[r]||0; if(isEarly(m.stage)) ce+=c; else cl+=c; }); e+=ce; l+=cl; if(ce) pe.push(p); else if(cl) pl.push(p); }); return {r,e,l,pe,pl}; }).filter(x=>x.e+x.l);
+  const noPlan=P.filter(p=>!p.meetings.some(m=>m.stage==='기획'));
+  const ce=P.filter(p=>rawLines(p,true).some(x=>CE_RE.test(x.l))), fo=P.filter(p=>rawLines(p,true).some(x=>FOLLOW_RE.test(x.l)));
+  const def=P.map(p=>{ const ds=defersOf(rawLines(p,true).map(x=>x.l)), byL={}; ds.forEach(d=>d.Ls.forEach(L=>byL[L.id]=(byL[L.id]||0)+1)); const causeL=[...new Set(p.causes.map(c=>(lessonOf(c)||{}).id).filter(Boolean))]; return {p,n:ds.length,topic:ds.filter(d=>d.Ls.length).length,byL,causeL,hitL:causeL.filter(id=>byL[id])}; });
+  const tE=roles.reduce((a,x)=>a+x.e,0), tA=roles.reduce((a,x)=>a+x.e+x.l,0), avgE=tA?tE/tA:0; roles.forEach(x=>x.lateR=x.e/(x.e+x.l)<avgE*0.8);
+  return {N,bad,roles,noPlan,ce,fo,def,avgE}; }
+/* ── 양쪽 비교: 그랬던 회의 / 안 그랬던 회의 (한쪽만 보면 오해하므로 항상 둘 다) ── */
+const MONEY_RE=/인앱|상점|패키지|결제|ARPDAU|LTV|수익|스타터팩|광고 ?제거|보상형|전면|광고(는|를|가)? ?(어디|위치|자리|넣)|과금/;
+const sayMoney=l=>MONEY_RE.test(stripSp(l));
+function ipmWinners(p){ const v=p.meetings.filter(m=>isEarly(m.stage)).flatMap(m=>(m.data&&m.data.numbers||[]).filter(x=>x.metric==='IPM'&&x.value>0).map(x=>x.value)); if(v.length<2) return null; const mx=Math.max(...v); return v.filter(x=>x>=mx*0.8).length; }
+const SIDES=[
+ {id:'money1',L:'L2',name:'첫 아이디어 회의에서 돈 얘기',yes:'나옴',no:'안 나옴',hint:'광고 위치·보상형·인앱·패키지·결제 같은 말',
+  p:p=>p.meetings[0]?String(p.meetings[0].raw||'').split('\n').some(sayMoney):null, t:r=>r.lines.some(sayMoney)},
+ {id:'bm',L:'L2',name:'BM이 시작 전 회의에서 말한 횟수',yes:'3번 이상',no:'0~2번',hint:'이름표 "BM"으로 셈',
+  p:p=>p.meetings.filter(m=>isEarly(m.stage)).reduce((a,m)=>a+(speakers(m.raw).BM||0),0)>=3, t:r=>Object.keys(r.sp).length?(r.sp.BM||0)>=1:null, tyes:'이 회의에서 BM이 말함', tno:'이 회의에서 BM이 말하지 않음'},
+ {id:'data',L:null,name:'데이터 담당이 시작 전 회의에서 말한 횟수',yes:'3번 이상',no:'0~2번',hint:'이름표 "데이터"로 셈',
+  p:p=>p.meetings.filter(m=>isEarly(m.stage)).reduce((a,m)=>a+(speakers(m.raw)['데이터']||0),0)>=3, t:r=>Object.keys(r.sp).length?(r.sp['데이터']||0)>=1:null, tyes:'이 회의에서 데이터 담당이 말함', tno:'이 회의에서 데이터 담당이 말하지 않음'},
+ {id:'plan',L:null,name:'기획 회의',yes:'했음',no:'건너뛰고 바로 개발',hint:'단계가 "기획"인 회의가 있나',
+  p:p=>p.meetings.some(m=>m.stage==='기획'), t:null},
+ {id:'ce',L:'L1',name:'"소재가 잘 나온다"는 말',yes:'나옴',no:'안 나옴',hint:'소재·영상이 잘 나온다/뽑기 쉽다 같은 말',
+  p:p=>rawLines(p,true).some(x=>CE_RE.test(x.l)), t:r=>r.ce.length>0},
+ {id:'win',L:'L1',name:'컨셉 테스트에서 잘 나온 소재',yes:'2개 이상 (1등의 80% 넘는 IPM)',no:'1등 하나뿐',hint:'시작 전 회의에 적힌 IPM 숫자로 셈',
+  p:p=>{ const n=ipmWinners(p); return n==null?null:n>=2; }, t:null},
+ {id:'fo',L:'L1',name:'다음 소재 이야기',yes:'나옴',no:'안 나옴',hint:'다음·후속·새·변형 소재, 위너',
+  p:p=>rawLines(p,true).some(x=>FOLLOW_RE.test(x.l)), t:r=>r.fo.length>0}];
+function sideStats(){ return SIDES.map(S=>{ const g={yes:[],no:[],na:[]}; P.forEach(p=>{ const v=S.p(p); (v==null?g.na:v?g.yes:g.no).push(p); });
+  const sum=ps=>{ const fin=ps.filter(p=>!p.ongoing), bad=fin.filter(outBad), les=S.L?bad.filter(p=>p.causes.some(c=>(lessonOf(c)||{}).id===S.L)):[]; return {ps,fin:fin.length,bad:bad.length,on:ps.length-fin.length,les:les.length}; };
+  return {S,yes:sum(g.yes),no:sum(g.no),na:g.na}; }); }
+function sideCell(S,x){ if(!x.ps.length) return '<span class="small muted">없음</span>';
+  const L=S.L&&LES.find(l=>l.id===S.L);
+  return `<div class="small">${x.ps.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span><span class="muted">${p.ongoing?'(진행 중)':''}</span>`).join(' · ')}</div>
+   <div class="small" style="margin-top:3px"><b>${x.ps.length}개</b> — 끝난 ${x.fin}개 중 기준 미달 ${x.bad}${x.on?` · 진행 중 ${x.on}`:''}${L?` · 기준 미달 이유에 <span style="color:${LCOL[L.id]};font-weight:700">${esc(L.title)}</span> ${x.les}개`:''}</div>`; }
+function sideRead(x){ const L=x.S.L&&LES.find(l=>l.id===x.S.L);
+  if(!x.yes.ps.length||!x.no.ps.length) return `<b>비교 불가</b> — 프로젝트가 모두 한쪽이에요.${!x.yes.ps.length?' 시작 전 회의에서 이 이야기를 한 프로젝트가 없어요.':''}`;
+  const r=v=>v.fin?(L?v.les:v.bad)/v.fin:null, a=r(x.yes), b=r(x.no);
+  if(a==null||b==null) return '끝난 프로젝트가 한쪽에 없어 비교 불가';
+  const what=L?`'${esc(L.title)}' 때문에 기준을 못 넘은 비율`:'기준 미달 비율';
+  return Math.abs(a-b)<0.2?`<b>차이 없음</b> — ${what} ${Math.round(a*100)}% vs ${Math.round(b*100)}%. 이 패턴만으로는 구분이 안 돼요.`:`${what} ${Math.round(a*100)}% vs <b>${Math.round(b*100)}%</b>. 프로젝트 수가 적어 참고만.`; }
+function sideTable(){ const R=sideStats();
+  return `<div class="card"><h3>그랬던 회의 / 안 그랬던 회의 — 양쪽 다 보기</h3><div class="sub">한쪽만 보면 "이러면 망한다"로 읽히기 쉬워요. 그래서 같은 패턴이 <b>있었던 프로젝트와 없었던 프로젝트를 나란히</b> 놓아요. 숫자가 비슷하면 그 패턴으로는 구분이 안 된다는 뜻이에요.</div>
+   <table class="t"><tr><th style="width:20%">패턴</th><th>그랬던 프로젝트</th><th>안 그랬던 프로젝트</th><th style="width:17%">읽는 법</th></tr>
+   ${R.map(x=>`<tr><td><b>${esc(x.S.name)}</b><div class="small muted">${esc(x.S.hint)}</div>${x.na.length?`<div class="small muted">숫자 없음: ${x.na.map(p=>esc(pn(p))).join(', ')}</div>`:''}</td><td><span class="bchg ok">${esc(x.S.yes)}</span>${sideCell(x.S,x.yes)}</td><td><span class="bchg no" style="background:#eef0f3;color:#3b4552">${esc(x.S.no)}</span>${sideCell(x.S,x.no)}</td><td class="small">${sideRead(x)}</td></tr>`).join('')}</table>
+   <div class="small muted" style="margin-top:6px">끝까지 잘 된 프로젝트가 아직 0개라 "기준 미달" 수는 양쪽이 비슷하게 나와요. 그래서 같이 보는 게 <b>기준 미달 이유</b>예요 — 예를 들어 돈 얘기를 안 한 쪽에서 "돈 버는 구조" 때문에 기준을 못 넘은 게 더 많은지.</div></div>`; }
+function stSides(r){ const R=sideStats().filter(x=>x.S.t);
+  const rows=R.map(x=>{ const v=x.S.t(r); if(v==null) return ''; const s0=v?x.yes:x.no, side={...s0,ps:s0.ps.filter(p=>p.id!==r.excl)}; side.fin=side.ps.filter(p=>!p.ongoing).length; side.bad=side.ps.filter(outBad).length; side.on=side.ps.length-side.fin; side.les=x.S.L?side.ps.filter(p=>outBad(p)&&p.causes.some(c=>(lessonOf(c)||{}).id===x.S.L)).length:0; const _=0, lab=v?(x.S.tyes||`${x.S.name}: ${x.S.yes}`):(x.S.tno||`${x.S.name}: ${x.S.no}`);
+    return `<tr><td><b>${esc(lab)}</b></td><td>${sideCell(x.S,side)}</td></tr>`; }).join('');
+  return rows?`<div class="card"><h3>이 회의는 어느 쪽?</h3><div class="sub">패턴마다 이 회의가 어느 쪽인지, 그리고 <b>같은 쪽이었던 지난 프로젝트</b>가 어떻게 됐는지예요. 다른 쪽 결과는 ② 공통 문제의 비교표에서 같이 보세요. 판정이 아니에요.</div>
+   <table class="t"><tr><th style="width:34%">이 회의</th><th>같은 쪽이었던 지난 프로젝트</th></tr>${rows}</table></div>`:''; }
+/* ── 슈퍼센트 개발 단계 (공개 자료: docs/슈퍼센트_개발방식.md) ── */
+const SC=[
+ {k:'idea',n:'0 아이디어',d:'시장 조사 · 익숙함 70% + 신선함 30% · 회의, 한 사람 메모, AI 후보 모두 여기서 시작',st:[]},
+ {k:'mvp',n:'1 MVP 2~3주',d:'셀이 "재미를 보여 줄 최소 기능"만',st:[]},
+ {k:'cpi',n:'2 CPI 테스트',d:'미국 안드로이드 · CTR·IPM·CPI·리텐션 → KPI 등급',st:['시장성']},
+ {k:'pol',n:'3 폴리싱',d:'CPI·리텐션·LTV 올리기 · 소재 반복',st:['첫인상','지속성','수익성']},
+ {k:'scale',n:'4 스케일업',d:'콘텐츠·메타 · 현지화 · 예산 확대 · ROAS',st:['확장성']},
+ {k:'launch',n:'5 소프트런칭 → 출시 판정',d:'정식 출시 여부',st:[]}];
+const scOf=p=>SC.findIndex(x=>x.st.includes(p.stopName));
+function scStrip(){ const bad=P.filter(outBad), on=P.filter(p=>p.ongoing);
+  return `<div class="scstrip">${SC.map((x,i)=>{ const b=bad.filter(p=>scOf(p)===i), q=on.filter(p=>scStageOf(p)===i);
+    return `<div class="scs ${b.length?'hit':''}"><div class="scn">${esc(x.n)}</div><div class="small muted">${esc(x.d)}</div>
+     ${b.length?`<div class="scb"><b>${b.length}개</b> 기준 미달<div class="small">${b.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span>`).join(' · ')}</div></div>`:''}
+     ${q.length?`<div class="small" style="margin-top:4px">진행 중: ${q.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span>`).join(' · ')}</div>`:''}</div>`; }).join('<div class="scarr">→</div>')}</div>`; }
+function scStageOf(p){ const n=p.stopName||''; if(/소프트런칭|출시/.test(n)) return 5; if(/테스트/.test(n)) return 2; if(/개발|MVP|프로토/.test(n)) return 1; if(/아이디어|기획/.test(n)) return 0; const st=(p.meetings[p.meetings.length-1]||{}).stage; return st==='테스트'?2:st==='개발'?1:3; }
+
+/* ── 첫 회의 ~ 첫 컨셉(CPI) 테스트 회의: 기준 미달 프로젝트에서 반복된 것 ── */
+function firstPart(p){ const i=p.meetings.findIndex(m=>(m.data&&m.data.numbers||[]).some(x=>/^(CTR|IPM|CPI)$/.test(x.metric))); return p.meetings.slice(0,i>=0&&i<=3?i+1:2); }
+function fpLines(p){ return firstPart(p).flatMap(m=>String(m.raw||'').split('\n')).map(l=>l.trim()).filter(l=>l.length>1); }
+const F2=[
+ {id:'pass',L:null,name:'컨셉(CPI) 테스트 기준을 넘어서 다음 단계로',q:'컨셉 테스트를 넘은 뒤 폴리싱·스케일업에서 볼 숫자와 기준은 무엇인가?',re:/통과|기준.{0,8}(넘|충족)|넘었|다 넘/,test:true},
+ {id:'one',L:'L1',name:'컨셉당 소재 1~2개로 테스트',q:'1등 소재가 빠져도 남는 두 번째·세 번째 소재는 무엇인가?',re:/컨셉당 ?(마케팅 )?(소재|광고|영상)? ?(하나|1개|한 ?개)|하나씩만|(소재|광고|영상) ?[12] ?(개|종)|[12]종|x ?150/},
+ {id:'fake',L:'L3',name:'"가짜 광고·스토어 기준이라 실제는 다를 수 있다"는 말이 나옴',q:'실제 빌드로 다시 잴 때 CPI가 얼마까지 오르면 멈출 건가?',re:/가짜 스토어|스토어 페이지 기준|페이크|실제 (설치|빌드|게임)|실제로 (가면|붙)|프로토 나와(봐)?야/,test:true},
+ {id:'money',L:'L2',name:'돈 버는 방식(광고 위치·인앱)을 정하지 않음',q:'광고 위치와 인앱 상품은 몇 번째 빌드에 넣고, 어떤 숫자로 확인하나?',neg:sayMoney},
+ {id:'scale',L:'L1',name:'예산을 키울 때(스케일업) 이야기가 없음',q:'예산을 몇 배로 키우면 CPI가 어디까지 올라도 되나? 누가 언제 확인하나?',neg:l=>/스케일|예산(을)? ?(올|늘|키)|물량|ROAS|LTV|증액/.test(l)},
+ {id:'meta',L:'L4',name:'다 키운 뒤 할 일(장기 목표·메타) 이야기가 없음',q:'다 키운 뒤 7일째에 플레이어가 할 일은 무엇인가?',neg:l=>/장기|메타|도감|수집|시즌|D7|D30|콘텐츠/.test(l)}];
+function f2Hit(f,lines){ if(f.neg){ const has=lines.filter(f.neg); return !has.length||has.every(l=>DEFER_RE.test(l)); } return lines.some(l=>f.re.test(l)); }
+function f2Stats(){ const bad=P.filter(outBad), on=P.filter(p=>p.ongoing);
+  return F2.map(f=>({f,bad:bad.filter(p=>f2Hit(f,fpLines(p))),on:on.filter(p=>f2Hit(f,fpLines(p))),nb:bad.length,no:on.length})); }
+function bestConcept(p){ const ns=firstPart(p).flatMap(m=>(m.data&&m.data.numbers||[]).map(x=>({...x,mno:m.no}))), ipm=ns.filter(x=>x.metric==='IPM'&&x.target);
+  if(!ipm.length) return null; const b=ipm.sort((a,c)=>c.value-a.value)[0], g=k=>(ns.find(x=>x.metric===k&&x.target===b.target)||{}).raw||'-';
+  const second=ipm.filter(x=>x.target!==b.target)[0]; return {t:b.target,mno:b.mno,ctr:g('CTR'),ipm:b.raw,cpi:g('CPI'),n:new Set(ipm.map(x=>x.target)).size,gap:second?Math.round(second.value/b.value*100):null}; }
+function f2Section(n){ const R=f2Stats(), bad=P.filter(outBad);
+  const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
+  const passN=R.find(x=>x.f.id==='pass').bad.length;
+  return sec(n,'첫 회의 ~ 컨셉 테스트 회의에서 반복된 것',`기준을 못 넘은 ${bad.length}개 프로젝트의 <b>첫 회의부터 첫 컨셉(CPI) 테스트 결과 회의까지</b>만 봤어요. ${passN}개는 컨셉 테스트를 통과했는데, 기준을 못 넘은 건 그 뒤 단계(폴리싱·스케일업)였어요. 컨셉 테스트는 "광고를 누르나"까지만 보여 주니, 그 뒤 단계 질문을 첫 두 회의에서 미리 꺼내자는 게 이 화면의 목적이에요.`)+
+  `<div class="grid2"><div class="card"><h3>반복된 패턴</h3><div class="sub">회의록 원문에서 규칙으로 셈 · 진행 중 프로젝트도 같이 보여 줘요 (판정 아님)</div>
+    <table class="t"><tr><th>패턴</th><th>기준 미달</th><th>진행 중</th></tr>${R.map(x=>`<tr><td>${x.f.L?`<i class="dot" style="background:${LCOL[x.f.L]};display:inline-block;margin-right:6px"></i>`:''}${esc(x.f.name)}<div class="small muted">${x.bad.map(p=>esc(pn(p))).join(', ')}</div></td><td><b>${x.bad.length}</b> / ${x.nb}</td><td>${x.on.length} / ${x.no}</td></tr>`).join('')}</table></div>
+   <div class="card"><h3>마케팅 숫자 — 컨셉 테스트에서 1등이었던 것</h3><div class="sub">첫 컨셉 테스트 회의의 IPM 1등 컨셉·소재와 2등의 차이 · 기준을 못 넘은 단계</div>
+    <table class="t"><tr><th>프로젝트</th><th>1등 (#회의)</th><th>CTR · IPM · CPI</th><th>2등/1등</th><th>기준 미달</th></tr>${bad.map(p=>{ const b=bestConcept(p); return `<tr><td><span class="link" data-pid="${p.id}">${esc(pn(p))}</span></td><td class="small">${b?esc(b.t)+` <span class="muted">#${String(b.mno).padStart(2,'0')}</span>`:'<span class="muted">숫자 없음</span>'}</td><td class="small">${b?`${esc(b.ctr)} · ${esc(b.ipm)} · ${esc(b.cpi)}`:''}</td><td class="small">${b&&b.gap!=null?b.gap+'%':'-'}</td><td class="small">${esc(p.stopName)}</td></tr>`; }).join('')}</table>
+    <div class="small muted" style="margin-top:6px">2등/1등이 낮을수록 1등 하나에 기대는 구조예요. 테스트한 컨셉·소재 수와 함께 보세요.</div></div></div>`; }
+function inKind(t){ const h=String(t).split('\n').slice(0,3).join(' ');
+  if(/AI|에이전트|생성 결과|GPT|리서치 봇/.test(h)) return 'AI가 낸 결과';
+  if(/슬랙|^#\S+/.test(h)||/^\S+\s{1,3}\d{1,2}:\d{2}\s*$/m.test(t)) return '슬랙 대화';
+  if(/화자\d+\s*\(/.test(t)) return '회의 녹음';
+  if(/기획서|제안서|메일/.test(h)) return '문서·메일';
+  return '한 사람 메모'; }
 function stCheck(text,excl){ const lines=text.split(/\n|(?<=[.!?。])\s+/).map(l=>l.trim()).filter(l=>l.length>1);
   const per=LES.map(L=>{ const hits=L.terms.filter(t=>text.includes(t)); return {L,hits,lines:lines.filter(l=>hits.some(t=>l.includes(t))).slice(0,3)}; });
   const df={}; P.forEach(p=>wordsOf(corpusAll(p,true).map(l=>l.text).join('\n')).forEach(w=>df[w]=(df[w]||0)+1)); const base=new Set(Object.keys(df).filter(w=>df[w]>=Math.ceil(BASE_RATIO*P.length)));
   const mine=wordsOf(text).filter(w=>!base.has(w));
   const sim=P.filter(p=>p.id!==excl&&!p.user).map(p=>{ const ws=wordsOf(corpusAll(p,true).map(l=>l.text).join('\n')).filter(w=>!base.has(w)), sh=mine.filter(w=>ws.includes(w)), un=new Set(mine.concat(ws)).size; return {p,sh,score:un?sh.length/un:0}; }).filter(x=>x.sh.length>=2).sort((a,b)=>b.score-a.score).slice(0,3);
-  return {per,sim,mine,base:[...base]}; }
+  const sp={}; text.split('\n').forEach(l=>{ const m=l.match(ROLE_RE); if(m) sp[m[1]]=(sp[m[1]]||0)+1; });
+  const defer=defersOf(lines), ce=lines.filter(l=>CE_RE.test(l)), fo=lines.filter(l=>FOLLOW_RE.test(l));
+  const kind=inKind(text), f2=F2.map(f=>({f,hit:f2Hit(f,lines),na:!!f.test&&!/CTR|IPM|CPI/.test(text)}));
+  return {per,sim,mine,base:[...base],sp,defer,ce,fo,lines,excl,kind,f2}; }
+const EXP={pass:'Phase 2·3 기준(D7, 예측 ROAS)을 지금 적어 두기 — 통과 뒤에 기준을 정하면 늦어요',
+ one:'CPI 테스트에 컨셉당 소재 3개 이상 넣기 (그중 1개는 실제 플레이 장면)',
+ fake:'컨셉 통과 직후 MVP 빌드로 같은 소재를 다시 재기 — 가짜 스토어 대비 CPI가 얼마나 오르는지 기록',
+ money:'첫 MVP에 보상형 광고 자리 1곳 + 인앱 상품 1개를 넣고 ARPDAU를 같이 재기',
+ scale:'CPI 테스트 마지막 날 예산을 2배로 하루 — CPI가 얼마나 오르는지 미리 보기 (스케일 확인)',
+ meta:'AI 플레이어로 콘텐츠가 바닥나는 날을 재고 D7 목표를 같이 적기'};
+function stTodo(r){ const R=f2Stats(); const xs=r.f2.filter(x=>x.hit&&!x.na).map(x=>({x,n:R.find(y=>y.f.id===x.f.id).bad.length,nb:R[0].nb})).sort((a,b)=>b.n-a.n).slice(0,3);
+  return `<div class="card todo"><h3>먼저 할 것 ${xs.length}가지 <span class="small muted" style="font-weight:400">지난 기준 미달 프로젝트에 많았던 순서 · 입력: ${esc(r.kind)}</span></h3>
+   ${xs.map((o,i)=>`<div class="tdo"><span class="lno">${i+1}</span><div><b>${esc(o.x.f.q)}</b><div class="small">해 볼 것: ${esc(EXP[o.x.f.id]||'')}</div><div class="small muted">왜: ${esc(o.x.f.name)} — 지난 기준 미달 ${o.n}/${o.nb}개가 같았어요</div></div></div>`).join('')||'<div class="small muted">지난 기준 미달 프로젝트의 첫 두 회의 패턴과 겹치는 게 없어요. 아래 상세를 보세요.</div>'}
+   <div class="small muted" style="margin-top:6px">자세한 근거는 아래 "상세 보기"에 있어요.</div></div>`; }
+function stF2(r){ const R=f2Stats();
+  return `<div class="card" style="margin-top:12px"><h3>지난 프로젝트가 첫 두 회의에서 반복한 것 — 이 입력에는? <span class="lchip" style="font-weight:400">입력: ${esc(r.kind)}</span></h3><div class="sub">회의든 한 사람 메모든 AI 결과든 같은 기준으로 봐요. "있음"은 나쁘다는 뜻이 아니라, 지난 프로젝트와 같은 출발이라는 뜻이에요.</div>
+   <table class="t"><tr><th>패턴</th><th>이 입력</th><th>지난 기준 미달 프로젝트</th></tr>${r.f2.map(x=>{ const st=R.find(y=>y.f.id===x.f.id); return `<tr><td>${esc(x.f.name)}</td><td>${x.na?'<span class="muted small">아직 테스트 전</span>':x.hit?'<span class="badge b-stop">같음</span>':'<span class="small muted">다름</span>'}</td><td class="small">${st.bad.length} / ${st.nb}개가 같았음${x.hit&&!x.na&&x.f.q?` · 물어볼 것: ${esc(x.f.q)}`:''}</td></tr>`; }).join('')}</table></div>`; }
 function stResult(r){ const done=r.per.filter(x=>x.hits.length), todo=r.per.filter(x=>!x.hits.length);
-  return `<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
+  return `${stTodo(r)}<details class="rulebox" style="margin-top:10px"><summary><b>상세 보기</b> — 패턴 표 · 다룬 주제 · 빠진 관점 · 비슷한 지난 프로젝트</summary>${stF2(r)}<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
      ${done.map(x=>`<div class="chk"><i style="background:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b> <span class="small muted">${x.hits.map(esc).join(' · ')}</span>${x.lines.map(l=>`<div class="small lq2">"${esc(l.slice(0,140))}"</div>`).join('')}<div class="small" style="margin-top:3px">정했나 확인: ${esc(x.L.question)}</div></div></div>`).join('')||'<div class="small muted">없음</div>'}</div>
     <div class="card"><h3>아직 안 다룬 주제 ${todo.length}개</h3><div class="sub">다음 회의에서 물어볼 질문이에요. 지금 정할 필요가 없으면 "아직"이라고 적어 두면 돼요.</div>
      ${todo.map(x=>`<div class="chk"><i class="o" style="border-color:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b><div class="small">${esc(x.L.question)}</div><div class="small muted">확인할 숫자: ${(x.L.numbers||[]).map(esc).join(' · ')}</div></div></div>`).join('')||'<div class="small muted">교훈 카드의 주제를 모두 다뤘어요.</div>'}</div></div>
+   ${stPattern(r)}
+   ${stSides(r)}
    <div class="card"><h3>비슷하게 출발했던 지난 프로젝트</h3><div class="sub">아이디어·기획 회의에 나온 말이 겹치는 순서예요. 거의 모든 아이디어 회의에 나오는 기본 말(${r.base.map(esc).join(', ')})은 빼고 비교해요.</div>
-    ${r.sim.length?`<table class="t"><tr><th>프로젝트</th><th>어떻게 됐나</th><th>겹친 말</th><th>그 프로젝트의 첫 회의</th></tr>${r.sim.map(x=>{ const m0=x.p.meetings[0]; return `<tr><td><span class="link" data-pid="${x.p.id}"><b>${esc(pn(x.p))}</b></span><div class="small muted">${esc(x.p.genre)} · ${esc(x.p.core||'')}</div></td><td><span class="badge ${outBad(x.p)?'b-risk':x.p.ongoing?'b-stop':'b-fix'}">${esc(outc(x.p))}</span>${x.p.causes.length?`<div class="small">${x.p.causes.map(esc).join(', ')}</div>`:''}</td><td class="small">${x.sh.map(esc).join(' · ')}</td><td class="small">#01 ${esc(m0.date)} ${esc(m0.title||m0.stage)} <span class="link" data-raw="${m0.no}" data-rawp="${x.p.id}">원문</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">겹치는 말이 2개 이상인 지난 프로젝트가 없어요.</div>'}</div>`; }
+    ${r.sim.length?`<table class="t"><tr><th>프로젝트</th><th>어떻게 됐나</th><th>겹친 말</th><th>그 프로젝트의 첫 회의</th></tr>${r.sim.map(x=>{ const m0=x.p.meetings[0]; return `<tr><td><span class="link" data-pid="${x.p.id}"><b>${esc(pn(x.p))}</b></span><div class="small muted">${esc(x.p.genre)} · ${esc(x.p.core||'')}</div></td><td><span class="badge ${outBad(x.p)?'b-risk':x.p.ongoing?'b-stop':'b-fix'}">${esc(outc(x.p))}</span>${x.p.causes.length?`<div class="small">${x.p.causes.map(esc).join(', ')}</div>`:''}</td><td class="small">${x.sh.map(esc).join(' · ')}</td><td class="small">#01 ${esc(m0.date)} ${esc(m0.title||m0.stage)} <span class="link" data-raw="${m0.no}" data-rawp="${x.p.id}">원문</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">겹치는 말이 2개 이상인 지난 프로젝트가 없어요.</div>'}</div></details>`; }
+function stPattern(r){ const PS=patternStats(), roles=Object.keys(r.sp), miss=ROLES.filter(x=>!roles.includes(x)&&!(x==='리드'&&roles.includes('PD'))&&!(x==='PD'&&roles.includes('리드')));
+  const tdef=r.defer.filter(d=>d.Ls.length), odef=r.defer.length-tdef.length, late=PS.roles.filter(x=>x.lateR).map(x=>x.r);
+  return `<div class="grid2"><div class="card"><h3>미룬 것 ${tdef.length}개 <span class="small muted" style="font-weight:400">교훈 주제에 닿는 것만</span></h3><div class="sub">"일단·나중에·미정·프로토 보고" 같은 말이 들어간 문장이에요. 미루는 건 자연스러워요 — <b>언제 다시 볼지</b>만 정해 두세요.</div>
+     ${tdef.slice(0,6).map(d=>`<div class="chk"><i style="background:${LCOL[d.Ls[0].id]}"></i><div><span class="small muted">${d.Ls.map(L=>esc(L.title)).join(' · ')}</span><div class="small lq2">"${esc(d.l.slice(0,140))}"</div></div></div>`).join('')||'<div class="small muted">교훈 주제를 미룬 문장은 없어요.</div>'}
+     ${odef?`<div class="small muted" style="margin-top:6px">그 밖에 미룬 문장 ${odef}개 (교훈 주제와 무관)</div>`:''}
+     ${r.ce.length?`<div class="bcall" style="margin-top:10px"><b>"소재가 잘 나온다"</b>는 말이 ${r.ce.length}번 나왔어요${r.fo.length?` · 다음 소재 이야기도 ${r.fo.length}번 있어요.`:` · <b>그 다음 소재</b> 이야기는 없어요.`} <span class="small muted">지난 프로젝트: 아이디어 회의에서 "소재가 잘 나온다"가 나온 ${PS.ce.length}개 중 다음 소재까지 말한 건 ${PS.ce.filter(p=>PS.fo.includes(p)).length}개.</span></div>`:''}</div>
+    <div class="card"><h3>빠진 관점</h3><div class="sub">이름표("화자1(PD)", 슬랙 "UA 14:05")로 어떤 역할의 관점이 이 기록에 있는지만 봐요. 사람별로 몇 번 말했는지는 세지 않아요 — 사람 평가가 아니에요.</div>
+     ${roles.length?`<div class="small">있는 관점: ${roles.map(esc).join(' · ')}</div>
+      ${miss.length?`<h3 style="margin-top:10px;font-size:14px">이 기록에 없는 관점</h3>${miss.map(x=>`<div class="chk"><i class="o" style="border-color:#8a94a3"></i><div><b>${esc(x)}</b>${late.includes(x)?' <span class="badge b-stop">지난 프로젝트에서도 늦게 나온 관점</span>':''}<div class="small">물어볼 것: ${esc(ROLE_Q[x]||'')}</div></div></div>`).join('')}`:'<div class="small muted" style="margin-top:8px">주요 역할이 모두 말했어요.</div>'}`
+      :`<div class="small muted">${esc(r.kind)}라 말한 사람 이름표가 없어요. 회의 없이 한 사람·AI가 낸 아이디어라면, 첫 회의에 아래 역할을 부르세요.</div>${r.per.filter(x=>!x.hits.length).map(x=>{ const who={L1:'UA',L2:'BM',L3:'개발 · 디자이너',L4:'PD · 데이터'}[x.L.id]; return `<div class="chk"><i class="o" style="border-color:${LCOL[x.L.id]}"></i><div><b>${esc(who)}</b> <span class="small muted">— ${esc(x.L.title)}</span><div class="small">${esc(x.L.question)}</div></div></div>`; }).join('')||'<div class="small muted">교훈 주제를 모두 다뤘어요.</div>'}`}</div></div>`; }
+function kpiBox(){ const bad=P.filter(outBad), R=f2Stats(), sc=R.find(x=>x.f.id==='scale'), mo=R.find(x=>x.f.id==='money');
+  const wk=bad.map(p=>p.weeks).filter(x=>x), avg=wk.length?Math.round(wk.reduce((a,b)=>a+b,0)/wk.length):null, scaleN=bad.filter(p=>scOf(p)===4).length;
+  return `<div class="card"><h3>이 도구가 효과 있는지 볼 숫자 <span class="small muted" style="font-weight:400">PD·리드·경영진용</span></h3>
+   <table class="t"><tr><th>숫자</th><th>지금 (지난 ${P.length}개)</th><th>목표 방향</th></tr>
+    <tr><td>기준 미달 중 <b>스케일업</b>에서 못 넘은 수</td><td><b>${scaleN}</b> / ${bad.length}</td><td>더 앞 단계(값싼 단계)에서 걸러지기</td></tr>
+    <tr><td>기준 미달까지 걸린 기간</td><td>${avg!=null?`평균 <b>${avg}주</b>`:'-'}</td><td>짧아지기 (늦게 알수록 UA 비용·인력이 더 듦)</td></tr>
+    <tr><td>첫 두 회의에서 스케일업 이야기를 한 비율</td><td>${sc.nb-sc.bad.length} / ${sc.nb}</td><td>올라가기</td></tr>
+    <tr><td>첫 두 회의에서 돈 버는 방식을 정한 비율</td><td>${mo.nb-mo.bad.length} / ${mo.nb}</td><td>올라가기</td></tr></table>
+   <div class="small muted" style="margin-top:6px">가상 기록 기준이라 숫자 자체보다 <b>재는 방법</b>을 보여 주는 표예요. 실제 회의록·대시보드를 연결하면 같은 표가 그대로 채워져요.</div></div>`; }
 function stView(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), good=done.filter(p=>!outBad(p));
-  const ex=P.filter(p=>p.ongoing&&p.meetings[0]&&p.meetings[0].raw);
+  const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw);
   const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
   $('#view').innerHTML=`<div class="brief">
    <div class="bhero" style="padding-bottom:30px"><span class="btag">새 프로젝트 시작 전 | 지난 프로젝트 ${P.length}개에서 배운 것</span>
-    <h1>아이디어 회의 전에, <em>지난 프로젝트가 늦게 알게 된 것</em>부터 보세요</h1>
-    <p>지난 프로젝트 ${P.length}개 중 ${bad.length}개는 멈췄고 ${P.filter(p=>p.ongoing).length}개는 진행 중이에요${good.length?`, ${good.length}개는 끝까지 잘 됐어요`:''}. 멈춘 프로젝트의 회의록에서 반복된 문제를 카드로 묶었어요. 아이디어를 막으려는 게 아니라, 회의에서 <b>무엇을 물어볼지</b> 챙기려는 거예요.</p></div>
+    <h1>첫 회의·두 번째 회의 뒤 기준을 못 넘은 프로젝트에서 <em>반복된 것</em>을, 새 아이디어에서 미리 막아요</h1>
+    <p>지난 프로젝트 ${P.length}개 중 ${bad.length}개는 기준을 못 넘었고 ${P.filter(p=>p.ongoing).length}개는 진행 중이에요${good.length?`, ${good.length}개는 끝까지 잘 됐어요`:''}. 기준 미달 프로젝트의 회의록에서 반복된 문제를 카드로 묶었어요. 아이디어를 막으려는 게 아니라, 회의에서 <b>무엇을 물어볼지</b> 챙기려는 거예요.</p></div>
 
-   ${sec('01',`교훈 카드 ${LES.length}장`,`멈춘 ${bad.length}개 프로젝트에서 많이 나온 순서예요. 카드마다 그 문제가 시작될 때 실제 회의에서 나온 문장, 문제가 드러난 때, 다음 아이디어 회의에서 물어볼 질문을 붙였어요.`)}
-   <div class="lgrid">${LES.map(L=>({L,n:lessonStats(L).hit.length})).sort((a,b)=>b.n-a.n).map((x,i)=>lessonCard(x.L,i)).join('')}</div>
-   <div class="bcall">멈춘 프로젝트 ${bad.length}개에서 나온 거라 "이렇게 하면 실패한다"가 아니에요. ${good.length?'':'끝까지 잘 된 프로젝트가 아직 없어서 비교도 못 해요. '}그래서 판정 대신 <b>물어볼 질문</b>으로만 보여 줘요.</div>
-
-   ${sec('02','새 아이디어 회의 점검','회의는 지금처럼 자유롭게 하세요. 끝난 뒤 메모·녹음 받아쓰기·슬랙 대화를 그대로 붙여 넣으면, 교훈 카드의 주제 중 다룬 것과 아직 안 다룬 것, 비슷하게 출발한 지난 프로젝트를 보여 줘요. 좋다·나쁘다는 판정하지 않아요.')}
+   ${sec('01','새 아이디어 점검 — 회의록, 한 사람 메모, AI 아이디어 모두','회의를 했든 안 했든 괜찮아요. 회의 녹음 받아쓰기·슬랙 대화·혼자 쓴 메모·AI가 낸 후보를 그대로 붙여 넣으면, 교훈 카드의 주제 중 다룬 것과 아직 안 다룬 것, 비슷하게 출발한 지난 프로젝트를 보여 줘요. 좋다·나쁘다는 판정하지 않아요.')}
    <div class="card"><textarea id="stIn" rows="9" placeholder="여기에 아이디어 회의 메모를 붙여 넣으세요 (라벨이나 형식 없이 그대로)">${esc(ST.text)}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btnx" id="stGo">점검하기</button>
-     <span class="small muted">예시로 넣어 보기:</span>${ex.map(p=>`<button class="btnx ghost" data-stex="${p.id}">${esc(pn(p))} 첫 회의</button>`).join('')}<span class="link small" id="stClr">지우기</span></div>
-    <div class="small muted" style="margin-top:6px">예시는 지금 진행 중인 프로젝트의 첫 아이디어 회의 원문이에요 (비교할 때 그 프로젝트는 빼요). 넣은 글은 저장하지 않아요.</div></div>
+     <span class="small muted">예시로 넣어 보기:</span>${ex.map(p=>`<button class="btnx ghost" data-stex="${p.id}">${esc(pn(p))} · ${esc(inKind(p.meetings[0].raw))}</button>`).join('')}<span class="link small" id="stClr">지우기</span></div>
+    <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요 (비교할 때 그 프로젝트는 빼요). 각 팀 담당자가 남긴 그대로예요. 넣은 글은 저장하지 않아요.</div></div>
    <div id="stOut">${ST.res?stResult(ST.res):''}</div>
+
+   ${sec('02','슈퍼센트 개발 단계에서 어디서 기준을 못 넘었나','공개 자료의 슈퍼센트 방식(셀 MVP 2~3주 → CPI 테스트 → 폴리싱 → 스케일업 → 소프트런칭)에 지난 프로젝트를 올렸어요. 진한 칸 = 기준을 못 넘은 프로젝트가 있는 단계.')}
+   ${scStrip()}
+   ${f2Section('03')}
+   ${sec('04',`교훈 카드 ${LES.length}장`,`기준 미달 ${bad.length}개 프로젝트에서 많이 나온 순서예요. 카드마다 그 문제가 시작될 때 실제 회의에서 나온 문장, 문제가 드러난 때, 다음 아이디어 회의에서 물어볼 질문을 붙였어요.`)}
+   <div class="lgrid">${LES.map(L=>({L,n:lessonStats(L).hit.length})).sort((a,b)=>b.n-a.n).map((x,i)=>lessonCard(x.L,i)).join('')}</div>
+   <div class="bcall">기준 미달 프로젝트 ${bad.length}개에서 나온 거라 "이렇게 하면 실패한다"가 아니에요. ${good.length?'':'끝까지 잘 된 프로젝트가 아직 없어서 비교도 못 해요. '}그래서 판정 대신 <b>물어볼 질문</b>으로만 보여 줘요.</div>
+   ${sec('05','효과를 어떻게 재나','')}
+   ${kpiBox()}
+
    <div class="src" style="margin-top:14px">교훈 카드의 묶음·개수·시기는 회의록 데이터로 계산해요. 질문 문구만 AI 초안이에요 · 근거는 <span class="link" id="stGoCm">② 공통 문제</span>, 프로젝트별 기록은 <span class="link" id="stGoPj">③ 지난 프로젝트 기록</span></div></div>`;
   const run=()=>{ ST.text=$('#stIn').value; if(!ST.text.trim()){ $('#stOut').innerHTML='<div class="small muted" style="margin:8px 0">회의 메모를 붙여 넣어 주세요.</div>'; return; } ST.res=stCheck(ST.text,ST.ex); $('#stOut').innerHTML=stResult(ST.res); bindCommon(); };
   $('#stGo').onclick=()=>{ if($('#stIn').value!==ST.text) ST.ex=''; run(); };
@@ -697,7 +855,7 @@ function wordCard3(items,N){ const id='cm3', st=WMS[id]=WMS[id]||{v:'map',hide:[
    <div class="sub">프로젝트 ${N}개의 ${WMSCOPE==='all'?'모든':'아이디어·기획'} 회의에서 나온 결정·열린 질문·메모 · 글자 크기 = 그 말이 나온 프로젝트 수 <span class="seg" style="margin-left:8px"><button class="${st.v==='map'?'on':''}" data-wmv="map">워드맵</button><button class="${st.v==='table'?'on':''}" data-wmv="table">표</button></span></div>
    ${st.v==='map'?wordMapSVG((()=>{ const lk=shown.filter(o=>LES.some(L=>L.id===o.sig)), rest=shown.filter(o=>!lk.includes(o)); return lk.sort((a,b)=>b.n-a.n).concat(rest.slice(0,Math.max(0,42-lk.length))); })(),760,330):`<div style="max-height:340px;overflow:auto"><table class="t"><tr><th>#</th><th>말</th><th>나온 프로젝트</th><th>분류</th></tr>${shown.slice(0,80).map((o,i)=>`<tr><td class="muted">${i+1}</td><td><span class="link" data-kw="${esc(o.w)}">${esc(o.w)}</span></td><td><b>${o.df}</b> / ${N}</td><td><span style="color:${WCOL[o.sig]};font-weight:700">${esc(WLAB[o.sig])}</span></td></tr>`).join('')}</table></div>`}
    <div class="wleg">${keys.map(k=>`<label><input type="checkbox" data-wmh="${k}" ${st.hide.includes(k)?'':'checked'}><i style="background:${WCOL[k]}"></i>${esc(WLAB[k])} ${items.filter(o=>o.sig===k).length}</label>`).join('')}
-    <label style="opacity:.75"><i style="background:repeating-linear-gradient(45deg,#ccc 0 3px,#fff 3px 6px)"></i>잘 된 쪽 / 멈춘 쪽에 더 많은 말 — ${P.filter(p=>!p.ongoing&&!outBad(p)).length?'아래 표':'데이터 부족 (끝까지 잘 된 프로젝트 0개)'}</label>
+    <label style="opacity:.75"><i style="background:repeating-linear-gradient(45deg,#ccc 0 3px,#fff 3px 6px)"></i>잘 된 쪽 / 기준 미달 쪽에 더 많은 말 — ${P.filter(p=>!p.ongoing&&!outBad(p)).length?'아래 표':'데이터 부족 (끝까지 잘 된 프로젝트 0개)'}</label>
     <span class="muted" style="margin-left:auto">누르면 그 말이 나온 회의 문장</span></div></div>`; }
 function showWord3(w){ const rows=P.flatMap(p=>corpusAll(p,WMSCOPE==='early').filter(l=>wordsOf(l.text).includes(w)));
   $('#mbody').innerHTML=`<h3>'${esc(w)}'가 나온 회의 문장</h3><div class="small muted">프로젝트 ${new Set(rows.map(r=>r.p.id)).size}개 · 문장 ${rows.length}개 · 말이 나왔다는 것만 보여 줘요 (좋다·나쁘다 판정 없음)</div>
@@ -705,22 +863,45 @@ function showWord3(w){ const rows=P.flatMap(p=>corpusAll(p,WMSCOPE==='early').fi
   $('#modal').style.display='grid'; bindCommon(); }
 function wordSection(n){ const items=allWords(WMSCOPE==='early'), N=P.length, linked=items.filter(o=>LES.some(L=>L.id===o.sig)), good=P.filter(p=>!p.ongoing&&!outBad(p)), bad=P.filter(outBad);
   const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
-  return sec(n,'모든 프로젝트의 말을 한 장에',`프로젝트마다 따로 그리던 워드맵을 하나로 합쳤어요. 색은 말의 느낌이 아니라 데이터로 정해요: 프로젝트 ${Math.ceil(BASE_RATIO*N)}개 이상(${Math.round(BASE_RATIO*100)}%)에 나오면 <b>기본 말</b>(회색, 문제 아님), 멈춘 이유의 근거 문장에 들어간 말이면 <b>원인과 이어진 말</b>(교훈 카드 색), 그 밖은 나온 프로젝트 수로 나눠요.`)+
+  return sec(n,'모든 프로젝트의 말을 한 장에',`프로젝트마다 따로 그리던 워드맵을 하나로 합쳤어요. 색은 말의 느낌이 아니라 데이터로 정해요: 프로젝트 ${Math.ceil(BASE_RATIO*N)}개 이상(${Math.round(BASE_RATIO*100)}%)에 나오면 <b>기본 말</b>(회색, 문제 아님), 기준 미달 이유의 근거 문장에 들어간 말이면 <b>원인과 이어진 말</b>(교훈 카드 색), 그 밖은 나온 프로젝트 수로 나눠요.`)+
    `${wordCard3(items,N)}
-   <div class="grid2"><div class="card"><h3>원인과 이어진 말 ${linked.length}개</h3><div class="sub">멈춘 이유의 근거 문장에 들어간 말이에요. 근거 문장은 규칙으로 고른 후보라 PD가 확인해야 해요.</div>
+   <div class="grid2"><div class="card"><h3>원인과 이어진 말 ${linked.length}개</h3><div class="sub">기준 미달 이유의 근거 문장에 들어간 말이에요. 근거 문장은 규칙으로 고른 후보라 PD가 확인해야 해요.</div>
      ${linked.length?`<table class="t"><tr><th>말</th><th>교훈</th><th>근거 문장 (처음 것)</th></tr>${linked.slice(0,12).map(o=>{ const e=o.ev.slice().sort((a,b)=>a.s.date.localeCompare(b.s.date))[0], L=LES.find(x=>x.id===o.sig); return `<tr><td><span class="link" data-w3="${esc(o.w)}"><b style="color:${LCOL[o.sig]}">${esc(o.w)}</b></span><div class="small muted">${o.df}개 프로젝트</div></td><td class="small">${esc(L.title)}</td><td class="small"><span class="muted">${esc(pn(e.p))} · #${String(e.s.meeting).padStart(2,'0')} ${esc(stageOf(e.p,e.s.meeting))}</span><br>${esc(clean(e.s.text).slice(0,90))} <span class="link" data-raw="${e.s.meeting}" data-rawp="${e.p.id}">원문</span> <span class="badge b-stop">PD 확인 전</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">없음</div>'}</div>
     <div class="card"><h3>기본 말 ${items.filter(o=>o.sig==='기본').length}개</h3><div class="sub">거의 모든 회의에 나오는 말이에요. 이 말이 나왔다고 문제가 아니에요.</div>
      <table class="t"><tr><th>말</th><th>나온 프로젝트</th></tr>${items.filter(o=>o.sig==='기본').map(o=>`<tr><td><span class="link" data-w3="${esc(o.w)}">${esc(o.w)}</span></td><td>${o.df} / ${N}</td></tr>`).join('')}</table>
-     <h3 style="margin-top:14px">잘 된 쪽 / 멈춘 쪽에 더 많은 말</h3>${good.length?`<table class="t"><tr><th>말</th><th>멈춘 쪽</th><th>잘 된 쪽</th></tr>${items.filter(o=>o.sig!=='기본').map(o=>({o,b:o.ps.filter(outBad).length/bad.length,g:o.ps.filter(p=>good.includes(p)).length/good.length})).sort((x,y)=>Math.abs(y.b-y.g)-Math.abs(x.b-x.g)).slice(0,8).map(x=>`<tr><td>${esc(x.o.w)}</td><td>${Math.round(x.b*100)}%</td><td>${Math.round(x.g*100)}%</td></tr>`).join('')}</table><div class="small muted">잘 된 프로젝트 ${good.length}개뿐이라 참고만 하세요.</div>`:`<div class="small muted">데이터 부족 — 끝까지 잘 된 프로젝트가 아직 없어요 (멈춤 ${bad.length} · 진행 중 ${P.filter(p=>p.ongoing).length}). 잘 된 프로젝트가 생기면 여기서 자동으로 비교해요.</div>`}</div></div>
+     <h3 style="margin-top:14px">잘 된 쪽 / 기준 미달 쪽에 더 많은 말</h3>${good.length?`<table class="t"><tr><th>말</th><th>기준 미달 쪽</th><th>잘 된 쪽</th></tr>${items.filter(o=>o.sig!=='기본').map(o=>({o,b:o.ps.filter(outBad).length/bad.length,g:o.ps.filter(p=>good.includes(p)).length/good.length})).sort((x,y)=>Math.abs(y.b-y.g)-Math.abs(x.b-x.g)).slice(0,8).map(x=>`<tr><td>${esc(x.o.w)}</td><td>${Math.round(x.b*100)}%</td><td>${Math.round(x.g*100)}%</td></tr>`).join('')}</table><div class="small muted">잘 된 프로젝트 ${good.length}개뿐이라 참고만 하세요.</div>`:`<div class="small muted">데이터 부족 — 끝까지 잘 된 프로젝트가 아직 없어요 (기준 미달 ${bad.length} · 진행 중 ${P.filter(p=>p.ongoing).length}). 잘 된 프로젝트가 생기면 여기서 자동으로 비교해요.</div>`}</div></div>
    <details class="rulebox"><summary><b>워드맵 분류는 어떻게 정하나</b> — 눌러서 보기</summary>
     <table class="t" style="margin-top:8px"><tr><th>분류</th><th>기준</th></tr>
      <tr><td><b>기본 말</b></td><td>프로젝트 ${Math.round(BASE_RATIO*100)}% 이상(${Math.ceil(BASE_RATIO*N)}개 이상)의 회의에 나온 말. 다른 분류보다 먼저 정해요 — 근거 문장에 들어 있어도 기본 말이면 회색이에요.</td></tr>
-     <tr><td><b>원인과 이어진 말</b></td><td>멈춘 프로젝트의 원인(프로젝트가 끝날 때 고름)마다 회의록에서 근거 문장을 찾고, 그 문장에 들어 있으면서 그 원인의 용어와 겹치는 말. 색 = 그 원인이 속한 교훈 카드.</td></tr>
+     <tr><td><b>원인과 이어진 말</b></td><td>기준 미달 프로젝트의 원인(프로젝트가 끝날 때 고름)마다 회의록에서 근거 문장을 찾고, 그 문장에 들어 있으면서 그 원인의 용어와 겹치는 말. 색 = 그 원인이 속한 교훈 카드.</td></tr>
      <tr><td><b>여러 / 한 프로젝트에만 나온 말</b></td><td>나온 프로젝트 수로만 나눔. 판정 없음.</td></tr>
-     <tr><td><b>잘 된 쪽 / 멈춘 쪽에 더 많은 말</b></td><td>끝까지 잘 된 프로젝트와 멈춘 프로젝트에서 그 말이 나온 비율의 차이. 잘 된 프로젝트가 있어야 계산해요.</td></tr></table>
+     <tr><td><b>잘 된 쪽 / 기준 미달 쪽에 더 많은 말</b></td><td>끝까지 잘 된 프로젝트와 기준 미달 프로젝트에서 그 말이 나온 비율의 차이. 잘 된 프로젝트가 있어야 계산해요.</td></tr></table>
     <div class="small" style="margin-top:6px"><b>셀 말 목록</b> (${LEXLIST.length}개): ${LEXLIST.map(esc).join(' · ')}</div></details>`; }
 function bindWord3(){ document.querySelectorAll('[data-wmscope]').forEach(b=>b.onclick=()=>{ WMSCOPE=b.dataset.wmscope; draw(); }); bindWord(w=>showWord3(w)); document.querySelectorAll('[data-w3]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); showWord3(el.dataset.w3); }); }
 
+function patternSection(n){ const S=PS_cache||(PS_cache=patternStats()), N=S.N, bad=S.bad;
+  const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
+  const defBad=S.def.filter(d=>outBad(d.p)&&d.causeL.length), defHit=defBad.filter(d=>d.hitL.length);
+  const both=S.ce.filter(p=>S.fo.includes(p));
+  return sec(n,'회의 패턴 — 누가, 언제, 무엇을 미뤘나','단어가 아니라 회의의 모양을 봐요: 어떤 역할이 아이디어·기획 회의에서 말했는지, 기획 회의를 건너뛰었는지, 무엇을 미뤘는지. 회의록에서 바로 세고, 판정은 하지 않아요.')+
+  `<div class="grid2"><div class="card"><h3>역할별로 언제 말했나</h3><div class="sub">줄 수 = 그 역할이 말한 횟수 (이름표가 있는 회의만). 왼쪽 = 아이디어·기획 회의, 오른쪽 = 만든 뒤 회의.</div>
+     <table class="t"><tr><th>역할</th><th>시작 전</th><th>만든 뒤</th><th>말한 것 중 시작 전 비율</th></tr>${S.roles.map(x=>{ const r=x.e/(x.e+x.l); return `<tr><td><b>${esc(x.r)}</b></td><td>${x.e}</td><td>${x.l}</td><td><span class="lbar" style="display:inline-block;width:80px;vertical-align:middle;--lc:${x.lateR?'#e8742a':'#8a94a3'}"><i style="width:${Math.round(r*100)}%"></i></span> <b>${Math.round(r*100)}%</b>${x.lateR?' <span class="badge b-stop">늦게 말함</span>':''}</td></tr>`; }).join('')}</table>
+     <div class="small muted" style="margin-top:6px">전체 평균은 ${Math.round(S.avgE*100)}%. 평균의 80%보다 낮으면 "늦게 말함"으로 표시해요. 시작 전 회의가 프로젝트당 2~3번이라 비율 자체는 낮은 게 정상이에요.</div>
+     <div class="small muted" style="margin-top:6px">돈(BM)과 숫자(데이터)를 맡은 사람이 늦게 들어오면, 교훈 카드 2번(돈 버는 구조를 늦게 정함)이 사람 문제가 아니라 회의 구조 문제일 수 있어요.</div></div>
+    <div class="card"><h3>건너뛴 회의 · 미룬 것</h3>
+     <div class="pstep"><b>기획 회의 없이 바로 개발</b> ${S.noPlan.length} / ${N}개 — ${S.noPlan.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span> <span class="muted small">(${esc(outc(p))})</span>`).join(' · ')||'없음'}<div class="small muted">기획 회의를 한 ${N-S.noPlan.length}개도 ${S.def.filter(d=>!S.noPlan.includes(d.p)&&outBad(d.p)).length}개는 기준을 못 넘었고 나머지는 진행 중이라, 건너뛴 게 원인인지는 아직 몰라요.</div></div>
+     <div class="pstep"><b>"소재가 잘 나온다"</b> 아이디어 회의에서 ${S.ce.length}개 프로젝트 · 그중 다음 소재까지 말한 건 <b>${both.length}개</b>${S.ce.length?' — '+S.ce.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span>${S.fo.includes(p)?'':' <span class="muted small">(다음 소재 없음)</span>'}`).join(' · '):''}</div>
+     <div class="pstep"><b>아이디어·기획 회의에서 미룬 문장</b> 프로젝트당 평균 ${Math.round(S.def.reduce((a,d)=>a+d.n,0)/N)}개 — 미루는 건 모든 프로젝트에 있어요. 다른 건 <b>무엇을</b> 미뤘나예요.</div>
+     <div class="pstep"><b>미룬 주제가 나중에 기준 미달 이유가 됨</b> 기준 미달 ${defBad.length}개 중 <b>${defHit.length}개</b>${defHit.length?' — '+defHit.map(d=>`<span class="link" data-pid="${d.p.id}">${esc(pn(d.p))}</span> <span class="muted small">${d.hitL.map(id=>esc(LES.find(L=>L.id===id).title)).join(', ')}</span>`).join(' · '):''}</div>
+     <div class="small muted" style="margin-top:6px">기준 미달 ${defBad.length}개 중 ${defBad.filter(d=>Object.keys(d.byL).length).length}개가 교훈 주제를 하나 이상 미뤘어요 — 미룬 주제와 기준 미달 이유가 다른 경우도 많아서 신호는 약해요. 미룬 문장 = "일단·나중에·미정·보류·프로토 보고·아직" 등이 들어간 원문 줄. 주제는 교훈 카드의 말로 붙여요.</div></div></div>
+   ${sideTable()}
+   <div class="card"><h3>실제 게임사는 회의를 이렇게 해요 <span class="small muted" style="font-weight:400">공개 자료 · 회사 측 설명</span></h3>
+    <table class="t"><tr><th style="width:16%">회사</th><th>방식</th><th style="width:34%">우리 데이터에서 볼 것</th></tr>
+     <tr><td><b>Supercell</b></td><td>접을지는 경영진이 아니라 <b>팀이</b> 정해요. 접은 게임도 회사 전체에 포스트모템을 공유하고, 배운 것을 축하해요. <a href="https://supercell.com/en/news/learning-from-failures/" target="_blank" rel="noopener">출처</a></td><td class="small">이 도구의 ③ 지난 프로젝트 기록이 그 포스트모템 역할. 기준 미달 ${bad.length}개의 배움이 ① 교훈 카드로 이어짐.</td></tr>
+     <tr><td><b>Voodoo</b></td><td>핵심 가정을 확인하는 데 <b>1주가 넘게 걸리면 버림</b>. 단계마다 CPI → D1 → D7 순서로 숫자를 봐요. <a href="https://www.pocketgamer.biz/feature/73406/the-voodoo-approach/" target="_blank" rel="noopener">출처</a></td><td class="small">우리 회의 간격은 대개 1~3주. "다음 회의에서 볼 숫자"를 회의 끝에 정했는지 확인.</td></tr>
+     <tr><td><b>King</b></td><td>오디오·내러티브 같은 역할을 <b>처음부터</b> 넣어 기능을 그 역할을 생각하며 만들어요. <a href="https://www.pocketgamer.biz/inside-audio-design-at-king/" target="_blank" rel="noopener">출처</a></td><td class="small">위 표에서 늦게 말하는 역할(${S.roles.filter(x=>x.lateR).map(x=>esc(x.r)).join(', ')||'없음'}).</td></tr>
+     <tr><td><b>Pixar Braintrust</b> <span class="small muted">(영화)</span></td><td>프로젝트 밖 사람들이 몇 달마다 보고 솔직하게 말하지만 <b>결정 권한은 없음</b> — 고칠지는 팀이 정해요. <a href="https://www.fastcompany.com/3027135/inside-the-pixar-braintrust" target="_blank" rel="noopener">출처</a></td><td class="small">이 도구도 판정 대신 "물어볼 질문"만 보여 주는 이유.</td></tr></table></div>`; }
+let PS_cache=null;
 function cmRuleBox(){ return `<details class="rulebox"><summary><b>비교표는 무슨 기준인가</b> — 눌러서 보기</summary>
    <div class="small" style="margin:8px 0 6px">회의에서 정한 값(12칸)이나 숫자가 아래 선을 넘는 결정만 줄로 올려요. 단어의 뜻이나 느낌으로 고르지 않아요. <b>선의 숫자(7일, 90초, 4회, 1.3배)는 가정</b>이라 회사 기준으로 바꿔 써야 해요.</div>
    <table class="t"><tr><th>결정</th><th>선</th><th>왜</th><th>그렇게 정한 프로젝트</th></tr>
@@ -739,16 +920,16 @@ function cmView(){ const done=P.filter(p=>!p.ongoing), bad=done.filter(outBad), 
   const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
   $('#view').innerHTML=`<div class="brief">
    <div class="bhero" style="padding-bottom:30px"><span class="btag">공통 문제 | 프로젝트 ${P.length}개</span><div class="bmeta">입력된 회의록 ${P.reduce((a,p)=>a+p.meetings.length,0)}개에서 자동 생성</div>
-    <h1>${bad.length?`멈춘 프로젝트 ${bad.length}개에서 반복된 문제는 <em>${rank.filter(r=>r.ps.length===top.ps.length&&r.ps.length>1).map(r=>esc(r.c)).join(' · ')||esc(top.c)}</em>`:'아직 멈춘 프로젝트가 없어요'}</h1>
-    <p>${bad.length?`끝난 프로젝트 ${done.length}개 중 ${bad.length}개가 멈췄거나 매출이 꺾였어요. ${rank.filter(r=>r.ps.length>1).map(r=>`'${esc(r.c)}' ${r.ps.length}개`).join(', ')}. 원인 ${totalAll}건 중 아이디어·기획 회의에서 이미 나온 것은 ${earlyAll}건${totalAll&&earlyAll*2<totalAll?' — 대부분은 그 단계에 가서야 이야기됐어요':''}. 프로젝트 수가 적어서 비율이 아니라 개수로만 보여 줘요.`:''}</p></div>
+    <h1>${bad.length?`기준 미달 프로젝트 ${bad.length}개에서 반복된 문제는 <em>${rank.filter(r=>r.ps.length===top.ps.length&&r.ps.length>1).map(r=>esc(r.c)).join(' · ')||esc(top.c)}</em>`:'아직 기준 미달 프로젝트가 없어요'}</h1>
+    <p>${bad.length?`끝난 프로젝트 ${done.length}개 중 ${bad.length}개가 기준을 못 넘었거나 매출이 꺾였어요. ${rank.filter(r=>r.ps.length>1).map(r=>`'${esc(r.c)}' ${r.ps.length}개`).join(', ')}. 원인 ${totalAll}건 중 아이디어·기획 회의에서 이미 나온 것은 ${earlyAll}건${totalAll&&earlyAll*2<totalAll?' — 대부분은 그 단계에 가서야 이야기됐어요':''}. 프로젝트 수가 적어서 비율이 아니라 개수로만 보여 줘요.`:''}</p></div>
 
-   ${sec('01','어떤 문제가 여러 프로젝트에서 반복됐나','비슷한 원인끼리 묶었어요. 막대 = 그 문제로 멈춘 프로젝트 수, 진한 부분 = 그중 시작 전(아이디어·기획) 회의에서 이미 나왔던 프로젝트.')}
+   ${sec('01','어떤 문제가 여러 프로젝트에서 반복됐나','비슷한 원인끼리 묶었어요. 막대 = 그 문제로 기준을 못 넘은 프로젝트 수, 진한 부분 = 그중 시작 전(아이디어·기획) 회의에서 이미 나왔던 프로젝트.')}
    <div class="card">${rank.map(r=>`<div class="crow"><div class="cn"><b>${esc(r.c)}</b><div class="small muted">${r.ps.length}개 프로젝트 · 시작 전에 나온 것 ${r.early.length}개</div></div>
       <div class="cb"><div style="width:${r.ps.length/mx*100}%"><i style="width:${r.early.length/r.ps.length*100}%"></i></div></div>
       <div class="cp">${r.ps.map(p=>`<span class="link" data-pid="${p.id}">${esc(p.name.replace('Project ',''))}</span> <span class="muted">${esc(r.sub[p.id].join(', '))}</span>`).join('<br>')}</div></div>`).join('')||'<div class="muted small">없음</div>'}</div>
    <div class="bcall">각 문제가 시작될 때 회의에서 나온 문장은 <span class="link" onclick="gotoTab('st')">① 새 프로젝트 시작 전</span>의 교훈 카드에 모아 두었어요.</div>
 
-   ${sec('02','초기 결정 비교표 — 어떤 결정이 겹쳤나','가로 = 프로젝트, 세로 = 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 것. 주황 점 = 실제 멈춘 원인으로 이어짐, 회색 점 = 걸렸지만 원인은 아님. 오른쪽 세 칸은 그렇게 정한 프로젝트 수 · 그중 원인으로 이어진 수 · 만든 뒤에야 처음 나온 수이고, 원인으로 이어진 것이 많은 순서로 정렬했어요.')}
+   ${sec('02','초기 결정 비교표 — 어떤 결정이 겹쳤나','가로 = 프로젝트, 세로 = 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 것. 주황 점 = 실제 기준 미달 원인으로 이어짐, 회색 점 = 걸렸지만 원인은 아님. 오른쪽 세 칸은 그렇게 정한 프로젝트 수 · 그중 원인으로 이어진 수 · 만든 뒤에야 처음 나온 수이고, 원인으로 이어진 것이 많은 순서로 정렬했어요.')}
    <div class="card" style="overflow-x:auto"><table class="t mat"><tr><th>회의에서 정한 것</th>${cols.map(p=>`<th><span class="link" data-pid="${p.id}">${esc(p.name.replace('Project ',''))}</span></th>`).join('')}<th>정한 수</th><th>원인으로</th><th>늦게 발견</th></tr>
     ${conds.map(x=>`<tr><td>${esc(D.conds[x.c])}</td>${cols.map(p=>{ const on=p.flags.includes(x.c), hit=on&&p.causes.includes(D.condCause[x.c]), s=on?p.sentences.find(q=>q.conds.includes(x.c)):null; return `<td>${on?`<i class="dot ${hit?'h':''}" ${s?`data-raw="${s.meeting}" data-rawp="${p.id}"`:''} data-tip="<b>${esc(p.name)}</b><br>${s?esc(clean(s.text).slice(0,90)):''}"></i>`:''}</td>`; }).join('')}<td><b>${x.ps.length}</b></td><td><b>${x.hit}</b></td><td>${x.late}</td></tr>`).join('')}
     <tr class="res"><td><b>결과</b></td>${cols.map(p=>`<td><span class="badge ${outBad(p)?'b-risk':p.ongoing?'b-stop':'b-fix'}">${esc(p.ongoing?'진행 중':p.stop<5?p.stopName:p.live==='매출 하락'?'매출 하락':'흑자')}</span></td>`).join('')}<td></td></tr></table></div>
@@ -756,6 +937,7 @@ function cmView(){ const done=P.filter(p=>!p.ongoing), bad=done.filter(outBad), 
    ${good.length?`<div class="bcall">흑자를 이어간 <b>${good.map(p=>esc(p.name.replace('Project ',''))).join(', ')}</b>${good.length===1?'은(는)':'는'} 위 결정 ${conds.length}개 중 <b>${conds.filter(x=>!good.some(p=>p.flags.includes(x.c))).length}개</b>를 하지 않았어요. 한 프로젝트뿐이라 "이렇게 하면 성공"이 아니라 비교용으로만 보세요.</div>`:''}
 
    ${wordSection('03')}
+   ${patternSection('04')}
    <div class="src" style="margin-top:14px">프로젝트가 ${P.length}개뿐이라 통계가 아니라 사례 비교예요. 회의록이 더 들어오면 같은 화면이 그대로 넓어져요.</div></div>`;
   bindTips($('#view')); bindCommon(); bindWord3(); }
 
@@ -774,12 +956,12 @@ function kwView(){ const ps=projects(), all=sentences(ps), hit=all.filter(kwMatc
   const pts=monthly(hit);
   const kwBad=hitP.filter(outBad).length, kwWords=wordItems(hit).filter(o=>o.w!==KW.replace('#',''));
   $('#view').innerHTML=`
-   <div class="bcall" style="font-size:15px"><b>'${esc(KW)}'</b>${hit.length?`는 회의 <b>${new Set(hit.map(s=>s.p.id+'-'+s.meeting)).size}개</b>에서 <b>${hit.length}번</b> 나왔어요. 그중 위험 신호 <b>${risk}번</b>, 고친 것 <b>${fix}번</b>. 이 말이 나온 프로젝트 <b>${hitP.length}개</b> 중 <b>${kwBad}개</b>가 멈췄거나 매출이 꺾였어요${hitP.length<5?' (표본이 적어 참고만)':''}.`:'가 나온 회의록 문장이 없어요. 다른 말로 검색해 보세요.'}</div>
+   <div class="bcall" style="font-size:15px"><b>'${esc(KW)}'</b>${hit.length?`는 회의 <b>${new Set(hit.map(s=>s.p.id+'-'+s.meeting)).size}개</b>에서 <b>${hit.length}번</b> 나왔어요. 그중 위험 신호 <b>${risk}번</b>, 고친 것 <b>${fix}번</b>. 이 말이 나온 프로젝트 <b>${hitP.length}개</b> 중 <b>${kwBad}개</b>가 기준을 못 넘었거나 매출이 꺾였어요${hitP.length<5?' (표본이 적어 참고만)':''}.`:'가 나온 회의록 문장이 없어요. 다른 말로 검색해 보세요.'}</div>
    <div class="kpis">
      <div class="kpi"><div class="l">'${esc(KW)}' 언급</div><div class="n">${hit.length}회</div><div class="s">${new Set(hit.map(s=>s.p.id+'-'+s.meeting)).size}개 회의</div></div>
      <div class="kpi"><div class="l">언급한 프로젝트</div><div class="n">${hitP.length}개</div><div class="s">전체 ${ps.length}개 중</div></div>
      <div class="kpi"><div class="l">⚠ 위험 신호 비율</div><div class="n">${hit.length?Math.round(risk/hit.length*100):0}%</div><div class="s">위험 ${risk} · ✓ 해결 ${fix}</div></div>
-     ${(()=>{ const c=CONDS.find(x=>x.name===KW||x.id===KW); if(!c) return ''; const st=condStats(ps,c.id), si=D.condStage[c.id]; return `<div class="kpi"><div class="l">이 조건이던 프로젝트가 ${si===5?'출시 후 매출 하락으로 끝난':esc(stageName(si))+'에서 멈춘'} 비율</div><div class="n">${st.n<5?'<span style="font-size:20px">표본 부족</span>':Math.round(st.k/st.n*100)+'%'}</div><div class="s">${st.k} / ${st.n}개 (${grade(st.n)[0]}) · 조건 없던 ${st.n0}개 중 ${st.k0}개<br>그 단계까지 간 끝난 프로젝트만 셈 ('데이터가 쌓이면'과 같은 기준)</div></div>`; })()||`<div class="kpi"><div class="l">위험 신호가 나온 프로젝트의 출시까지 통과율</div><div class="n">${heavy.length<5?'<span style="font-size:20px">표본 부족</span>':rate(heavy)+'%'}</div><div class="s">n=${heavy.length} (${grade(heavy.length)[0]}) · 위험 신호 없던 ${others.length}개는 ${others.length<5?'표본 부족':rate(others)+'%'}<br>상관관계일 뿐 원인 판정 아님 · 조건별 비교는 '데이터가 쌓이면'</div></div>`}
+     ${(()=>{ const c=CONDS.find(x=>x.name===KW||x.id===KW); if(!c) return ''; const st=condStats(ps,c.id), si=D.condStage[c.id]; return `<div class="kpi"><div class="l">이 조건이던 프로젝트가 ${si===5?'출시 후 매출 하락으로 끝난':esc(stageName(si))+' 기준을 못 넘은'} 비율</div><div class="n">${st.n<5?'<span style="font-size:20px">표본 부족</span>':Math.round(st.k/st.n*100)+'%'}</div><div class="s">${st.k} / ${st.n}개 (${grade(st.n)[0]}) · 조건 없던 ${st.n0}개 중 ${st.k0}개<br>그 단계까지 간 끝난 프로젝트만 셈 ('데이터가 쌓이면'과 같은 기준)</div></div>`; })()||`<div class="kpi"><div class="l">위험 신호가 나온 프로젝트의 출시까지 통과율</div><div class="n">${heavy.length<5?'<span style="font-size:20px">표본 부족</span>':rate(heavy)+'%'}</div><div class="s">n=${heavy.length} (${grade(heavy.length)[0]}) · 위험 신호 없던 ${others.length}개는 ${others.length<5?'표본 부족':rate(others)+'%'}<br>상관관계일 뿐 원인 판정 아님 · 조건별 비교는 '데이터가 쌓이면'</div></div>`}
    </div>
    <div class="grid2">
     <div class="card"><h3>언급량 추이 ${granSeg()}</h3><div class="sub">${GRAN}별로 회의록에서 '${esc(KW)}'가 언급된 횟수 (선택한 필터의 프로젝트)</div>${lineChart(pts)}
@@ -791,8 +973,8 @@ function kwView(){ const ps=projects(), all=sentences(ps), hit=all.filter(kwMatc
    </div>
    <div class="grid2">
     ${wordCard('kw','연관어 워드맵',`'${esc(KW)}'가 나온 문장에 함께 나온 말`,kwWords)}
-    <div class="card"><h3>결과 비교 — 성공과 실패</h3><div class="sub">'${esc(KW)}' 위험 신호가 나온 프로젝트 vs 나오지 않은 프로젝트, 어디서 멈췄나</div>
-      <div class="legend"><span><i style="background:var(--s-stop)"></i>멈춘 단계</span><span><i style="background:var(--s-pass)"></i>끝까지 통과</span></div>
+    <div class="card"><h3>결과 비교 — 성공과 실패</h3><div class="sub">'${esc(KW)}' 위험 신호가 나온 프로젝트 vs 나오지 않은 프로젝트, 어느 단계 기준을 못 넘었나</div>
+      <div class="legend"><span><i style="background:var(--s-stop)"></i>기준 미달 단계</span><span><i style="background:var(--s-pass)"></i>끝까지 통과</span></div>
       <table class="t"><tr><th>단계</th><th>위험 신호 있음 (${heavy.length}개)</th><th>위험 신호 없음 (${others.length}개)</th></tr>${stopDist(heavy).map((d,i)=>{ const o=stopDist(others)[i]; const bar=(c,n,col)=>`<div style="display:flex;align-items:center;gap:6px"><div style="height:10px;border-radius:0 4px 4px 0;background:${col};width:${n?Math.max(2,c/n*140):0}px"></div><span class="small">${c} (${n?Math.round(c/n*100):0}%)</span></div>`;
         return `<tr><td>${d.n}</td><td>${bar(d.c,heavy.length,i===5?'var(--s-pass)':'var(--s-stop)')}</td><td>${bar(o.c,others.length,i===5?'var(--s-pass)':'var(--s-stop)')}</td></tr>`; }).join('')}</table>
       <div class="small muted" style="margin-top:6px">${heavy.length<5?'⚠ 표본이 5개 미만이라 비율은 참고만 하세요.':heavy.length<20?'표본 5~19개: 경향으로만 보세요.':'표본 20개 이상'}</div>
@@ -810,15 +992,15 @@ function pjView(){ const ps=projects().slice().sort((a,b)=>(b.real-a.real)||b.st
   $('#view').innerHTML=`<div class="kpis">
     <div class="kpi"><div class="l">프로젝트</div><div class="n">${ps.length}</div><div class="s">실제 변환 ${ps.filter(p=>p.real).length} · 가상 ${ps.filter(p=>!p.real).length}</div></div>
     <div class="kpi"><div class="l">끝까지 통과</div><div class="n">${ps.filter(passed).length}</div><div class="s">${ps.length?Math.round(ps.filter(passed).length/ps.length*100):0}%</div></div>
-    <div class="kpi"><div class="l">가장 많이 멈춘 단계</div><div class="n" style="font-size:22px">${(()=>{ const c=D.stages.map((n,i)=>[n,ps.filter(p=>p.stop===i).length]).sort((a,b)=>b[1]-a[1])[0]; return c?`${c[0]} ${c[1]}개`:'-'; })()}</div></div>
+    <div class="kpi"><div class="l">기준을 가장 많이 못 넘은 단계</div><div class="n" style="font-size:22px">${(()=>{ const c=D.stages.map((n,i)=>[n,ps.filter(p=>p.stop===i).length]).sort((a,b)=>b[1]-a[1])[0]; return c?`${c[0]} ${c[1]}개`:'-'; })()}</div></div>
     <div class="kpi"><div class="l">가장 흔한 원인</div><div class="n" style="font-size:20px">${(()=>{ const m={}; ps.forEach(p=>p.causes.forEach(c=>m[c]=(m[c]||0)+1)); const t=Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; return t?`${esc(t[0])} ${t[1]}`:'-'; })()}</div></div></div>
-   <div class="legend"><span><i style="background:var(--s-pass)"></i>통과한 단계</span><span><i style="background:var(--s-stop)"></i>멈춘 단계</span><span>막대 5칸 = 시장성 · 첫인상 · 지속성 · 수익성 · 확장성</span></div>
+   <div class="legend"><span><i style="background:var(--s-pass)"></i>통과한 단계</span><span><i style="background:var(--s-stop)"></i>기준 미달 단계</span><span>막대 5칸 = 시장성 · 첫인상 · 지속성 · 수익성 · 확장성</span></div>
    <div class="pgrid">${ps.map(p=>{ const m=p.metrics; return `<div class="pcard" data-pid="${p.id}">
-     <div><span class="badge ${passed(p)?'b-pass':p.ongoing?'b-pass':'b-stop'}">${passed(p)?(p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과'):p.ongoing?esc(p.stopName):esc(p.stopName)+'에서 멈춤'}</span> <span class="badge ${p.real?'b-real':'b-virt'}">${p.user?'직접 입력':p.real?'실제 변환':'가상'}</span></div>
+     <div><span class="badge ${passed(p)?'b-pass':p.ongoing?'b-pass':'b-stop'}">${passed(p)?(p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과'):p.ongoing?esc(p.stopName):esc(p.stopName)+' 기준 미달'}</span> <span class="badge ${p.real?'b-real':'b-virt'}">${p.user?'직접 입력':p.real?'실제 변환':'가상'}</span></div>
      <div class="nm">${esc(p.name)}</div><div class="gm">${esc(p.genre)} · 핵심 기능: ${esc(p.core)} · ${p.start}</div>
      <div class="dots">${D.stages.map((s,i)=>`<span class="${i<p.stop?'ok':i===p.stop?(p.ongoing?'go':'x'):''}" title="${s}"></span>`).join('')}<span class="${p.live==='흑자 유지'?'ok':p.live==='매출 하락'?'x':''}" title="출시 후 매출${p.live?': '+p.live:''}" style="margin-left:6px"></span></div>
      <div class="mini"><div>CPI<b>${m.CPI!=null?'$'+m.CPI:'-'}</b></div><div>D1<b>${m.D1!=null?m.D1+'%':'-'}</b></div><div>D7<b>${m.D7!=null?m.D7+'%':'-'}</b></div><div>플탐<b>${m.플레이타임!=null?m.플레이타임+'분':'-'}</b></div><div>LTV/CPI<b>${m.LTV!=null&&m.CPI?(m.LTV/m.CPI).toFixed(2):'-'}</b></div></div>
-     <div class="small" style="margin-top:6px">${p.causes.map(c=>`<span class="badge b-risk">${esc(c)}</span>`).join(' ')||'<span class="muted">멈춘 원인 없음</span>'}</div></div>`; }).join('')}</div>
+     <div class="small" style="margin-top:6px">${p.causes.map(c=>`<span class="badge b-risk">${esc(c)}</span>`).join(' ')||'<span class="muted">기준 미달 원인 없음</span>'}</div></div>`; }).join('')}</div>
    <div class="src"><b>로직 출처</b> · Eppo·Statsig 실험 지식베이스 카드(결정·핵심 지표·교훈을 카드로) + 썸트렌드 비교 분석</div>`;
   if($('#kwMore')) $('#kwMore').onclick=()=>{ KWN+=20; kwView(); }; bindWord(); bindGran(); bindCommon(); }
 
@@ -854,9 +1036,9 @@ function stdBoards(){ const reals=P.filter(p=>p.real); const series=[];
 /* ── 지표 비교 ── */
 function mxView(){ const ps=projects();
   $('#view').innerHTML=`<div class="grid2">
-   <div class="card"><h3>D1 vs D7</h3><div class="sub">첫인상과 지속성 — 점선은 PSL 기준 (D1 35%, D7 10%)</div><div class="legend"><span><i style="background:var(--s-pass)"></i>끝까지 통과</span><span><i style="background:var(--s-stop)"></i>중간에 멈춤</span></div>
+   <div class="card"><h3>D1 vs D7</h3><div class="sub">첫인상과 지속성 — 점선은 PSL 기준 (D1 35%, D7 10%)</div><div class="legend"><span><i style="background:var(--s-pass)"></i>끝까지 통과</span><span><i style="background:var(--s-stop)"></i>중간 단계 기준 미달</span></div>
      ${scatter(ps,p=>p.metrics.D1,p=>p.metrics.D7,'D1 (%)','D7 (%)',35,10)}<div class="src"><b>로직 출처</b> · PSL 단계 기준 (킥오프 회의에서 합의한 값) · 점을 누르면 프로젝트 상세</div></div>
-   <div class="card"><h3>CPI vs 예상 LTV</h3><div class="sub">대각선 위쪽이 남는 구조 — 수익성 단계까지 간 프로젝트만</div><div class="legend"><span><i style="background:var(--s-pass)"></i>끝까지 통과</span><span><i style="background:var(--s-stop)"></i>중간에 멈춤</span></div>
+   <div class="card"><h3>CPI vs 예상 LTV</h3><div class="sub">대각선 위쪽이 남는 구조 — 수익성 단계까지 간 프로젝트만</div><div class="legend"><span><i style="background:var(--s-pass)"></i>끝까지 통과</span><span><i style="background:var(--s-stop)"></i>중간 단계 기준 미달</span></div>
      ${scatter(ps,p=>p.metrics.CPI,p=>p.metrics.LTV,'CPI ($)','예상 LTV ($)',null,null)}<div class="src"><b>로직 출처</b> · ROAS 예측 모델의 LTV ≥ CPI 기준</div></div></div>
    ${stdBoards()}
    <div class="card"><h3>표로 보기</h3><table class="t"><tr><th>프로젝트</th><th>장르</th><th>결과</th><th>CPI</th><th>IPM</th><th>D1</th><th>D7</th><th>플레이타임</th><th>LTV</th><th>원인</th></tr>${ps.map(p=>{const m=p.metrics; return `<tr><td><span class="link" data-pid="${p.id}">${esc(p.name)}</span></td><td>${esc(p.genre)}</td><td><span class="badge ${passed(p)?'b-pass':'b-stop'}">${passed(p)?'통과':esc(p.stopName)}</span></td><td>${m.CPI??'-'}</td><td>${m.IPM??'-'}</td><td>${m.D1??'-'}</td><td>${m.D7??'-'}</td><td>${m.플레이타임??'-'}</td><td>${m.LTV??'-'}</td><td class="small">${p.causes.map(esc).join(', ')}</td></tr>`;}).join('')}</table></div>`;
@@ -979,11 +1161,11 @@ function revView(){ const ps=projects(), done=ps.filter(p=>!p.ongoing), launched
   const rows=Object.entries(byTag).sort((a,b)=>Object.values(b[1]).reduce((x,y)=>x+y)-Object.values(a[1]).reduce((x,y)=>x+y)).slice(0,14);
   const shade=v=>{ const t=Math.min(1,v); return `rgba(37,125,224,${(0.08+t*0.75).toFixed(2)})`; };
   const live=P.filter(p=>p.real&&p.meetings.some(m=>m.phase&&m.phase!=='출시 전'));
-  $('#view').innerHTML=`<div class="card"><h3>실패 원인은 결국 매출 공식 중 어느 칸이 무너졌나</h3><div class="sub">하이브리드 캐주얼은 <b>이익 = 설치 수 × (1인 생애 매출 LTV − 1인 마케팅비 CPI)</b>. 출시 전에 멈춘 프로젝트도, 출시 후 매출이 꺾인 프로젝트도 원인을 이 4칸 중 하나로 모아요</div>
+  $('#view').innerHTML=`<div class="card"><h3>실패 원인은 결국 매출 공식 중 어느 칸이 무너졌나</h3><div class="sub">하이브리드 캐주얼은 <b>이익 = 설치 수 × (1인 생애 매출 LTV − 1인 마케팅비 CPI)</b>. 출시 전에 기준을 못 넘은 프로젝트도, 출시 후 매출이 꺾인 프로젝트도 원인을 이 4칸 중 하나로 모아요</div>
     <div class="formula"><span>이익</span> = 설치 수 × ( <span>LTV</span> − <span>CPI</span> ) &nbsp;·&nbsp; <span>LTV</span> = 리텐션 누적 × <span>ARPDAU</span> &nbsp;·&nbsp; <span>ARPDAU</span> = 게임 속 광고(노출/DAU × eCPM) + 인앱(결제율 × 결제액)</div>
     <div class="levers">${lv.map(l=>`<div class="lever"><div class="l">${esc(l.name)}</div><div class="small muted">${esc(l.metric)}</div>
       <div class="n">${l.n}<span class="small muted"> 개 프로젝트</span></div><div class="bar"><i style="width:${l.n/maxN*100}%"></i></div>
-      <div class="small">출시 전 멈춤 ${l.pre} · 출시 후 매출 하락 ${l.post}</div><div class="small" style="margin-top:2px">쓴 UA비 <b>${money(l.ua)}</b> · 팀 기간 <b>${l.wk}주</b></div><div class="small link" data-lever="${l.id}" style="margin-top:2px">프로젝트 목록 보기</div>
+      <div class="small">출시 전 기준 미달 ${l.pre} · 출시 후 매출 하락 ${l.post}</div><div class="small" style="margin-top:2px">쓴 UA비 <b>${money(l.ua)}</b> · 팀 기간 <b>${l.wk}주</b></div><div class="small link" data-lever="${l.id}" style="margin-top:2px">프로젝트 목록 보기</div>
       <div style="margin-top:6px">${Object.entries(l.cc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="badge b-risk" style="margin:2px 2px 0 0">${esc(c)} ${n}</span>`).join('')||'<span class="small muted">없음</span>'}</div></div>`).join('')}</div>
     <div class="small muted" style="margin-top:8px">대상: 끝난 프로젝트 ${done.length}개 (출시까지 간 ${launched.length}개 중 출시 후 매출 하락 ${down.length}개) · 한 프로젝트에 원인이 여러 개면 여러 칸에 셉니다 · 원인 → 칸 연결은 포맷 규칙의 '매출 공식' 표</div>
     <div class="src"><b>로직 출처</b> · Homa Games·Unity·Ducky: "퍼블리싱의 핵심 판정은 LTV > CPI" · Voodoo: 프로토타입 → 반복 → 출시(수익화) → 확장·라이브 운영 · Supersonic: 하이브리드는 광고·인앱 공존, 라이브 운영 필수</div></div>
@@ -992,7 +1174,7 @@ function revView(){ const ps=projects(), done=ps.filter(p=>!p.ongoing), launched
     ${rows.map(([t,c])=>`<tr><td><span class="word" data-kw="${esc(t)}" style="font-size:12.5px">${esc(t)}</span></td>${PHASES.map(ph=>{ const r=phTot[ph]?c[ph]/phTot[ph]:0; return `<td style="background:${c[ph]?shade(r*3):'transparent'};color:${r*3>0.6?'#fff':'inherit'}" data-tip="${esc(t)} · ${ph}<br>위험 ${c[ph]}건 (${Math.round(r*100)}%)">${c[ph]||''}</td>`; }).join('')}</tr>`).join('')}</table>
     <div class="small muted" style="margin-top:6px">예: <b>#마케팅소재</b>는 출시 전엔 "위너 소재가 있나", 출시 후엔 "소재 피로로 CPI가 오르나". <b>#매출</b>·<b>#라이브운영</b>은 출시 후에 몰림 → 출시 전 회의에서 미리 물어야 할 질문 후보</div></div>
    ${live.map(p=>revProject(p)).join('')||'<div class="card"><h3>출시 후 회의가 있는 실제 변환 프로젝트</h3><div class="muted small">아직 없음</div></div>'}`;
-  document.querySelectorAll('[data-lever]').forEach(el=>el.onclick=()=>{ const l=lv.find(x=>x.id===el.dataset.lever); openList(l.name,'이 칸의 원인으로 멈췄거나 매출이 꺾인 프로젝트 · UA비 큰 순',l.hit); }); bindTips($('#view')); bindCommon(); }
+  document.querySelectorAll('[data-lever]').forEach(el=>el.onclick=()=>{ const l=lv.find(x=>x.id===el.dataset.lever); openList(l.name,'이 칸의 원인으로 기준을 못 넘었거나 매출이 꺾인 프로젝트 · UA비 큰 순',l.hit); }); bindTips($('#view')); bindCommon(); }
 function revProject(p){ const pick=(metric)=>p.numbers.filter(n=>n.metric===metric&&!n.target).map(n=>{ const m=p.meetings.find(x=>x.no===n.meeting); return {k:'#'+String(n.meeting).padStart(2,'0'),v:n.value,ph:m?m.phase:''}; });
   const charts=[['CPI','$',{unit:'$'}],['ROAS D7','%',{unit:'%',th:20,thLabel:'UA 축소 기준 20%'}],['ARPDAU','$',{unit:'$'}],['DAU','명',{unit:''}],['D30','%',{unit:'%'}],['ROAS D30','%',{unit:'%',th:100,thLabel:'회수 100%'}]].map(([m,u,o])=>[m,pick(m),o]).filter(x=>x[1].length);
   const post=p.sentences.filter(s=>s.phase&&s.phase!=='출시 전'&&s.signal==='위험'), pre=p.sentences.filter(s=>(s.phase||'출시 전')==='출시 전');
@@ -1023,7 +1205,7 @@ function grView(){ const months=[]; let m=P.map(p=>p.start).sort()[0]; while(m<=
     const n=st.n+Math.round(futN*share), k=st.n?Math.round(st.k/st.n*n):0, n0=st.n0+Math.round(futN*(base.length?st.n0/base.length:0)), k0=st.n0?Math.round(st.k0/st.n0*n0):0;
     const w=wilson(k,n), w0=wilson(k0,n0), g=grade(n), sep=n>=5&&n0>=5&&w[0]>w0[1];
     return {cid,n,k,n0,k0,w,w0,g,sep,proj:isFut&&futN>0}; });
-  const insight=rows.filter(r=>r.sep).map(r=>`<li><b>${esc(D.conds[r.cid])}</b>이면 ${D.condStage[r.cid]===5?'출시 후 매출 하락으로 끝난':stageName(D.condStage[r.cid])+' 단계에서 멈춘'} 비율이 ${Math.round(r.k/r.n*100)}% (조건 없을 때 ${Math.round(r.k0/r.n0*100)}%) — 추정 범위가 겹치지 않아 <b>차이가 있다고 말할 수 있어요</b> (${r.g[0]}, n=${r.n})</li>`);
+  const insight=rows.filter(r=>r.sep).map(r=>`<li><b>${esc(D.conds[r.cid])}</b>이면 ${D.condStage[r.cid]===5?'출시 후 매출 하락으로 끝난':stageName(D.condStage[r.cid])+' 단계 기준을 못 넘은'} 비율이 ${Math.round(r.k/r.n*100)}% (조건 없을 때 ${Math.round(r.k0/r.n0*100)}%) — 추정 범위가 겹치지 않아 <b>차이가 있다고 말할 수 있어요</b> (${r.g[0]}, n=${r.n})</li>`);
   const waiting=rows.filter(r=>!r.sep).map(r=>`${r.cid}`);
   $('#view').innerHTML=`<div class="card"><h3>데이터가 쌓이면 무엇이 달라지나</h3><div class="sub">슬라이더를 움직이면 그 시점까지 끝난 프로젝트만으로 다시 계산해요. 2026-12 이후는 지금까지의 월평균 속도(${perMonth.toFixed(1)}개/월)와 같은 비율이 이어진다고 가정한 <b>예상</b>이에요.</div>
      <input type="range" id="gm" min="0" max="${months.length+fut.length-1}" value="${months.concat(fut).indexOf(GM)}" style="width:100%">
@@ -1035,8 +1217,8 @@ function grView(){ const months=[]; let m=P.map(p=>p.start).sort()[0]; while(m<=
       <div class="kpi"><div class="l">회의에서 말할 수 있는 것</div><div class="n" style="font-size:20px">${insight.length?'근거 있는 경고':'사례 소개만'}</div><div class="s">${insight.length?'비율과 범위를 같이 보여줌':'표본이 적어 비율은 참고만'}</div></div></div>
      <div class="small muted" style="margin-top:8px">결과가 나온 프로젝트 수 (실제 누적)</div>${lineChart(counts.map(c=>({k:c.k,v:c.v,r:0,f:0})),1100,190)}
      <div class="src"><b>로직 출처</b> · Eppo·Statsig 메타 분석(실험이 쌓일수록 추정이 좁아짐) · NASA LLIS 교훈(기록만으로는 안 쓰임 → 표본 수와 함께 회의에 먼저 보여줌) · 표본 등급(참고 &lt;5 · 경향 5~19 · 신뢰 20+)</div></div>
-   <div class="card"><h3>위험 조건별: 쌓일수록 좁아지는 추정 범위</h3><div class="sub">주황 띠 = 조건이 있던 프로젝트가 그 단계에서 멈춘 비율의 95% 추정 범위 · 회색 띠 = 조건이 없던 프로젝트 · 띠가 안 겹치면 '차이가 있다'</div>
-     <table class="t"><tr><th>조건</th><th>표본</th><th>멈춘 비율 (조건 있음 / 없음)</th><th style="width:300px">추정 범위</th><th>등급</th></tr>
+   <div class="card"><h3>위험 조건별: 쌓일수록 좁아지는 추정 범위</h3><div class="sub">주황 띠 = 조건이 있던 프로젝트가 그 단계 기준을 못 넘은 비율의 95% 추정 범위 · 회색 띠 = 조건이 없던 프로젝트 · 띠가 안 겹치면 '차이가 있다'</div>
+     <table class="t"><tr><th>조건</th><th>표본</th><th>기준 미달 비율 (조건 있음 / 없음)</th><th style="width:300px">추정 범위</th><th>등급</th></tr>
      ${rows.map(r=>`<tr style="cursor:pointer" data-cond="${r.cid}" title="누르면 해당 프로젝트 목록"><td><b>${r.cid}</b> ${esc(D.conds[r.cid])}<div class="small muted">${stageName(D.condStage[r.cid])} · ${esc(D.condCause[r.cid])}</div></td><td>${r.n} / ${r.n0}${r.proj?'<div class="small muted">예상 포함</div>':''}</td>
        <td>${r.n?Math.round(r.k/r.n*100)+'%':'-'} / ${r.n0?Math.round(r.k0/r.n0*100)+'%':'-'}</td>
        <td><svg viewBox="0 0 300 34" width="100%"><line x1="0" x2="300" y1="17" y2="17" stroke="var(--grid)"/>${[0,50,100].map(v=>`<text x="${v*3}" y="33" font-size="9" fill="var(--text-secondary)" text-anchor="${v===0?'start':v===100?'end':'middle'}">${v}%</text>`).join('')}
@@ -1071,11 +1253,11 @@ document.addEventListener('click',e=>{ const tr=e.target.closest&&e.target.close
 function openCond(cid){ const si=D.condStage[cid], done=P.filter(p=>!p.ongoing&&!p.user&&p.stop>=si&&(si<5||p.live)), hit=p=>si===5?p.live==='매출 하락':p.stop===si;
   const avg=(a,k)=>{ const v=a.map(p=>p.metrics[k]).filter(x=>x!=null); return v.length?(v.reduce((x,y)=>x+y,0)/v.length).toFixed(k==='CPI'||k==='LTV'||k==='ARPDAU'?2:1):'-'; };
   const tbl=(a,title)=>`<h4 style="margin:12px 0 4px">${title} ${a.length}개 <span class="small muted" style="font-weight:400">· 평균 D1 ${avg(a,'D1')}% · D7 ${avg(a,'D7')}% · CPI $${avg(a,'CPI')} · ARPDAU $${avg(a,'ARPDAU')} · ROAS D7 ${avg(a,'ROAS7')}%</span></h4><table class="t"><tr><th>프로젝트</th><th>장르</th><th>결과</th><th>원인</th></tr>${a.sort((x,y)=>(y.real?1:0)-(x.real?1:0)).map(p=>`<tr><td><span class="badge ${p.real?'b-real':'b-virt'}">${p.real?'실제 변환':'가상'}</span> <span class="link" data-pid="${p.id}">${esc(p.name)}</span></td><td>${esc(p.genre)}</td><td><span class="badge ${hit(p)?'b-risk':'b-neu'}">${esc(outc(p))}</span></td><td class="small">${esc(p.causes.join(', '))}</td></tr>`).join('')}</table>`;
-  $('#mbody').innerHTML=`<h3>${cid} ${esc(D.conds[cid])}</h3><div class="small muted">${esc(stageName(si))} 단계까지 간 끝난 프로젝트 ${done.length}개만 셈 · 빨간 배지 = 이 단계에서 멈춤</div>${tbl(done.filter(p=>p.flags.includes(cid)),'조건 있음')}${tbl(done.filter(p=>!p.flags.includes(cid)),'조건 없음')}`;
+  $('#mbody').innerHTML=`<h3>${cid} ${esc(D.conds[cid])}</h3><div class="small muted">${esc(stageName(si))} 단계까지 간 끝난 프로젝트 ${done.length}개만 셈 · 빨간 배지 = 이 단계 기준 미달</div>${tbl(done.filter(p=>p.flags.includes(cid)),'조건 있음')}${tbl(done.filter(p=>!p.flags.includes(cid)),'조건 없음')}`;
   $('#modal').style.display='grid'; bindCommon(); }
 function openProject(id){ RPID=id; $('#modal').style.display='none'; gotoTab('rp'); }
 function openProjectModal(id){ const p=P.find(x=>x.id===id); const m=p.metrics;
-  $('#mbody').innerHTML=`<div><span class="badge ${passed(p)?'b-pass':p.ongoing?'b-pass':'b-stop'}">${passed(p)?(p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과'):p.ongoing?esc(p.stopName):esc(p.stopName)+'에서 멈춤'}</span> <span class="badge ${p.real?'b-real':'b-virt'}">${p.user?'직접 입력':p.real?'실제 변환':'가상'}</span></div>
+  $('#mbody').innerHTML=`<div><span class="badge ${passed(p)?'b-pass':p.ongoing?'b-pass':'b-stop'}">${passed(p)?(p.live==='매출 하락'?'출시 후 매출 하락':p.live==='흑자 유지'?'출시 · 흑자 유지':'출시까지 통과'):p.ongoing?esc(p.stopName):esc(p.stopName)+' 기준 미달'}</span> <span class="badge ${p.real?'b-real':'b-virt'}">${p.user?'직접 입력':p.real?'실제 변환':'가상'}</span></div>
    <h2 style="margin:6px 0 2px">${esc(p.name)}</h2><div class="muted small">${esc(p.genre)} · 핵심 기능 ${esc(p.core)} · 시작 ${p.start} · 회의 ${p.meetings.length}번 · UA $${p.ua.toLocaleString()}</div>
    <div class="dots" style="max-width:420px">${D.stages.map((s,i)=>`<span class="${i<p.stop?'ok':i===p.stop?'x':''}" title="${s}"></span>`).join('')}</div>
    <div class="mini" style="max-width:520px;grid-template-columns:repeat(6,1fr)">${Object.entries(m).map(([k,v])=>{ const U={CPI:['CPI','$',1],IPM:['IPM','',0],D1:['D1','%',0],D7:['D7','%',0],플레이타임:['플레이타임','분',0],LTV:['예상 LTV','$',1],ARPDAU:['ARPDAU','$',1],ROAS7:['ROAS D7','%',0],ROAS30:['ROAS D30','%',0]}[k]||[k,'',0]; return `<div>${U[0]}<b>${v==null?'-':U[2]?U[1]+v:v+U[1]}</b></div>`; }).join('')}</div>
@@ -1258,13 +1440,13 @@ function extractPanel(m){ const H=P.filter(p=>!p.user&&!p.ongoing), realFirst=(a
    <div class="small muted" style="margin-bottom:6px">저장하기 전에 바로 보여줘요. 과거 사례는 끝난 프로젝트 ${H.length}개 기준 (가상 포함 · 표본 등급 표시)</div>
    <div class="mk"><span class="small muted">뽑은 키워드</span> ${Object.entries(tagCnt).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span class="word" data-kw="${esc(t)}" style="font-size:12px">${esc(t)}${n>1?` <b>${n}</b>`:''}</span>`).join(' ')||'<span class="small muted">없음</span>'}</div>
    <div class="xpg"><div>${cs.length?`<div class="small" style="margin-top:8px"><b>아이디어 후보 ${cs.length}개</b> · 기준 CTR ≥ 2 · IPM ≥ 40 · CPI ≤ 0.60</div><table class="t"><tr><th>후보</th><th>CTR</th><th>IPM</th><th>CPI</th><th>컨셉테스트</th></tr>${cs.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${c.CTR??'-'}</td><td>${c.IPM??'-'}</td><td>${c.CPI!=null?'$'+c.CPI:'-'}</td><td><span class="badge ${c.pass?'b-fix':'b-neu'}">${c.pass?'통과':'미달'}</span></td></tr>`).join('')}</table>
-    <div class="small muted" style="margin-top:3px">참고: 과거에 컨셉테스트를 통과해 개발까지 간 아이디어 ${pastSel.length}개 → 흑자 ${pastSel.filter(c=>c.p.live==='흑자 유지').length} · 멈춤·매출 하락 ${pastSel.filter(c=>outBad(c.p)).length} · 진행 중 ${pastSel.filter(c=>c.p.ongoing).length}. 통과는 시작일 뿐, 갈린 건 그 뒤 결정</div>`:''}
+    <div class="small muted" style="margin-top:3px">참고: 과거에 컨셉테스트를 통과해 개발까지 간 아이디어 ${pastSel.length}개 → 흑자 ${pastSel.filter(c=>c.p.live==='흑자 유지').length} · 기준 미달·매출 하락 ${pastSel.filter(c=>outBad(c.p)).length} · 진행 중 ${pastSel.filter(c=>c.p.ongoing).length}. 통과는 시작일 뿐, 갈린 건 그 뒤 결정</div>`:''}
    ${safe.length?`<div class="small" style="margin-top:8px"><span class="badge b-fix">✓ 위험 조건을 피한 결정</span> ${safe.map(s=>`${esc(slotName(s.x.slot))} = ${esc(s.v)}`).join(' · ')}</div>`:''}
    ${qRows.length?`<div class="small" style="margin-top:10px"><b>이번 열린 질문 — 과거 초기 회의에도 나왔던 주제</b></div>${qRows.map(r=>`<div class="post"><span class="badge b-neu">확인 중</span> ${esc(r.q.text)} ${r.tags.map(t=>`<span class="word" style="font-size:11.5px">${esc(t)}</span>`).join(' ')}
-     <div class="small" style="margin-top:3px">과거 초기 회의에 같은 주제가 나온 ${r.n}건 중 <b>${r.hit}건</b>이 실제 멈춘 원인이 됨 (${r.n?Math.round(r.hit/r.n*100):0}%) <span class="badge ${grade(r.n)[1]}">${grade(r.n)[0]} n=${r.n}</span></div>${exHTML(r.ex.map(x=>({p:x.p,s:x.s})))}</div>`).join('')}`:''}
+     <div class="small" style="margin-top:3px">과거 초기 회의에 같은 주제가 나온 ${r.n}건 중 <b>${r.hit}건</b>이 실제 기준 미달 원인이 됨 (${r.n?Math.round(r.hit/r.n*100):0}%) <span class="badge ${grade(r.n)[1]}">${grade(r.n)[0]} n=${r.n}</span></div>${exHTML(r.ex.map(x=>({p:x.p,s:x.s})))}</div>`).join('')}`:''}
    </div><div>
    ${condRows.length?`<div class="small" style="margin-top:10px"><b>이번 결정 중 과거에 문제가 됐던 것 ${condRows.length}개</b></div>${condRows.map(r=>`<div class="post"><span class="badge b-risk">⚠ ${r.h.cid}</span> <b>${esc(D.conds[r.h.cid])}</b> <span class="small muted">· ${esc(slotName(r.h.x.slot))} = ${esc(r.h.v)} (${esc(r.h.x.source)})</span>
-     <div class="small" style="margin-top:3px">과거 같은 조건 ${r.st.n}개 중 <b>${r.st.k}개</b>가 ${r.si===5?'출시 후 매출 하락으로 끝남':esc(stageName(r.si))+' 단계에서 멈춤'} (${r.st.n?Math.round(r.st.k/r.st.n*100):0}%) · 조건 없던 ${r.st.n0}개는 ${r.st.n0?Math.round(r.st.k0/r.st.n0*100):0}% <span class="badge ${grade(r.st.n)[1]}">${grade(r.st.n)[0]} n=${r.st.n}</span></div>${exHTML(r.ex)}</div>`).join('')}`:''}
+     <div class="small" style="margin-top:3px">과거 같은 조건 ${r.st.n}개 중 <b>${r.st.k}개</b>가 ${r.si===5?'출시 후 매출 하락으로 끝남':esc(stageName(r.si))+' 단계 기준 미달'} (${r.st.n?Math.round(r.st.k/r.st.n*100):0}%) · 조건 없던 ${r.st.n0}개는 ${r.st.n0?Math.round(r.st.k0/r.st.n0*100):0}% <span class="badge ${grade(r.st.n)[1]}">${grade(r.st.n)[0]} n=${r.st.n}</span></div>${exHTML(r.ex)}</div>`).join('')}`:''}
    </div></div>
    ${!condRows.length&&!qRows.length&&!cs.length?'<div class="small muted" style="margin-top:6px">이 회의에는 과거 사례와 이어지는 결정·질문이 없어요</div>':''}
    <div class="small muted" style="margin-top:8px">같은 조건·같은 주제였던 과거 프로젝트를 보여 주는 것이지 "하지 말라"는 판정이 아니에요. 일부러 다르게 가는 실험이면 결정에 이유를 남기면 돼요</div></div>`; }
@@ -1282,7 +1464,7 @@ function ruleBox(open){ return `<details class="rulebox" ${open?'open':''}><summ
     <tr><td><b>확인 중</b> (보라)</td><td>회의록 '열린 질문'의 주제어. 위험으로 치지 않음</td><td class="small">사전부검(pre-mortem: 시작 전에 걱정을 적어 두고 나중에 확인)</td></tr>
     <tr><td><b>고침 · 통과</b> (파랑)</td><td>조건에 걸렸던 값을 나중에 조건 밖으로 바꾼 결정의 주제어, 기준을 넘긴 숫자</td><td class="small">ADR(예전 결정을 바꾸면 이어서 기록)</td></tr>
     <tr><td><b>공통 문제 순서</b></td><td>조건마다 세 가지를 셈: <b>걸린 프로젝트 수</b>(얼마나 자주) · <b>원인으로 이어진 수</b>(얼마나 심각) · <b>만든 뒤에야 나온 수</b>(얼마나 늦게 발견)</td><td class="small">FMEA 위험 우선순위(발생 × 심각도 × 검출). 프로젝트가 적어 곱하지 않고 개수로만</td></tr>
-    <tr><td><b>원인 묶음</b></td><td>멈춘 원인은 프로젝트가 끝날 때 사람이 고름. 비슷한 원인끼리 5개로 묶음</td><td class="small">게임 포스트모템 연구의 문제 분류(Washburn 2016, Politowski 2020)</td></tr></table>
+    <tr><td><b>원인 묶음</b></td><td>기준 미달 원인은 프로젝트가 끝날 때 사람이 고름. 비슷한 원인끼리 5개로 묶음</td><td class="small">게임 포스트모템 연구의 문제 분류(Washburn 2016, Politowski 2020)</td></tr></table>
    <table class="t" style="margin-top:8px"><tr><th>위험 조건</th><th>걸리는 선</th><th>용어 사전 (이 말만 위험 키워드)</th><th>왜</th><th>지금 걸린 프로젝트</th></tr>
    ${Object.entries(CRULE).map(([c,[r,w]])=>`<tr><td><b>${esc(D.conds[c]||c)}</b></td><td><code>${esc(r)}</code></td><td class="small">${(COND_TERMS[c]||[]).map(esc).join(' · ')}</td><td class="small">${esc(w)}</td><td class="small">${P.filter(p=>p.flags.includes(c)).map(p=>esc(p.name.replace('Project ',''))).join(', ')||'-'}</td></tr>`).join('')}</table></details>`; }
 /* ── 숫자 판정(브라우저): 위너 소재 수, CPI 상승 ── */
@@ -1391,8 +1573,8 @@ function inView(){ if(INP.mode==='data') return dataView(); const ups=loadUP(); 
     <div>
      <h4 style="font-size:14px">프로젝트</h4>
      <div class="row" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><select id="inP" style="font:inherit;padding:6px 8px;border:1px solid var(--ring);border-radius:8px"><option value="">+ 새 프로젝트</option>${ups.filter(u=>!u.base).length?`<optgroup label="내가 만든 프로젝트">${ups.filter(u=>!u.base).map(u=>`<option value="${u.id}" ${u.id===INP.pid?'selected':''}>${esc(u.name)} (${u.meetings.length}회의)</option>`).join('')}</optgroup>`:''}<optgroup label="기존 프로젝트에 회의 추가">${ORIGP.filter(p=>p.real).map(p=>`<option value="B_${p.id}" ${'B_'+p.id===INP.pid?'selected':''}>${esc(p.name)} (${p.meetings.length}회의${(ups.find(u=>u.id==='B_'+p.id)||{meetings:[]}).meetings.length?' + '+ups.find(u=>u.id==='B_'+p.id).meetings.length:''})</option>`).join('')}</optgroup></select>
-      ${up&&!up.base?`<span class="small muted">${esc(up.genre)} · 상태</span><select id="inSt" style="font:inherit;padding:5px 8px;border:1px solid var(--ring);border-radius:8px">${[['go','진행 중'],['market','시장성에서 멈춤'],['first','첫인상에서 멈춤'],['retention','지속성에서 멈춤'],['monetize','수익성에서 멈춤'],['scale','확장성에서 멈춤'],['down','출시 후 매출 하락'],['pass','출시 · 흑자 유지']].map(([v,l])=>`<option value="${v}" ${(up.status||'go')===v?'selected':''}>${l}</option>`).join('')}</select>`:up?`<span class="small muted">${esc(up.genre)} · 기존 프로젝트 (결과는 그대로, 회의만 추가)</span>`:''}</div>
-     ${up&&!up.base&&!['go','pass'].includes(up.status||'go')?`<div class="small" style="margin-top:6px">멈춘 원인 <span class="muted">(1개 이상 골라야 통계에 원인으로 들어가요)</span><div style="margin-top:3px">${[...new Set(D.levers.flatMap(l=>l.causes))].map(c=>`<label style="display:inline-flex;gap:3px;align-items:center;margin:0 8px 3px 0;cursor:pointer"><input type="checkbox" data-cause="${esc(c)}" ${(up.causes||[]).includes(c)?'checked':''}>${esc(c)}</label>`).join('')}</div></div>`:''}
+      ${up&&!up.base?`<span class="small muted">${esc(up.genre)} · 상태</span><select id="inSt" style="font:inherit;padding:5px 8px;border:1px solid var(--ring);border-radius:8px">${[['go','진행 중'],['market','시장성 기준 미달'],['first','첫인상 기준 미달'],['retention','지속성 기준 미달'],['monetize','수익성 기준 미달'],['scale','확장성 기준 미달'],['down','출시 후 매출 하락'],['pass','출시 · 흑자 유지']].map(([v,l])=>`<option value="${v}" ${(up.status||'go')===v?'selected':''}>${l}</option>`).join('')}</select>`:up?`<span class="small muted">${esc(up.genre)} · 기존 프로젝트 (결과는 그대로, 회의만 추가)</span>`:''}</div>
+     ${up&&!up.base&&!['go','pass'].includes(up.status||'go')?`<div class="small" style="margin-top:6px">기준 미달 원인 <span class="muted">(1개 이상 골라야 통계에 원인으로 들어가요)</span><div style="margin-top:3px">${[...new Set(D.levers.flatMap(l=>l.causes))].map(c=>`<label style="display:inline-flex;gap:3px;align-items:center;margin:0 8px 3px 0;cursor:pointer"><input type="checkbox" data-cause="${esc(c)}" ${(up.causes||[]).includes(c)?'checked':''}>${esc(c)}</label>`).join('')}</div></div>`:''}
      ${up&&up.meetings.length?`<div class="small" style="margin-top:6px">내가 넣은 회의: ${up.meetings.slice().sort((a,b)=>a.no-b.no).map(m=>`<span class="badge b-neu">#${String(m.no).padStart(2,'0')} <span class="link" data-edit="${m.no}">불러와 수정</span> · <span class="link" data-del="${m.no}">삭제</span></span>`).join(' ')}</div>`:''}
      ${up?'':`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px"><input id="inName" placeholder="프로젝트 이름 (예: Project Ramen Truck)" style="font:inherit;padding:7px;border:1px solid var(--ring);border-radius:8px"><select id="inGenre" style="font:inherit;padding:7px;border:1px solid var(--ring);border-radius:8px">${FENUM.F1.map(g=>`<option>${g}</option>`).join('')}</select><input id="inCore" placeholder="핵심 기능 (나중에 정해도 됨)" style="font:inherit;padding:7px;border:1px solid var(--ring);border-radius:8px"></div>`}
      <h4 style="font-size:14px;margin-top:12px">회의 정보 <span class="small muted" style="font-weight:400">번호 · 날짜 · 단계 · 원문 형태</span></h4>

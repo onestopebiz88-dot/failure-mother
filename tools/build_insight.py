@@ -387,6 +387,8 @@ LESSONS = [
                  ("B9", 3, "3일차부터 피로가 빨리 옴"), ("B5", 2, "러너는 마케팅 소재 반응은 원래 잘 나오고")],
          question="위너 소재가 나온 뒤 두 번째·세 번째 소재는 누가, 언제, 어떤 장면으로 만들 건가?",
          sub=["반응을 끈 장면 하나가 빠지면 무엇이 남나?", "예산을 늘리면 CPI가 얼마나 오를지 누가 언제 확인하나?"],
+         cases=[dict(who="Pizza Ready (슈퍼센트)", text="2025년 한 해 광고 소재 약 1,000개, 6월 한 달에만 500개 이상. 위너 하나가 아니라 계속 새 소재를 만드는 구조", src="Segwise 2025", url="https://segwise.ai/blog/pizza-ready-creative-strategy-analysis-2025"),
+                dict(who="Voodoo", text="1년에 프로토 1,000~4,000개를 소재·CPI로 테스트. 핵심 가정을 확인하는 데 1주가 넘게 걸리면 버림", src="PocketGamer.biz", url="https://www.pocketgamer.biz/feature/73406/the-voodoo-approach/")],
          numbers=["새 소재 몇 개 중 쓸 만한 게 몇 개인지 (위너 소재 수)", "같은 소재의 CPI가 첫 주보다 얼마나 올랐는지", "예산을 올린 뒤 ROAS"],
          terms=["위너", "후속 소재", "두 번째 소재", "다음 소재", "새 소재", "변형 소재", "소재 변형", "변형", "소재 교체", "소재 피로", "피로", "소재 여러", "소재 3", "소재 2", "예산을 올", "스케일", "물량"]),
     dict(id="L2", title="돈 버는 구조를 늦게 정함", causes=["인앱 수익 약함", "수익화 동선 약함", "게임 속 광고 피로"],
@@ -394,21 +396,26 @@ LESSONS = [
                  ("B9", 3, "인앱 결제용으로 둠")],
          question="광고 말고 돈이 나올 곳(인앱 상점·패키지)은 무엇이고, 몇 번째 빌드에 넣나?",
          sub=["보상형 광고와 인앱 상품이 서로 손님을 뺏지 않나?"],
+         cases=[dict(who="XP Hero (슈퍼센트)", text="매출의 50% 이상이 인앱. 회사 발표 기준 D7 첫 구매율 28% (업계 9.6%)", src="회사 발표·보도", url="https://play.google.com/store/apps/details?id=io.supercent.weaponrpg&hl=en"),
+                dict(who="Outlets Rush (슈퍼센트)", text="Burger Please와 같은 메커닉. 설치는 2023년 12월 정점 뒤 줄었지만 인앱 매출은 Burger Please의 약 2배", src="PocketGamer.biz 사례 연구", url="https://www.pocketgamer.biz/case-study-how-supercents-games-made-it-to-the-top-in-a-stagnating-hypercasual-market")],
          numbers=["ARPDAU (1인당 하루 매출)", "결제율", "예상 LTV ÷ CPI"],
          terms=["인앱", "상점", "패키지", "결제", "ARPDAU", "LTV", "수익 구조", "수익 구상", "스타터팩", "광고 제거"]),
     dict(id="L3", title="마케팅 소재와 실제 게임이 다름", causes=["마케팅 소재-게임 불일치", "첫 재미 지연", "조작·난이도"],
          quotes=[("B3", 2, "거품 장면이 게임에는 없음"), ("B10", 2, "실제 게임이랑 다르지"), ("B11", 1, "실제 게임과 다르면 리텐션에서 털림"), ("B1", 2, "이거 진짜 게임 맞냐")],
          question="마케팅 소재의 핵심 장면이 실제 게임에서 몇 초(몇 판) 안에 나오나?",
          sub=["프로토가 나오면 실제 플레이 영상으로 소재를 다시 돌려 볼 건가?"],
+         cases=[dict(who="Pizza Ready (슈퍼센트)", text="광고 소재의 68%가 실제 게임의 핵심 장면(피자 쌓기)이고, 빨간 모자 셰프가 95%에 나옴 — 광고에서 본 것이 게임에 그대로 있음", src="Segwise 2025", url="https://segwise.ai/blog/pizza-ready-creative-strategy-analysis-2025")],
          numbers=["그 장면이 처음 나오는 시점", "D1", "실제 플레이 영상 소재의 IPM"],
          terms=["첫 판", "핵심 장면", "실제 게임", "실제 플레이", "플레이 영상", "캡처", "튜토리얼", "첫 3초", "진짜 게임"]),
     dict(id="L4", title="오래 붙잡을 것이 부족함", causes=["장기 목표 부족", "콘텐츠 소진", "출시 후 콘텐츠 소진"],
          quotes=[("B9", 3, "메타 = 어항 꾸미기 + 도감"), ("B11", 1, "무거운 건 안 함")],
          question="다 키운 뒤 7일째에 플레이어가 할 일은 무엇인가?",
          sub=["장기 목표(도감·수집)에 보상이 붙나?"],
+         cases=[dict(who="Voodoo", text="시장 테스트의 핵심 지표는 CPI·D1·D7 (2019 발표 기준 D1 45%, D7 17%). 장기 목표가 없으면 D7에서 드러남", src="Voodoo 발표 자료", url="https://www.slideshare.net/slideshow/hypercasual-in-a-hypercompetitive-market-voodoo-158067644/158067644")],
          numbers=["콘텐츠가 바닥나는 날 (AI 플레이어 기준)", "D7"],
          terms=["장기 목표", "장기목표", "도감", "수집", "시즌", "메타", "콘텐츠", "D7", "다 키운", "할 게"]),
 ]
+
 def lesson_quotes():
     S = os.path.join(ROOT, "samples", "회의록_블라인드")
     out = []
