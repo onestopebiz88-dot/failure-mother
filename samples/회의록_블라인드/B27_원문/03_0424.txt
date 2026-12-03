@@ -1,0 +1,46 @@
+#ext-dockjam-publishing  4월 24일 (슬랙 커넥트 복사)
+
+UA  10:12
+컨셉 테스트 3일차 마감 (US Android, 4/21~4/23, 컨셉당 $300)
+A 보트잼 실패영상 : CTR 3.4% / 스토어버튼 전환 28% / 추정 CPI $0.52
+B 물빠짐 클로즈업 : CTR 2.6% / 전환 31% / 추정 CPI $0.61
+C 항구꾸미기 : CTR 1.9% / 전환 22% / 추정 CPI $0.94
+A는 우리 퍼즐 컨셉 기준 B+ 정도. B는 CTR 낮은데 누른 사람들 전환은 젤 좋음
+
+퍼블리싱매니저  10:20
+오 A 생각보다 잘나옴. C는 역시 ㅋㅋ
+B 전환 31%면 물때 자체는 궁금하긴 한가보네요
+
+UA  10:22
+네 근데 B 소재가 좀 느려요. 첫 2초에 아무일도 안 일어남. 편집 다시 하면 CTR 더 나올수도
+
+데이터  10:31
+추정 CPI는 컨셉테스트 보정계수 적용한거라 실제 빌드 붙으면 보통 20~40% 바뀜. A가 1등인건 꽤 확실하고 B랑 C 순서도 확실. 숫자 자체는 너무 믿지 마세요~
+
+퍼블리싱매니저  10:35
+네네 그럼 A로 가고 B 요소를 A 안에 섞는 방향(실패→물빠짐→탈출) 제안할게요
+마르친한테 영어로 정리해서 보낼게요
+
+퍼블리싱매니저  10:52
+@Marcin @Kasia Concept test results (3 days, US Android):
+A (boat jam + fail moment) — best. CTR 3.4%, est. CPI ~$0.52
+B (tide close-up) — CTR 2.6%, but highest click-to-store conversion
+C (harbor decoration) — weakest, we drop it
+Next: MVP build for CPI test. Our suggestion: first 3 levels = pure jam, tide (ground only) starts at level 4. No bridge in MVP.
+Estimated numbers are rough, real CPI test will tell more 🙏
+
+Marcin (개발사PD)  17:40
+Thanks!! Very happy with A. Kasia says she knew it 😄
+Question — no bridge at all in MVP? It is maybe our favourite part. Could we keep 2 bridge levels at the end (level 16-18)?
+
+퍼블리싱매니저  18:03
+Hmm ok, levels 16-18 is fine since most test users won't reach there anyway 😅 But please make sure level 1-10 is very easy. Like, almost no thinking.
+
+Marcin (개발사PD)  18:05
+"almost no thinking" — this will hurt our designer's heart but ok 😂
+
+Kasia (개발사아트)  18:30
+haha it's fine. I will cut the B clip to start with water already moving, if you want for later
+
+UA  18:41
+(내일 확인) 좋아요 그거 주세요 ㅋㅋ

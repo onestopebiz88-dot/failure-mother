@@ -163,7 +163,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .scs{flex:1 1 0;min-width:140px;background:var(--card,#fff);border:1px solid var(--ring,#e3e5e8);border-radius:12px;padding:10px}
 .scs.hit{border-color:#e8742a;box-shadow:inset 0 3px 0 #e8742a}
 .scn{font-weight:700;margin-bottom:4px}.scb{margin-top:8px;color:#b4531a}.scarr{align-self:center;color:#9aa3ad}
-.todo{border-left:4px solid #e8742a}.tdo{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ring,#eee)}.tdo:first-of-type{border-top:0}
+.todo{border-left:4px solid #e8742a;--lc:#e8742a}.tdo{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ring,#eee)}.tdo:first-of-type{border-top:0}
 .lchip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12.5px;margin:0 4px 4px 0}
 .ldraft{margin-top:auto;padding-top:8px;font-size:11.5px;color:var(--text-secondary)}
 #stIn{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1.5px solid var(--axis);border-radius:10px;resize:vertical}
@@ -741,6 +741,16 @@ function f2Stats(){ const bad=P.filter(outBad), on=P.filter(p=>p.ongoing);
 function bestConcept(p){ const ns=firstPart(p).flatMap(m=>(m.data&&m.data.numbers||[]).map(x=>({...x,mno:m.no}))), ipm=ns.filter(x=>x.metric==='IPM'&&x.target);
   if(!ipm.length) return null; const b=ipm.sort((a,c)=>c.value-a.value)[0], g=k=>(ns.find(x=>x.metric===k&&x.target===b.target)||{}).raw||'-';
   const second=ipm.filter(x=>x.target!==b.target)[0]; return {t:b.target,mno:b.mno,ctr:g('CTR'),ipm:b.raw,cpi:g('CPI'),n:new Set(ipm.map(x=>x.target)).size,gap:second?Math.round(second.value/b.value*100):null}; }
+function hoRate(f){ const miss=P.filter(p=>p.holdout&&(outBad(p)||p.causes.length)); if(!miss.length) return null; const b=miss.filter(p=>f2Hit(f,fpLines(p))).length; return {b,n:miss.length,r:Math.round(b/miss.length*100)}; }
+function holdoutBox(){ const ho=P.filter(p=>p.holdout); if(!ho.length) return '';
+  const old=P.filter(p=>!p.holdout&&outBad), miss=ho.filter(p=>outBad(p)||p.causes.length);
+  const pc=(a,b)=>b?Math.round(a/b*100):0;
+  const rows=F2.map(f=>{ const a=old.filter(p=>f2Hit(f,fpLines(p))).length, b=miss.filter(p=>f2Hit(f,fpLines(p))).length, ra=pc(a,old.length), rb=pc(b,miss.length);
+    const v=rb>=60?['재현됨','ok']:rb>=30?['약하게 재현','']:['재현 안 됨','no'];
+    return `<tr><td><b>${esc(f.name)}</b></td><td>${a}/${old.length} (${ra}%)</td><td>${b}/${miss.length} (${rb}%)</td><td><span class="bchg ${v[1]}">${v[0]}</span></td></tr>`; }).join('');
+  return `<div class="card"><h3>홀드아웃 검증 — 패턴을 만든 뒤 새로 쓴 ${ho.length}개 프로젝트로 다시 확인</h3><div class="sub">위 패턴은 앞의 ${P.length-ho.length}개 기록에서 찾았어요. 그 뒤 <b>이 화면을 모르는 작성자 ${ho.length}명</b>이 새 프로젝트 기록을 쓰고, 또 다른 라벨러가 마지막 두 기록만 보고 결과를 골랐어요. 같은 패턴이 새 기록의 기준 미달 프로젝트에서도 나오는지 봐요.</div>
+   <table class="t"><tr><th>첫 두 회의 패턴</th><th>패턴을 찾은 기록 (기준 미달)</th><th>새 기록 (기준 미달 ${miss.length}개)</th><th>판단</th></tr>${rows}</table>
+   <div class="small muted" style="margin-top:6px">새 기록에는 끝까지 통과한 프로젝트가 없어 "그 패턴이 없으면 성공하나"는 아직 말할 수 없어요. 모두 가상 기록이라 실제 회사 데이터로 다시 재야 해요.</div></div>`; }
 function f2Section(n){ const R=f2Stats(), bad=P.filter(outBad);
   const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
   const passN=R.find(x=>x.f.id==='pass').bad.length;
@@ -773,7 +783,7 @@ const EXP={pass:'Phase 2·3 기준(D7, 예측 ROAS)을 지금 적어 두기 — 
  meta:'AI 플레이어로 콘텐츠가 바닥나는 날을 재고 D7 목표를 같이 적기'};
 function stTodo(r){ const R=f2Stats(); const xs=r.f2.filter(x=>x.hit&&!x.na).map(x=>({x,n:R.find(y=>y.f.id===x.f.id).bad.length,nb:R[0].nb})).sort((a,b)=>b.n-a.n).slice(0,3);
   return `<div class="card todo"><h3>먼저 할 것 ${xs.length}가지 <span class="small muted" style="font-weight:400">지난 기준 미달 프로젝트에 많았던 순서 · 입력: ${esc(r.kind)}</span></h3>
-   ${xs.map((o,i)=>`<div class="tdo"><span class="lno">${i+1}</span><div><b>${esc(o.x.f.q)}</b><div class="small">해 볼 것: ${esc(EXP[o.x.f.id]||'')}</div><div class="small muted">왜: ${esc(o.x.f.name)} — 지난 기준 미달 ${o.n}/${o.nb}개가 같았어요</div></div></div>`).join('')||'<div class="small muted">지난 기준 미달 프로젝트의 첫 두 회의 패턴과 겹치는 게 없어요. 아래 상세를 보세요.</div>'}
+   ${xs.map((o,i)=>`<div class="tdo"><span class="lno">${i+1}</span><div><b>${esc(o.x.f.q)}</b><div class="small">해 볼 것: ${esc(EXP[o.x.f.id]||'')}</div><div class="small muted">왜: ${esc(o.x.f.name)} — 지난 기준 미달 ${o.n}/${o.nb}개가 같았어요${(h=>h?` · 새로 쓴 기록에서 ${h.b}/${h.n}개 <b style="color:${h.r>=60?'#1f7a4d':h.r>=30?'#a86a00':'#b3261e'}">${h.r>=60?'재현됨':h.r>=30?'약하게 재현':'재현 안 됨'}</b>`:'')(hoRate(o.x.f))}</div></div></div>`).join('')||'<div class="small muted">지난 기준 미달 프로젝트의 첫 두 회의 패턴과 겹치는 게 없어요. 아래 상세를 보세요.</div>'}
    <div class="small muted" style="margin-top:6px">자세한 근거는 아래 "상세 보기"에 있어요.</div></div>`; }
 function stF2(r){ const R=f2Stats();
   return `<div class="card" style="margin-top:12px"><h3>지난 프로젝트가 첫 두 회의에서 반복한 것 — 이 입력에는? <span class="lchip" style="font-weight:400">입력: ${esc(r.kind)}</span></h3><div class="sub">회의든 한 사람 메모든 AI 결과든 같은 기준으로 봐요. "있음"은 나쁘다는 뜻이 아니라, 지난 프로젝트와 같은 출발이라는 뜻이에요.</div>
@@ -824,6 +834,7 @@ function stView(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), goo
    ${sec('02','슈퍼센트 개발 단계에서 어디서 기준을 못 넘었나','공개 자료의 슈퍼센트 방식(셀 MVP 2~3주 → CPI 테스트 → 폴리싱 → 스케일업 → 소프트런칭)에 지난 프로젝트를 올렸어요. 진한 칸 = 기준을 못 넘은 프로젝트가 있는 단계.')}
    ${scStrip()}
    ${f2Section('03')}
+   ${holdoutBox()}
    ${sec('04',`교훈 카드 ${LES.length}장`,`기준 미달 ${bad.length}개 프로젝트에서 많이 나온 순서예요. 카드마다 그 문제가 시작될 때 실제 회의에서 나온 문장, 문제가 드러난 때, 다음 아이디어 회의에서 물어볼 질문을 붙였어요.`)}
    <div class="lgrid">${LES.map(L=>({L,n:lessonStats(L).hit.length})).sort((a,b)=>b.n-a.n).map((x,i)=>lessonCard(x.L,i)).join('')}</div>
    <div class="bcall">기준 미달 프로젝트 ${bad.length}개에서 나온 거라 "이렇게 하면 실패한다"가 아니에요. ${good.length?'':'끝까지 잘 된 프로젝트가 아직 없어서 비교도 못 해요. '}그래서 판정 대신 <b>물어볼 질문</b>으로만 보여 줘요.</div>

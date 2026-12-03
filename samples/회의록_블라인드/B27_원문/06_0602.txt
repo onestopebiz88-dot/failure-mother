@@ -1,0 +1,45 @@
+[회의 녹음 받아쓰기] 6월 2일 Dock Jam Phase 2 킥오프 화상회의 (영/한 혼용)
+
+참석: 화자1(퍼블리싱매니저), 화자2(개발사PD), 화자3(개발사기획), 화자4(데이터), 화자5(UA)
+
+화자1(퍼블리싱매니저): —so overall, good news first. CPI is good, $0.43 blended, and the fast-cut ad was $0.38. That's honestly better than many of our internal games.
+화자2(개발사PD): Wow. Okay.
+화자1(퍼블리싱매니저): But D1 is 34.8 and D7 8.6. For Phase 2 we need D1 38, D7 11, in about 6 weeks.
+화자2(개발사PD): Six weeks. Okay.
+화자4(데이터): 제가 화면 공유할게요. Can you see the funnel? Level 4, here. Drop 11%. Level 3 is 3%.
+화자3(개발사기획): Hmm. That's the first tide.
+화자4(데이터): Yes. And most of the people who leave, they have two or more boats grounded. They don't understand why boats don't move, I think.
+화자3(개발사기획): But the counter is there, top left—
+화자1(퍼블리싱매니저): Nobody reads top left. 죄송, I mean, casual players don't look at UI corner.
+화자2(개발사PD): (웃음) Yeah ok fair.
+화자3(개발사기획): So maybe, one turn before low tide, the water shakes, and the boats that will ground, they get red outline?
+화자4(데이터): 그거 좋은데요. That would help, I think.
+화자5(UA): 그리고 저 소재 쪽 하나만. We want new creatives every week. Like 3 per week. Can Kasia do that or should our in-house team make?
+화자2(개발사PD): Three per week is too much for Kasia, she's doing levels also. Maybe one per week from us?
+화자5(UA): Okay then we do two in-house, using your raw captures. Need a debug build with no UI, and free camera.
+화자3(개발사기획): Free camera we have in editor, I can make a build flag.
+화자1(퍼블리싱매니저): Okay. And content. Level 24 is not enough. Top players finish in day 2.
+화자2(개발사PD): We have 20 more designed on paper. And... can I say about the bridge?
+화자1(퍼블리싱매니저): 네 ㅋㅋ go.
+화자2(개발사PD): The level 16 drop is high, I see, 9.5. But people who pass 16, their D3 is much higher, no? Did you check?
+화자4(데이터): 아.. that's survivor bias a bit. Those who reach 16 are already engaged.
+화자2(개발사PD): Yes but still.
+화자4(데이터): I can check it properly, compare same-level players. Next week.
+화자1(퍼블리싱매니저): Okay let's not decide bridge today. 다리는 일단 그대로 두고 레벨 4부터 고치죠.
+화자3(개발사기획): And level 11 — we can make it easier, or move it later.
+화자1(퍼블리싱매니저): Move it later. Like 30.
+화자3(개발사기획): Okay.
+화자2(개발사PD): One more, money — the milestone transfer, any update? Sorry to ask.
+화자1(퍼블리싱매니저): Legal said OK yesterday, I requested transfer, it should arrive in about a week. EU bank, maybe longer.
+화자2(개발사PD): Thanks.
+화자5(UA): 아 그리고 이름. Dock Jam 이름 테스트 해볼래요? "Harbor Out", "Boat Jam: Tide" 이런 거
+화자1(퍼블리싱매니저): 이름 테스트는 스케일업 가서 하죠. 지금 그거까지 하면 정신없어요
+화자5(UA): 넵
+화자1(퍼블리싱매니저): So plan— week 1-2: tide warning, level 11 move, 20 more levels. Week 3: retest, $1,500. Week 4-6: more iteration. Okay?
+화자2(개발사PD): 20 levels in two weeks is... tight. Maybe 12?
+화자1(퍼블리싱매니저): 12 okay. 36 total.
+화자3(개발사기획): And the D1 38, is it... how sure is that? Like, if we get 37?
+화자1(퍼블리싱매니저): 음... we'll talk. It's not like a robot decision. But close to 38 please.
+화자2(개발사PD): (웃음) okay, "close to 38".
+
+[받아쓰기 종료 — 52분 / 마지막 3분 잡음으로 인식 실패]

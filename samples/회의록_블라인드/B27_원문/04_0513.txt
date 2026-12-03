@@ -1,0 +1,60 @@
+[메일 스레드 복사] 5월 12~13일 Dock Jam MVP 빌드 전달
+
+---
+From: Marcin (개발사PD)
+To: 퍼블리싱매니저
+Cc: 개발사개발 Tomasz
+Date: 5월 12일 (화) 23:48 KST
+Subject: Dock Jam MVP build v0.3.1 (Android)
+
+Hi,
+
+Attached link to the Android build v0.3.1 (aab + apk for internal test).
+
+What's in:
+- 24 levels (we made 6 more, sorry, couldn't stop :) )
+- Tide mechanic (ground only) from level 4, bridge in 16, 17, 21, 24
+- Your SDK v4.8 integrated — analytics events per your sheet, interstitial after every 3rd level from level 6, rewarded "extra move" button
+- Firebase crashlytics
+
+Known issues:
+- On some low-end devices (we tested Redmi 9A) water shader drops to ~25 fps. We added a "low" setting, but it is not automatic yet.
+- Tutorial text is English only, hardcoded.
+- level 11 has a possible softlock if you use undo during tide change. Tomasz is fixing, maybe tomorrow.
+
+Tomasz had some trouble with the SDK init order, your dev support (Mr. Park?) helped a lot on the call, thank you to him.
+
+Best,
+Marcin
+
+---
+From: 퍼블리싱매니저
+To: Marcin
+Cc: UA, 데이터, QA
+Date: 5월 13일 (수) 09:40 KST
+Subject: RE: Dock Jam MVP build v0.3.1 (Android)
+
+Hi Marcin,
+
+Thanks a lot! Got it this morning.
+Quick feedback from our QA (1hr smoke test):
+- Event "level_complete" fires twice on level 4 and 9 → this will break our funnel data, please check before test launch
+- Level 11 softlock confirmed
+- Redmi 9A: yes laggy. For US test that's not the main device group, but please auto-detect low setting if you can (GPU tier check?)
+
+If we get v0.3.2 by Friday your time, we launch the CPI test Tuesday 19th.
+Budget: $2,000, US Android, 5 days, creatives = A concept (2 versions) + the re-edited B from Kasia.
+
+About the advance payment — I talked internally. We can do a small advance at signing (I will send the number in separate mail with the term sheet, our legal is reviewing). Rest is milestone after Phase 1 grade. Hope that works.
+
+Thanks,
+(퍼블리싱매니저)
+
+---
+From: Marcin (개발사PD)
+Date: 5월 13일 (수) 16:15 KST
+Subject: RE: RE: Dock Jam MVP build v0.3.1 (Android)
+
+Double event — embarrassing, fixing now. v0.3.2 tomorrow for sure.
+Advance: thank you, really. Waiting for the term sheet.
+M.

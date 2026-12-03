@@ -1,0 +1,30 @@
+[PD 메모] 6/5 컨셉 아트 뽑기 - AI 이미지툴
+
+프롬프트 v1 (그대로 붙임)
+> isometric mobile game screen, triple tile matching puzzle, tiles are glazed ceramic pieces, warm studio lighting, pottery kiln in background, soft pastel, cozy, 9:16
+
+결과 16장 중 쓸만한 거: #3 #7 #11
+- #3 색 좋은데 타일이 너무 입체라 뭐가 뭔지 안 보임. 타일 게임은 아이콘 읽혀야 됨
+- #7 가마 배경 최고. 근데 타일이 그냥 마작패처럼 나옴 ㅋㅋ
+- #11 무난. 무난해서 별로
+
+프롬프트 v2
+> top-down view, flat readable tile icons on cream ceramic squares, each icon a tiny pottery item (cup, vase, bowl, teapot), crackle glaze texture subtle, kiln glowing orange at top of screen, mobile game UI, 9:16
+
+결과 16장 → #2 #5 #9 #14
+- #5 이거다. 아이콘 잘 읽힘, 크랙 유약 느낌 살아있음
+- #9 가마가 위에 붙어있는 구도 좋음. 근데 UI가 이상한 영어 글자 막 들어감 (지워야함)
+- #14 컬러 너무 채도 높음 
+
+프롬프트 v3 - 가마 열리는 장면만 (광고 썸네일용)
+> kiln door opening, bright orange glow, finished glazed vase revealed, glaze colors shifting from dull gray to vivid blue, dramatic, satisfying, close up
+→ 12장 중 #4 #8. #8은 화병 모양 깨짐(손잡이 3개). #4로.
+
+AI로 뽑은 거 그대로 광고에 쓰면 안됨 → 내가 #5 기반으로 타일 아이콘 24종 다시 그리기. 2일 예상. 가마 연출은 개발이랑 셰이더로 할지 시퀀스 이미지로 할지 정해야
+색 팔레트: 크림/테라코타/코발트블루/셀라돈 그린. 이거 고정
+
+광고 소재 3개 아이디어
+A. 가마 열림 리빌 (회색 → 파랑) 
+B. 타일 거의 다 찬 상태에서 실패 직전 → 마지막에 맞춤 (전형적인 fail 소재)
+C. 물레 돌리는 ASMR 15초 + 마지막 2초 게임화면 
+C는 게임이랑 너무 상관없나.. 일단 넣어봄

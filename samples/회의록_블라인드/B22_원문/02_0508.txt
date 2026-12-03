@@ -1,0 +1,39 @@
+(UA 개인 메모 — AI 도구 결과 붙여넣기, 5/8)
+
+프롬프트: "미국 안드로이드 캐주얼 유저 대상. 정렬 퍼즐(같은 종류를 한 칸에 모으는) 게임의 테마 5개에 대해 가짜 광고 컨셉 문구를 테마별 3개씩, 15초 영상 훅 포함해서 써줘. 테마: 디저트, 세탁물, 책장, 보석, 고양이"
+
+--- 결과 그대로 ---
+
+1) Dessert Sort
+- "Can you fix this messy bakery? Only 1% can!"
+- "Satisfying cake stacking — sort every slice"
+- Hook: 엉망으로 섞인 케이크 조각 → 손가락이 한 칸씩 옮김 → 완성된 케이크 반짝
+
+2) Laundry Sort
+- "Mom left the laundry to you. Sort it before she's back!"
+- "So satisfying: fold & sort every sock"
+- Hook: 산더미 빨래 → 색별 바구니로 착착 → 마지막 양말 한 짝 못 찾는 페이크 실패
+
+3) Bookshelf Sort
+- "This library is a disaster. Can you organize it?"
+- "Sort the books by color — relax your brain"
+- Hook: 뒤죽박죽 책장 → 같은 색 책끼리 칸에 꽂힘 → 마지막 칸 '딱' 맞는 소리 + 먼지 날림
+
+4) Gem Sort
+- "Sort the gems, become rich?"
+- "Only geniuses can finish level 50"
+- Hook: 보석 섞인 유리관 → 같은 색 모으면 반짝 이펙트
+
+5) Cat Tower Sort
+- "These cats need their own floor!"
+- "Help the cats find their friends"
+- Hook: 캣타워 칸마다 다른 색 고양이 → 옮기면 고양이가 냥 하고 따라감 → 마지막 고양이가 칸에 못 들어가고 낑김(실패 연출)
+
+추천: 가장 CTR 기대치 높음 = Laundry, Cat (감정 훅). 가장 안정적 = Dessert.
+---
+
+내 메모:
+- 젬은 문구 너무 약함. 그냥 비교군으로 두기
+- 세탁물 "mom" 문구는 정책 걸릴 수도? 일단 써보고
+- 책장은 AI가 추천 안 함. 근데 디자이너2 시안이 제일 예뻤음 (나무 책장 + 따뜻한 조명). 소재 퀄로 커버되나 보자
+- 소재: 테마별 정지1 + 영상1 = 10개. 디자이너 두 명이 이틀이면 된다고 함 (영상은 AI 영상툴로 초벌)

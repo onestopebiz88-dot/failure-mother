@@ -34,6 +34,44 @@ REAL = [
              stop=4, stopName="확장성", ongoing=False, causes=["마케팅 소재 피로(CPI 상승)", "마케팅 소재 확장 한계", "인앱 수익 약함"], weeks=41, ua=0),
         dict(id="B11", blind=True, name="Project Grow Hero", genre="액션", core="적을 잡을수록 커지는 용사", start="2025-11", raw="회의록_블라인드/B11_원문", refined="회의록_블라인드/B11_AI정제",
              stop=4, stopName="확장성", ongoing=False, causes=["인앱 수익 약함", "마케팅 소재 피로(CPI 상승)", "장기 목표 부족"], weeks=55, ua=0),
+
+        # ── 홀드아웃 세트: 앱 화면(패턴)을 만든 뒤 별도 작성자 18명이 쓴 기록. 결과는 또 다른 라벨러가 마지막 두 기록만 보고 고름 (회의록_블라인드/라벨.json)
+        dict(id="B12", blind=True, name="Project Tide Ferry", genre="퍼즐", core="차를 페리에 태우는 jam 퍼즐 + 물때", start="2026-03", raw="회의록_블라인드/B12_원문", refined="회의록_블라인드/B12_AI정제",
+             stop=2, stopName="지속성 (보류)", ongoing=False, causes=["장기 목표 부족", "마케팅 소재 확장 한계"], weeks=13, ua=0, holdout=True),
+        dict(id="B13", blind=True, name="Project Purr Tray", genre="퍼즐", core="고양이 손님 디저트 트레이 정렬", start="2026-05", raw="회의록_블라인드/B13_원문", refined="회의록_블라인드/B13_AI정제",
+             stop=4, stopName="확장성 (보류)", ongoing=False, causes=["확장 시 효율 하락", "마케팅 소재 확장 한계"], weeks=29, ua=0, holdout=True),
+        dict(id="B14", blind=True, name="Project Hot Spring Inn Idle", genre="타이쿤", core="전작 메커닉 + 온천 여관 테마", start="2026-02", raw="회의록_블라인드/B14_원문", refined="회의록_블라인드/B14_AI정제",
+             stop=4, stopName="확장성 (보류)", ongoing=False, causes=["장기 목표 부족", "마케팅 소재 확장 한계"], weeks=41, ua=0, holdout=True),
+        dict(id="B15", blind=True, name="Project Merge Knight", genre="하이브리드 RPG", core="자동전투 + 가방 장비 머지", start="2025-11", raw="회의록_블라인드/B15_원문", refined="회의록_블라인드/B15_AI정제",
+             stop=4, stopName="진행 중 · 확장성", ongoing=True, causes=["확장 시 효율 하락", "인앱 수익 약함"], weeks=24, ua=0, holdout=True),
+        dict(id="B16", blind=True, name="Project Fold & Stack", genre="퍼즐", core="빨래 개서 색 서랍에 트리플 매치", start="2026-06", raw="회의록_블라인드/B16_원문", refined="회의록_블라인드/B16_AI정제",
+             stop=3, stopName="진행 중 · 수익성", ongoing=True, causes=["수익화 동선 약함", "마케팅 소재 피로(CPI 상승)"], weeks=24, ua=0, holdout=True),
+        dict(id="B17", blind=True, name="Project Leash Tangle", genre="퍼즐", core="꼬인 강아지 목줄 풀기", start="2026-01", raw="회의록_블라인드/B17_원문", refined="회의록_블라인드/B17_AI정제",
+             stop=2, stopName="지속성 (보류)", ongoing=False, causes=["마케팅 소재 확장 한계", "장기 목표 부족"], weeks=19, ua=0, holdout=True),
+        dict(id="B18", blind=True, name="Project Mosaic Mend", genre="퍼즐", core="트리플 타일 매치로 스테인드글라스 복원", start="2026-04", raw="회의록_블라인드/B18_원문", refined="회의록_블라인드/B18_AI정제",
+             stop=4, stopName="진행 중 · 확장성", ongoing=True, causes=["마케팅 소재 피로(CPI 상승)", "확장 시 효율 하락", "인앱 수익 약함"], weeks=34, ua=0, holdout=True),
+        dict(id="B19", blind=True, name="Project Trunk Pack", genre="퍼즐", core="트렁크 짐 넣기 블록 배치", start="2026-07", raw="회의록_블라인드/B19_원문", refined="회의록_블라인드/B19_AI정제",
+             stop=2, stopName="진행 중 · 지속성", ongoing=True, causes=["장기 목표 부족", "마케팅 소재-게임 불일치"], weeks=21, ua=0, holdout=True),
+        dict(id="B20", blind=True, name="Project Parcel Stack", genre="퍼즐", core="컨베이어 택배 색 정렬", start="2026-08", raw="회의록_블라인드/B20_원문", refined="회의록_블라인드/B20_AI정제",
+             stop=1, stopName="첫인상", ongoing=False, causes=["조작·난이도", "장기 목표 부족"], weeks=9, ua=0, holdout=True),
+        dict(id="B21", blind=True, name="Project Knit Unravel", genre="퍼즐", core="엉킨 털실을 풀어 색별 슬롯에 모으기", start="2025-12", raw="회의록_블라인드/B21_원문", refined="회의록_블라인드/B21_AI정제",
+             stop=2, stopName="지속성 (보류)", ongoing=False, causes=["장기 목표 부족", "조작·난이도"], weeks=13, ua=0, holdout=True),
+        dict(id="B22", blind=True, name="Project Shelf Tidy", genre="퍼즐", core="자사 정렬 퍼즐 리스킨 책장 정리 + 꾸미기", start="2026-05", raw="회의록_블라인드/B22_원문", refined="회의록_블라인드/B22_AI정제",
+             stop=4, stopName="진행 중 · 확장성", ongoing=True, causes=["수익화 동선 약함", "인앱 수익 약함"], weeks=30, ua=0, holdout=True),
+        dict(id="B23", blind=True, name="Project Mochi Match", genre="퍼즐", core="IP 캐릭터 트리플 타일 매치 + 스티커 앨범", start="2026-03", raw="회의록_블라인드/B23_원문", refined="회의록_블라인드/B23_AI정제",
+             stop=4, stopName="확장성 (보류)", ongoing=False, causes=["출시 후 콘텐츠 소진", "기타"], weeks=39, ua=0, holdout=True),
+        dict(id="B24", blind=True, name="Project Merge Raid(가칭)", genre="머지+로그라이트", core="오토 전투 중 3x3 보드에서 장비 머지", start="2025-09", raw="회의록_블라인드/B24_원문", refined="회의록_블라인드/B24_AI정제",
+             stop=2, stopName="지속성 (보류)", ongoing=False, causes=["마케팅 소재 확장 한계", "장기 목표 부족"], weeks=21, ua=0, holdout=True),
+        dict(id="B25", blind=True, name="Project Spin Cycle Sort", genre="퍼즐", core="옷 색 분류 + 세탁기 슬롯 잠김", start="2026-02", raw="회의록_블라인드/B25_원문", refined="회의록_블라인드/B25_AI정제",
+             stop=2, stopName="지속성 (보류)", ongoing=False, causes=["마케팅 소재 피로(CPI 상승)", "게임 속 광고 피로", "장기 목표 부족"], weeks=16, ua=0, holdout=True),
+        dict(id="B26", blind=True, name="Project Kiln Tiles", genre="퍼즐", core="도자기 트리플 타일 매치 + 가마 연출", start="2026-06", raw="회의록_블라인드/B26_원문", refined="회의록_블라인드/B26_AI정제",
+             stop=3, stopName="진행 중 · 수익성", ongoing=True, causes=["마케팅 소재 피로(CPI 상승)", "장기 목표 부족"], weeks=25, ua=0, holdout=True),
+        dict(id="B27", blind=True, name="Project Dock Jam", genre="퍼즐", core="물높이가 바뀌는 항구 보트 탈출", start="2026-04", raw="회의록_블라인드/B27_원문", refined="회의록_블라인드/B27_AI정제",
+             stop=4, stopName="확장성 (보류)", ongoing=False, causes=["확장 시 효율 하락", "마케팅 소재 피로(CPI 상승)"], weeks=33, ua=0, holdout=True),
+        dict(id="B28", blind=True, name="Project Swirl Master", genre="하이퍼캐주얼", core="숏폼 밈 소스 소용돌이 그리기", start="2026-09", raw="회의록_블라인드/B28_원문", refined="회의록_블라인드/B28_AI정제",
+             stop=1, stopName="첫인상", ongoing=False, causes=["마케팅 소재 피로(CPI 상승)", "기타"], weeks=4, ua=0, holdout=True),
+        dict(id="B29", blind=True, name="Project Leash Tangle Reboot", genre="퍼즐", core="꼬인 강아지 산책줄 풀기 + 꾸미기·데일리 메타 (리부트)", start="2026-07", raw="회의록_블라인드/B29_원문", refined="회의록_블라인드/B29_AI정제",
+             stop=2, stopName="진행 중 · 지속성", ongoing=True, causes=["인앱 수익 약함", "마케팅 소재 피로(CPI 상승)"], weeks=22, ua=0, holdout=True),
 ]
 def load_real(cfg):
     src = os.path.join(ROOT, "samples", cfg["refined"])
@@ -195,7 +233,7 @@ def real(cfg):
     return dict(id=cfg["id"], name=cfg["name"], genre=cfg["genre"], core=cfg["core"], real=True, start=cfg["start"], stop=cfg["stop"], stopName=cfg["stopName"],
                 ongoing=cfg["ongoing"], causes=cfg["causes"], flags=flags, ruleChecks=D["rule_checks"],
                 metrics=dict(CPI=nums.get("CPI"), IPM=nums.get("IPM"), D1=nums.get("D1"), D7=nums.get("D7"), 플레이타임=nums.get("플레이타임"), LTV=nums.get("예상 LTV"), ARPDAU=nums.get("ARPDAU"), ROAS7=nums.get("ROAS D7"), ROAS30=nums.get("ROAS D30")),
-                live=cfg.get("live"), pick=cfg.get("pick"), blind=cfg.get("blind", False), slots=state, meetings=ms, sentences=sents, weeks=cfg["weeks"], ua=cfg["ua"], pdCheck=pd, numbers=allnums)
+                live=cfg.get("live"), pick=cfg.get("pick"), blind=cfg.get("blind", False), holdout=cfg.get("holdout", False), slots=state, meetings=ms, sentences=sents, weeks=cfg["weeks"], ua=cfg["ua"], pdCheck=pd, numbers=allnums)
 
 # ── 2. 가상 프로젝트 ──
 NAMES = ["Ice Cream Truck", "Laundry Chain", "Space Garden", "Slime Merge", "Cat Cafe", "Glass Break", "Arrow Hero", "Toy Factory", "Tiny Farm",
@@ -434,7 +472,10 @@ def lesson_quotes():
     return out
 
 def main():
-    projects = [real(c) for c in REAL if os.path.isdir(os.path.join(ROOT, "samples", c["refined"])) and len(_glob.glob(os.path.join(ROOT, "samples", c["refined"], "[0-9][0-9].md"))) >= len(_glob.glob(os.path.join(ROOT, "samples", c["raw"], "*.txt"))) > 0]  # 가상 프로젝트는 넣지 않음 (virtual() 미사용)
+    def _try(c):
+        try: return real(c)
+        except subprocess.CalledProcessError as e: print("[건너뜀] 형식 오류:", c["id"], (e.stdout or "").strip().splitlines()[-1:]); return None
+    projects = [x for x in (_try(c) for c in REAL if os.path.isdir(os.path.join(ROOT, "samples", c["refined"])) and len(_glob.glob(os.path.join(ROOT, "samples", c["refined"], "[0-9][0-9].md"))) >= len(_glob.glob(os.path.join(ROOT, "samples", c["raw"], "*.txt"))) > 0) if x]  # 가상 프로젝트는 넣지 않음 (virtual() 미사용)
     COND_STAGE = {"C1": 1, "C7": 1, "C8": 1, "C2": 2, "C3": 2, "C4": 2, "C5": 2, "C6": 2, "C10": 5, "C9": 3, "C11": 5}
     COND_CAUSE = {"C1": "마케팅 소재-게임 불일치", "C7": "첫 재미 지연", "C8": "조작·난이도", "C2": "콘텐츠 소진", "C3": "장기 목표 부족", "C4": "장기 목표 부족", "C5": "게임 속 광고 피로", "C6": "게임 속 광고 피로", "C10": "인앱 수익 약함", "C9": "마케팅 소재 확장 한계", "C11": "마케팅 소재 피로(CPI 상승)"}
     data = dict(projects=projects, conds={k: v[0] for k, v in COND.items()}, condStage=COND_STAGE, condCause=COND_CAUSE, stages=STAGES,

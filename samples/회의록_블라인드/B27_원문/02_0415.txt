@@ -1,0 +1,44 @@
+[회의 녹음 받아쓰기] 4월 15일 Dock Jam 킥오프 화상회의 (영어/한국어 혼용, 자동 받아쓰기)
+
+참석: 화자1(퍼블리싱매니저), 화자2(개발사PD), 화자3(개발사개발), 화자4(UA)
+
+화자1(퍼블리싱매니저): Hi, can you hear me? 마르친 씨 들려요? Hello?
+화자2(개발사PD): Yes yes, we hear you. Sorry, our office wifi is, uh, it's a bit— okay now.
+화자1(퍼블리싱매니저): Okay great. So, thanks for the video last week, we all watched it. 저희 UA 쪽 ㅈㅎ님도 들어오셨고요.
+화자4(UA): Hi, nice to meet you.
+화자2(개발사PD): Nice to meet you. So, should I share the screen, the editor build—
+화자1(퍼블리싱매니저): Yes please. Actually first, can you explain the tide thing one more time? Because from the video, I wasn't sure what happens when water goes up.
+화자2(개발사PD): Ah okay. So low tide, big boats, the yacht and the ferry, they touch the ground, they cannot move. High tide, everything floats but the bridge— there is a bridge on some levels— the tall boats cannot pass under it. So you have to plan, like, okay in two moves the water goes down, so I move the ferry now.
+화자3(개발사개발): And there is the counter, top left, it shows the moves until the tide change.
+화자4(UA): 음.. 이거 광고에서 3초 안에 설명 될까요.
+화자1(퍼블리싱매니저): 잠깐만요 그건 이따. Marcin, honestly, it's cool, but it's two rules. Ground and bridge. For casual players in US that's a lot for first 5 minutes.
+화자2(개발사PD): Yeah, yeah. We can do only ground first. Bridge comes later, like level 20.
+화자1(퍼블리싱매니저): Okay, that's better. 그럼 이제 프로세스 얘기 좀 할게요. So our process— first we test the concept with fake ads. No build needed. We make, or you make, short videos, maybe three concepts, and we run in US Android, small budget, look at CTR and IPM-ish signals.
+화자2(개발사PD): Fake ads means... the ad goes to store page that doesn't exist?
+화자4(UA): Goes to a test page. 유저가 스토어 버튼 누르면 "coming soon" 비슷한 거. Not a real store.
+화자2(개발사PD): Okay. Is it, uh, is it allowed? sorry, stupid question.
+화자4(UA): No it's okay, it's normal. We do it every week.
+화자1(퍼블리싱매니저): Then if the concept passes, we do CPI test with real MVP build. Need Android build by, let's say, mid May?
+화자3(개발사개발): Mid May is fine. Android build is maybe two weeks. Ads SDK we never integrated, so..
+화자1(퍼블리싱매니저): We send you our SDK package and a guide. Our dev support can do a call.
+화자2(개발사PD): Okay. And the, uh, the contract part—
+화자1(퍼블리싱매니저): Yes, so, 이거.. we usually do milestone payment after Phase 1 pass. I know you asked for advance. I'm checking internally, I can't promise today.
+화자2(개발사PD): Understood. We have runway until maybe September, so it's not like, urgent urgent. But it matters.
+화자1(퍼블리싱매니저): Got it. I'll come back by next week.
+화자4(UA): 컨셉 3개 제안해도 돼요? 1번 그냥 카잼 보트 버전 실패영상, 2번 물 빠지는 거 클로즈업, 3번 항구 꾸미기 (메타 없는데 일단 반응만)
+화자1(퍼블리싱매니저): 3번은 좀.. 없는 걸 파는 거라. 아 근데 컨셉테스트니까 괜찮나.
+화자4(UA): 반응만 보는 거라 괜찮아요. 실제 빌드 들어갈 땐 빼고.
+화자1(퍼블리싱매니저): Okay, Marcin, our UA suggests three concepts— one, classic jam but boats, with a fail moment. Two, the tide going out, close-up. Three, harbor decoration, like a meta. Can your artist make 15-second clips from the editor? Raw is fine, we edit.
+화자2(개발사PD): Yes, Kasia can do. By Friday? Our Friday.
+화자4(UA): 금요일이면 다음주 화요일 런칭 가능. 21일? 22일.
+화자1(퍼블리싱매니저): Perfect. Results maybe around 24th.
+화자3(개발사개발): Can I ask one thing, which Unity version you need for the SDK?
+화자1(퍼블리싱매니저): 아 그거 문서에 있는데.. 2022 LTS 이상일 거예요. I'll send the doc.
+화자2(개발사PD): Okay great. And name, Dock Jam is temporary, we are not sure.
+화자1(퍼블리싱매니저): It's fine for now.
+화자4(UA): (웃음) 이름은 나중에 테스트해요
+화자1(퍼블리싱매니저): Okay, I think that's it? Anything else?
+화자2(개발사PD): No, thank you, it's late for you no?
+화자1(퍼블리싱매니저): 5시밖에 안 됐어요 ㅎㅎ it's fine. Okay bye bye.
+
+[받아쓰기 종료 — 37분]

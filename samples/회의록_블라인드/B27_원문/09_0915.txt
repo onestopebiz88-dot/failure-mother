@@ -1,0 +1,44 @@
+[회의 녹음 받아쓰기] 9월 15일 Dock Jam 스케일 테스트 리뷰 (사내 먼저 20분, 이후 개발사 합류)
+
+참석: 화자1(퍼블리싱매니저), 화자2(데이터), 화자3(UA), 화자4(BM), 화자5(개발사PD, 후반 합류)
+
+화자2(데이터): 공유 됐죠? 9/2부터 9/11까지 $15,200 썼고 US 안드 70% 나머지 독일 영국 캐나다. 설치 2만 4천 조금 넘어요.
+화자3(UA): CPI는 예상대로 올랐어요. US 블렌디드 $0.57. 테스트때 $0.41이었던 거 스케일하니까. 독일은 $0.83.
+화자1(퍼블리싱매니저): 0.57이면.. 뭐 그 정도는 각오했고.
+화자2(데이터): 리텐션은 좋아요. D1 37.4, D7 11.6. D7 드디어 넘음. 플레이타임 D0 23분, D7 유저 평균 하루 31분.
+화자1(퍼블리싱매니저): 오 꾸미기 먹혔네
+화자2(데이터): 네 꾸미기 진입한 유저 D7이 13.9. 근데 문제는 돈이에요.
+화자4(BM): ARPDAU 0.092. 광고 0.079, IAP 0.013. IAP 결제율 0.6%... 광고제거가 반 이상이고 코인팩 거의 안 팔려요.
+화자2(데이터): 그래서 D3 ROAS가 10.8%. 우리 예측모델로 D30 ROAS 33% 나와요. 기준 50%.
+화자1(퍼블리싱매니저): 33..
+화자3(UA): CPI를 0.45까지 내려도 40% 정도?
+화자2(데이터): 41~42. 그래도 안 됨.
+화자4(BM): 인터스티셜 빈도가 지금 3레벨마다인데, 레벨이 짧아서 실제로는 4분에 한 번꼴이에요. 2레벨로 줄이면 광고 ARPDAU 25% 정도 오를 텐데 리텐션 깎이고..
+화자1(퍼블리싱매니저): 그건 A/B로 보죠. 코인이 왜 안 팔려요?
+화자4(BM): 코인 쓸 데가 꾸미기밖에 없는데 꾸미기가 레벨 클리어 코인으로 충분히 됨. 너무 후해요. 그리고 extra move를 코인으로 살 수가 없어요, 리워드 광고로만.
+화자1(퍼블리싱매니저): 아 그거 MVP때 그대로 둔 거구나.
+화자4(BM): 네. 부스터 2개 (물 높이 고정 1회, 보트 하나 들어올리기) 코인으로 팔면 좀 다를 거예요. 이건 장르에서 다 하는 거라.
+화자1(퍼블리싱매니저): 물 높이 고정 좋네요. 마르친이 좋아할 듯.
+화자2(데이터): 정리하면 리텐션은 됐고 수익화가 안 됨. 근데 하나 걸리는 게, 독일 쪽 D1이 41이에요. US보다 높음. CPI 비싸서 상쇄되긴 하는데.
+화자3(UA): 유럽 개발사라 그런가 ㅋㅋ 아트 취향
+화자1(퍼블리싱매니저): (웃음) 그럼 마르친 들어오라 할게요.
+(약 2분 대기)
+화자5(개발사PD): Hello, sorry, I was in another call.
+화자1(퍼블리싱매니저): No problem. So, short version— retention is good now. D7 11.6, finally. Thank you, the decoration works.
+화자5(개발사PD): Yesss. Okay.
+화자1(퍼블리싱매니저): But monetization is weak. Predicted 30-day ROAS is 33%, we need 50 for soft launch go.
+화자5(개발사PD): Ah. Hmm. What does it mean, like, 33?
+화자2(데이터): For every 1 dollar on ads, after 30 days we get back 33 cents. Roughly.
+화자5(개발사PD): Okay. That's bad.
+화자1(퍼블리싱매니저): It's fixable maybe. Two things: boosters sold with coins— tide freeze, and lift one boat. And less generous coins. Plus we A/B test ad frequency.
+화자5(개발사PD): Tide freeze, nice. Tomasz will like. How long do we have?
+화자1(퍼블리싱매니저): Honestly... 4 weeks? Then retest, and if ROAS prediction is above 45-ish we go soft launch.
+화자5(개발사PD): Okay. Can I say something about money also. Our runway, I said September before. We are at the end of it. The milestone 2 came, thanks, it helps until end of October. After that... we need to know.
+화자1(퍼블리싱매니저): 네.. I understand. I'll talk to my lead this week about milestone 3 timing. I can't promise.
+화자5(개발사PD): I know. Just so you know.
+화자1(퍼블리싱매니저): Yes. Thanks for telling me.
+화자4(BM): (작게) 부스터 가격표 오늘 보내드릴게요
+화자1(퍼블리싱매니저): Our BM will send the booster price sheet today.
+화자5(개발사PD): Great.
+
+[받아쓰기 종료 — 47분]

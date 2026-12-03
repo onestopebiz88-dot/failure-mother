@@ -1,0 +1,46 @@
+[회의 녹음 받아쓰기] 11월 26일 Dock Jam 소프트런칭 4주 리뷰 (사내, 후반 개발사 합류)
+
+참석: 화자1(퍼블리싱매니저), 화자2(데이터), 화자3(UA), 화자4(BM), 화자5(퍼블리싱리드), 화자6(개발사PD, 후반 합류)
+
+화자2(데이터): 4주 합계 $31,900. CA AU만 보면 D14 ROAS 실측 27.4%, D30 예측 40%. 1주차 코호트는 D28까지 봤는데 34.8%라 예측이랑 거의 맞아요.
+화자5(퍼블리싱리드): 기준이 50이었죠.
+화자1(퍼블리싱매니저): 네 소프트런칭 정식출시 판정 라인 50이요.
+화자2(데이터): 리텐션은 계속 좋아요. CA D30 4.1%. 이건 저희 퍼즐 라인 중에서도 상위권.
+화자3(UA): CPI가 문제예요. CA AU 4주 평균 $1.36. 새 소재 14개 돌렸는데 위너 기준 넘은 거 1개, 그것도 IPM 38.
+화자4(BM): 스타터팩 들어간 빌드가 다음주예요. 시뮬로는 ARPDAU 8~10% 정도.
+화자5(퍼블리싱리드): 8% 올라도 44 정도?
+화자2(데이터): 43~44요.
+화자5(퍼블리싱리드): iOS는요?
+화자1(퍼블리싱매니저): 저쪽이 iOS 빌드 해본 적 없어서 최소 5~6주라고 했어요. 그리고 아티스트가 이번주 금요일에 나가요.
+화자5(퍼블리싱리드): 음..
+화자3(UA): 개인적으로는 iOS 붙이면 CA AU CPI는 확실히 나아질 거라고 봐요. 볼륨이 지금 너무 좁아서.
+화자2(데이터): 근데 iOS ROAS는 또 따로 봐야 되고.
+화자5(퍼블리싱리드): 선택지 정리하면, 1. 4주 연장해서 스타터팩, 이벤트 레이스 넣고 50 근처 가는지 본다. 2. iOS까지 붙여서 8주. 3. 여기서 정리.
+화자1(퍼블리싱매니저): 3은.. 리텐션이 이렇게 좋은데 아깝긴 해요.
+화자5(퍼블리싱리드): 아까운 건 다 아깝죠 ㅎㅎ 연장하면 저쪽 비용은요?
+화자1(퍼블리싱매니저): 마일스톤 3 나머지 반이 오늘 리뷰에 걸려 있어요. 그거 주면 1월 초까지 버틴대요. 연장하면 추가 지원 얘기 나올 거고.
+화자5(퍼블리싱리드): 레이스 이벤트는 서버 필요하잖아요. 저쪽 할 수 있어요?
+화자1(퍼블리싱매니저): 우리 라이브옵스 툴 쓰면.. 토마시 혼자서 될지는 모르겠어요.
+화자4(BM): 레이스 없이 스타터팩만으로는 50 어려워요. 솔직히.
+화자5(퍼블리싱리드): 오늘 결정은 못 하겠네요. 마일스톤 나머지 반은 계약대로 주고, 연장은 다음주 스타터팩 빌드 3일치 보고 정해요. 그 사이 iOS 견적이랑 레이스 개발 일정 받아와 주세요.
+화자1(퍼블리싱매니저): 네. 집행은요?
+화자5(퍼블리싱리드): 주 $8k 유지는 좀.. $5k로 줄여서 유지.
+화자3(UA): $5k면 AU 빼고 CA만 갈게요.
+화자1(퍼블리싱매니저): 넵. 마르친 들어오라 할게요.
+(약 1분 대기)
+화자6(개발사PD): Hi, hello. Sorry, Kasia's farewell cake, haha.
+화자1(퍼블리싱매니저): (웃음) Say bye to her from us. So— results. Retention very good, D30 in Canada 4.1%, it's top level for us. But ROAS prediction is 40, we need 50 for global launch.
+화자6(개발사PD): Okay. 40.
+화자1(퍼블리싱매니저): So no decision today. Milestone 3 second half, we pay as in the contract, that's fine. For extension— we look at the starter pack build, 3 days data, then decide. Next week.
+화자6(개발사PD): Okay. That's... okay. Thank you for the milestone.
+화자1(퍼블리싱매니저): And we need from you: iOS estimate, and a schedule for a race event with our live-ops tool. By Monday if possible.
+화자6(개발사PD): iOS, Tomasz said 6 weeks, but with the new artist not here yet... maybe 7. I'll ask him again. Race event I need to read your tool docs first.
+화자1(퍼블리싱매니저): I'll send docs today.
+화자6(개발사PD): Can I ask, honestly— is it more likely yes or no?
+화자1(퍼블리싱매니저): 음... honestly I don't know. It depends on the starter pack numbers. Retention is our strongest argument.
+화자6(개발사PD): Okay. We'll do the best with the build. Starter pack is in, submitting tomorrow morning our time.
+화자3(UA): (작게) 내일 아침이면 우리 오후 4시쯤
+화자1(퍼블리싱매니저): Okay, talk next week then.
+화자6(개발사PD): Yes. Bye.
+
+[받아쓰기 종료 — 41분]
