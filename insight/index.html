@@ -165,6 +165,26 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .scs.hit{border-color:#e8742a;box-shadow:inset 0 3px 0 #e8742a}
 .scn{font-weight:700;margin-bottom:4px}.scb{margin-top:8px;color:#b4531a}.scarr{align-self:center;color:#9aa3ad}
 .todo{border-left:4px solid #e8742a;--lc:#e8742a}.tdo{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ring,#eee)}.tdo:first-of-type{border-top:0}
+.tw{max-width:640px;margin:0 auto;padding:8px 4px 96px}
+.tkick{color:#3182f6;font-weight:700;font-size:15px;margin:4px 0 6px}
+.th1{font-size:28px;line-height:1.3;font-weight:800;letter-spacing:-.5px;margin:0 0 12px;color:#191f28}.th1 em{font-style:normal;color:#3182f6}
+.tsub{font-size:15.5px;color:#4e5968;line-height:1.6;margin:0 0 16px}
+.tin{width:100%;font:inherit;font-size:16px;line-height:1.6;padding:16px;border:0;border-radius:16px;background:#f2f4f6;resize:vertical;color:#191f28}.tin:focus{outline:2px solid #3182f6;background:#fff}
+.tmsg{color:#f04452;font-size:14px;min-height:20px;margin-top:6px}
+.tex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.tex span{font-size:14px;color:#8b95a1;margin-right:2px}
+.tchip{border:0;background:#e8f3ff;color:#1b64da;font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer}
+.tbar{position:sticky;bottom:0;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 30%);margin-top:18px;z-index:5}
+.tbtn{width:100%;border:0;background:#3182f6;color:#fff;font:inherit;font-size:17px;font-weight:700;padding:17px;border-radius:16px;cursor:pointer}.tbtn:active{background:#1b64da}
+.tback{border:0;background:none;color:#4e5968;font:inherit;font-size:15px;padding:8px 0;cursor:pointer}
+.tcard{background:#fff;border-radius:20px;padding:20px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06);border:1px solid #eef0f3}
+.tnum{width:28px;height:28px;border-radius:50%;background:#3182f6;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;margin-bottom:10px}
+.tq{font-size:19px;font-weight:700;line-height:1.45;color:#191f28;margin-bottom:12px}
+.tdo2{background:#f2f4f6;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.55;color:#333d4b}.tdo2 b{display:block;font-size:13px;color:#3182f6;margin-bottom:2px}
+.twhy{font-size:14px;color:#6b7684;margin-top:10px;line-height:1.6}
+.tpill{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:4px}.tpill.ok{background:#e5f8ee;color:#0e8a4f}.tpill.mid{background:#fff4e0;color:#b26a00}.tpill.no{background:#ffeef0;color:#d22030}
+.tmore{margin-top:16px;background:#fff;border-radius:16px;border:1px solid #eef0f3;padding:4px 16px}.tmore>summary{position:relative;padding-right:44px !important;cursor:pointer;padding:14px 0;font-weight:700;font-size:16px;color:#333d4b;list-style:none}.tmore>summary::after{content:'펼치기';position:absolute;right:0;top:16px;font-size:13px;color:#8b95a1;font-weight:500}.tmore[open]>summary::after{content:'접기'}
+.tmore>summary span{display:block;font-weight:400;font-size:13px;color:#8b95a1;margin-top:2px}
+@media(max-width:600px){.th1{font-size:25px}.tq{font-size:18px}}
 .lchip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:12.5px;margin:0 4px 4px 0}
 .ldraft{margin-top:auto;padding-top:8px;font-size:11.5px;color:var(--text-secondary)}
 #stIn{width:100%;font:inherit;font-size:13.5px;padding:10px 12px;border:1.5px solid var(--axis);border-radius:10px;resize:vertical}
@@ -192,7 +212,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
   <div class="sugg" id="sugg"></div>
 </div>
 <main>
-  <details class="notice"><summary><b>데이터 안내</b> · 화면의 프로젝트와 회의록은 과제용으로 쓴 예시예요 (슈퍼센트 내부 자료 아님) — 자세히</summary><div style="margin-top:6px">프로젝트 (Cable Mess 9회의, Wall Kick Ninja 9회의, Bubble Laundry 9회의, Merge Mercenary 12회의, Stretchy Dash 11회의, Honeyfarm Idle 11회의, Foam Car Wash 9회의, Hanger Sort 9회의, Fish Gazing 11회의, Crumble Tower 12회의, Grow Hero 11회의, Tide Ferry 12회의, Purr Tray 12회의, Hot Spring Inn Idle 12회의, Merge Knight 12회의, Fold & Stack 11회의, Leash Tangle 12회의, Mosaic Mend 12회의, Trunk Pack 12회의, Parcel Stack 12회의, Knit Unravel 12회의, Shelf Tidy 11회의, Mochi Match 11회의, Merge Raid(가칭) 12회의, Spin Cycle Sort 11회의, Kiln Tiles 11회의, Dock Jam 12회의, Swirl Master 11회의, Leash Tangle Reboot 11회의)는 <b>도구를 모르는 사람이 결과를 모른 채 쓴 회의 기록(슬랙 복사·녹음 받아쓰기·메모)</b>을 다른 AI가 포맷으로 정제하고 변환 프로그램이 규칙으로 읽은 결과예요. 기준 미달 원인은 또 다른 AI가 마지막 두 회의만 보고 골랐어요. 숫자를 채우려고 규칙으로 만들어 낸 가상 프로젝트는 넣지 않았어요. 프로젝트 수가 적어서 비율이 아니라 개수로 보여 줘요.</div></details>
+  <details class="notice"><summary><b>데이터 안내</b> · 과제용 예시 기록 (슈퍼센트 내부 자료 아님)</summary><div style="margin-top:6px">프로젝트 (Cable Mess 9회의, Wall Kick Ninja 9회의, Bubble Laundry 9회의, Merge Mercenary 12회의, Stretchy Dash 11회의, Honeyfarm Idle 11회의, Foam Car Wash 9회의, Hanger Sort 9회의, Fish Gazing 11회의, Crumble Tower 12회의, Grow Hero 11회의, Tide Ferry 12회의, Purr Tray 12회의, Hot Spring Inn Idle 12회의, Merge Knight 12회의, Fold & Stack 11회의, Leash Tangle 12회의, Mosaic Mend 12회의, Trunk Pack 12회의, Parcel Stack 12회의, Knit Unravel 12회의, Shelf Tidy 11회의, Mochi Match 11회의, Merge Raid(가칭) 12회의, Spin Cycle Sort 11회의, Kiln Tiles 11회의, Dock Jam 12회의, Swirl Master 11회의, Leash Tangle Reboot 11회의)는 <b>도구를 모르는 사람이 결과를 모른 채 쓴 회의 기록(슬랙 복사·녹음 받아쓰기·메모)</b>을 다른 AI가 포맷으로 정제하고 변환 프로그램이 규칙으로 읽은 결과예요. 기준 미달 원인은 또 다른 AI가 마지막 두 회의만 보고 골랐어요. 숫자를 채우려고 규칙으로 만들어 낸 가상 프로젝트는 넣지 않았어요. 프로젝트 수가 적어서 비율이 아니라 개수로 보여 줘요.</div></details>
   <div id="view"></div>
 </main>
 <div class="tip" id="tip"></div>
@@ -790,7 +810,7 @@ function stF2(r){ const R=f2Stats();
   return `<div class="card" style="margin-top:12px"><h3>지난 프로젝트가 첫 두 회의에서 반복한 것 — 이 입력에는? <span class="lchip" style="font-weight:400">입력: ${esc(r.kind)}</span></h3><div class="sub">회의든 한 사람 메모든 AI 결과든 같은 기준으로 봐요. "있음"은 나쁘다는 뜻이 아니라, 지난 프로젝트와 같은 출발이라는 뜻이에요.</div>
    <table class="t"><tr><th>패턴</th><th>이 입력</th><th>지난 기준 미달 프로젝트</th></tr>${r.f2.map(x=>{ const st=R.find(y=>y.f.id===x.f.id); return `<tr><td>${esc(x.f.name)}</td><td>${x.na?'<span class="muted small">아직 테스트 전</span>':x.hit?'<span class="badge b-stop">같음</span>':'<span class="small muted">다름</span>'}</td><td class="small">${st.bad.length} / ${st.nb}개가 같았음${x.hit&&!x.na&&x.f.q?` · 물어볼 것: ${esc(x.f.q)}`:''}</td></tr>`; }).join('')}</table></div>`; }
 function stResult(r){ const done=r.per.filter(x=>x.hits.length), todo=r.per.filter(x=>!x.hits.length);
-  return `${stTodo(r)}<details class="rulebox" style="margin-top:10px"><summary><b>상세 보기</b> — 패턴 표 · 다룬 주제 · 빠진 관점 · 비슷한 지난 프로젝트</summary>${stF2(r)}<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
+  return `<details class="tmore"><summary>근거 자세히 <span>패턴 표 · 다룬 주제 · 빠진 관점 · 비슷한 지난 프로젝트</span></summary>${stF2(r)}<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
      ${done.map(x=>`<div class="chk"><i style="background:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b> <span class="small muted">${x.hits.map(esc).join(' · ')}</span>${x.lines.map(l=>`<div class="small lq2">"${esc(l.slice(0,140))}"</div>`).join('')}<div class="small" style="margin-top:3px">정했나 확인: ${esc(x.L.question)}</div></div></div>`).join('')||'<div class="small muted">없음</div>'}</div>
     <div class="card"><h3>아직 안 다룬 주제 ${todo.length}개</h3><div class="sub">다음 회의에서 물어볼 질문이에요. 지금 정할 필요가 없으면 "아직"이라고 적어 두면 돼요.</div>
      ${todo.map(x=>`<div class="chk"><i class="o" style="border-color:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b><div class="small">${esc(x.L.question)}</div><div class="small muted">확인할 숫자: ${(x.L.numbers||[]).map(esc).join(' · ')}</div></div></div>`).join('')||'<div class="small muted">교훈 카드의 주제를 모두 다뤘어요.</div>'}</div></div>
@@ -817,37 +837,55 @@ function kpiBox(){ const bad=P.filter(outBad), R=f2Stats(), sc=R.find(x=>x.f.id=
     <tr><td>첫 두 회의에서 스케일업 이야기를 한 비율</td><td>${sc.nb-sc.bad.length} / ${sc.nb}</td><td>올라가기</td></tr>
     <tr><td>첫 두 회의에서 돈 버는 방식을 정한 비율</td><td>${mo.nb-mo.bad.length} / ${mo.nb}</td><td>올라가기</td></tr></table>
    <div class="small muted" style="margin-top:6px">가상 기록 기준이라 숫자 자체보다 <b>재는 방법</b>을 보여 주는 표예요. 실제 회의록·대시보드를 연결하면 같은 표가 그대로 채워져요.</div></div>`; }
-function stView(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), good=done.filter(p=>!outBad(p));
-  const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw);
+function todoItems(r){ const R=f2Stats(); return r.f2.filter(x=>x.hit&&!x.na).map(x=>({x,n:R.find(y=>y.f.id===x.f.id).bad.length,nb:R[0].nb,h:hoRate(x.f)})).sort((a,b)=>b.n-a.n).slice(0,3); }
+function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad);
+  const tag=h=>!h?'':h.r>=60?'<span class="tpill ok">새 기록에서도 확인됨</span>':h.r>=30?'<span class="tpill mid">새 기록에선 약하게</span>':'<span class="tpill no">새 기록에선 안 맞음</span>';
+  return `<div class="tw">
+   <button class="tback" id="stBack">← 다시 입력하기</button>
+   <div class="tkick">${esc(r.kind)} 점검 결과</div>
+   <h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>정해 두세요`:'지난 프로젝트와<br>겹치는 문제가 없어요'}</h1>
+   <p class="tsub">기준을 못 넘은 지난 프로젝트 ${bad.length}개에서 반복된 것 중, 이 아이디어에 아직 없는 것이에요.</p>
+   ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
+     <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
+     <div class="twhy">지난 기준 미달 ${o.nb}개 중 <b>${o.n}개</b>가 이랬어요 ${tag(o.h)}</div></div>`).join('')}
+   ${stResult(r)}
+  </div>`; }
+function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), bad=P.filter(outBad);
+  const kinds={}; ex.forEach(p=>{ const k=inKind(p.meetings[0].raw); (kinds[k]=kinds[k]||[]).push(p); });
+  const pick=Object.entries(kinds).slice(0,4).map(([k,ps])=>({k,p:ps[ps.length-1]}));
+  return `<div class="tw">
+   <div class="tkick">새 프로젝트 시작 전</div>
+   <h1 class="th1">새 게임 아이디어,<br><em>미리 점검</em>해 볼까요?</h1>
+   <p class="tsub">회의록·혼자 쓴 메모·AI가 낸 아이디어 무엇이든 그대로 붙여 넣으세요. 기준을 못 넘은 지난 프로젝트 ${bad.length}개와 비교해 <b>회의 전에 정할 것</b>을 알려 드려요.</p>
+   <textarea id="stIn" class="tin" rows="5" placeholder="예) 고양이 카페 타이쿤. 손님이 오면 고양이를 배치하고 커피를 판다. 소재는 고양이가 귀여워서 잘 나올 것 같음…">${esc(ST.text)}</textarea>
+   <div id="stMsg" class="tmsg"></div>
+   <div class="tex"><span>예시로 해 보기</span>${pick.map(o=>`<button class="tchip" data-stex="${o.p.id}">${esc(o.k)}</button>`).join('')}</div>
+   <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요. 넣은 글은 저장하지 않아요.</div>
+   <div class="tbar"><button class="tbtn" id="stGo">점검하기</button></div>
+   <details class="tmore" style="margin-top:28px"><summary>어떻게 점검하나요? <span>지난 프로젝트 ${P.length}개 근거 · 슈퍼센트 개발 단계 · 검증</span></summary><div id="stLearn"></div></details>
+  </div>`; }
+function learnHtml(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), good=done.filter(p=>!outBad(p));
   const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
-  $('#view').innerHTML=`<div class="brief">
-   <div class="bhero" style="padding-bottom:30px"><span class="btag">새 프로젝트 시작 전 | 지난 프로젝트 ${P.length}개에서 배운 것</span>
-    <h1>첫 회의·두 번째 회의 뒤 기준을 못 넘은 프로젝트에서 <em>반복된 것</em>을, 새 아이디어에서 미리 막아요</h1>
-    <p>지난 프로젝트 ${P.length}개 중 ${bad.length}개는 기준을 못 넘었고 ${P.filter(p=>p.ongoing).length}개는 진행 중이에요${good.length?`, ${good.length}개는 끝까지 잘 됐어요`:''}. 기준 미달 프로젝트의 회의록에서 반복된 문제를 카드로 묶었어요. 아이디어를 막으려는 게 아니라, 회의에서 <b>무엇을 물어볼지</b> 챙기려는 거예요.</p></div>
-
-   ${sec('01','새 아이디어 점검 — 회의록, 한 사람 메모, AI 아이디어 모두','회의를 했든 안 했든 괜찮아요. 회의 녹음 받아쓰기·슬랙 대화·혼자 쓴 메모·AI가 낸 후보를 그대로 붙여 넣으면, 교훈 카드의 주제 중 다룬 것과 아직 안 다룬 것, 비슷하게 출발한 지난 프로젝트를 보여 줘요. 좋다·나쁘다는 판정하지 않아요.')}
-   <div class="card"><textarea id="stIn" rows="9" placeholder="여기에 아이디어 회의 메모를 붙여 넣으세요 (라벨이나 형식 없이 그대로)">${esc(ST.text)}</textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btnx" id="stGo">점검하기</button>
-     <span class="small muted">예시로 넣어 보기:</span>${ex.map(p=>`<button class="btnx ghost" data-stex="${p.id}">${esc(pn(p))} · ${esc(inKind(p.meetings[0].raw))}</button>`).join('')}<span class="link small" id="stClr">지우기</span></div>
-    <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요 (비교할 때 그 프로젝트는 빼요). 각 팀 담당자가 남긴 그대로예요. 넣은 글은 저장하지 않아요.</div></div>
-   <div id="stOut">${ST.res?stResult(ST.res):''}</div>
-
-   ${sec('02','슈퍼센트 개발 단계에서 어디서 기준을 못 넘었나','공개 자료의 슈퍼센트 방식(셀 MVP 2~3주 → CPI 테스트 → 폴리싱 → 스케일업 → 소프트런칭)에 지난 프로젝트를 올렸어요. 진한 칸 = 기준을 못 넘은 프로젝트가 있는 단계.')}
+  return `${sec('01','슈퍼센트 개발 단계에서 어디서 기준을 못 넘었나','공개 자료의 슈퍼센트 방식(셀 MVP 2~3주 → CPI 테스트 → 폴리싱 → 스케일업 → 소프트런칭)에 지난 프로젝트를 올렸어요.')}
    ${scStrip()}
-   ${f2Section('03')}
+   ${f2Section('02')}
    ${holdoutBox()}
-   ${sec('04',`교훈 카드 ${LES.length}장`,`기준 미달 ${bad.length}개 프로젝트에서 많이 나온 순서예요. 카드마다 그 문제가 시작될 때 실제 회의에서 나온 문장, 문제가 드러난 때, 다음 아이디어 회의에서 물어볼 질문을 붙였어요.`)}
+   ${sec('03',`교훈 카드 ${LES.length}장`,`기준 미달 ${bad.length}개 프로젝트에서 많이 나온 순서예요.`)}
    <div class="lgrid">${LES.map(L=>({L,n:lessonStats(L).hit.length})).sort((a,b)=>b.n-a.n).map((x,i)=>lessonCard(x.L,i)).join('')}</div>
    <div class="bcall">기준 미달 프로젝트 ${bad.length}개에서 나온 거라 "이렇게 하면 실패한다"가 아니에요. ${good.length?'':'끝까지 잘 된 프로젝트가 아직 없어서 비교도 못 해요. '}그래서 판정 대신 <b>물어볼 질문</b>으로만 보여 줘요.</div>
-   ${sec('05','효과를 어떻게 재나','')}
+   ${sec('04','효과를 어떻게 재나','')}
    ${kpiBox()}
-
-   <div class="src" style="margin-top:14px">교훈 카드의 묶음·개수·시기는 회의록 데이터로 계산해요. 질문 문구만 AI 초안이에요 · 근거는 <span class="link" id="stGoCm">② 공통 문제</span>, 프로젝트별 기록은 <span class="link" id="stGoPj">③ 지난 프로젝트 기록</span></div></div>`;
-  const run=()=>{ ST.text=$('#stIn').value; if(!ST.text.trim()){ $('#stOut').innerHTML='<div class="small muted" style="margin:8px 0">회의 메모를 붙여 넣어 주세요.</div>'; return; } ST.res=stCheck(ST.text,ST.ex); $('#stOut').innerHTML=stResult(ST.res); bindCommon(); };
-  $('#stGo').onclick=()=>{ if($('#stIn').value!==ST.text) ST.ex=''; run(); };
-  document.querySelectorAll('[data-stex]').forEach(b=>b.onclick=()=>{ const p=P.find(x=>x.id===b.dataset.stex); ST.ex=p.id; $('#stIn').value=p.meetings[0].raw; ST.text=p.meetings[0].raw; run(); });
-  $('#stClr').onclick=()=>{ ST={text:'',ex:'',res:null}; stView(); };
-  $('#stGoCm').onclick=()=>gotoTab('cm'); $('#stGoPj').onclick=()=>gotoTab('pj');
+   <div class="src" style="margin-top:14px">근거는 <span class="link" id="stGoCm">② 공통 문제</span>, 프로젝트별 기록은 <span class="link" id="stGoPj">③ 지난 프로젝트 기록</span></div>`; }
+function stView(){
+  $('#view').innerHTML=ST.res?tossResult(ST.res):tossInput();
+  window.scrollTo({top:0});
+  if(ST.res){ $('#stBack').onclick=()=>{ ST.res=null; stView(); }; bindCommon(); return; }
+  const go=()=>{ const v=$('#stIn').value; if(v!==ST.text) ST.ex=''; ST.text=v;
+    if(!v.trim()){ $('#stMsg').textContent='아이디어나 회의 메모를 먼저 붙여 넣어 주세요.'; $('#stIn').focus(); return; }
+    ST.res=stCheck(ST.text,ST.ex); stView(); };
+  $('#stGo').onclick=go;
+  document.querySelectorAll('[data-stex]').forEach(b=>b.onclick=()=>{ const p=P.find(x=>x.id===b.dataset.stex); ST.ex=p.id; ST.text=p.meetings[0].raw; $('#stIn').value=ST.text; $('#stMsg').textContent=''; });
+  const d=document.querySelector('.tmore'); d.addEventListener('toggle',()=>{ if(d.open&&!$('#stLearn').innerHTML){ $('#stLearn').innerHTML=learnHtml(); $('#stGoCm').onclick=()=>gotoTab('cm'); $('#stGoPj').onclick=()=>gotoTab('pj'); bindCommon(); } });
   bindCommon(); }
 
 /* ═════════ ② 공통 문제 — 전체 워드맵 하나 (분류는 데이터에서 나옴) ═════════ */
