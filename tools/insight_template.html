@@ -165,6 +165,12 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .scs.hit{border-color:#e8742a;box-shadow:inset 0 3px 0 #e8742a}
 .scn{font-weight:700;margin-bottom:4px}.scb{margin-top:8px;color:#b4531a}.scarr{align-self:center;color:#9aa3ad}
 .todo{border-left:4px solid #e8742a;--lc:#e8742a}.tdo{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--ring,#eee)}.tdo:first-of-type{border-top:0}
+.tsec{font-size:17px;font-weight:800;color:#191f28;margin:28px 0 4px}
+.tsim .tsn b{font-size:17px;color:#191f28;display:block}.tsim .tsn span{font-size:14px;color:#6b7684}
+.tsr{margin:8px 0}.tsr .tpill{margin:0 6px 4px 0}.tso{font-size:15px;color:#333d4b;line-height:1.55;margin-bottom:6px}
+.thave .tpill{margin:0 6px 6px 0;font-size:13px;padding:4px 10px}.tul{margin:6px 0 12px;padding-left:20px;color:#333d4b;font-size:15px;line-height:1.7}
+.tbtn2{width:100%;border:0;background:#e8f3ff;color:#1b64da;font:inherit;font-size:16px;font-weight:700;padding:14px;border-radius:14px;cursor:pointer}
+.tpd{margin-top:28px}.tpd>summary{cursor:pointer;color:#8b95a1;font-size:14px;text-align:center;padding:10px;list-style:none;text-decoration:underline}
 .tw{max-width:640px;margin:0 auto;padding:8px 4px 96px}
 .tkick{color:#3182f6;font-weight:700;font-size:15px;margin:4px 0 6px}
 .th1{font-size:28px;line-height:1.3;font-weight:800;letter-spacing:-.5px;margin:0 0 12px;color:#191f28}.th1 em{font-style:normal;color:#3182f6}
@@ -810,14 +816,14 @@ function stF2(r){ const R=f2Stats();
   return `<div class="card" style="margin-top:12px"><h3>지난 프로젝트가 첫 두 회의에서 반복한 것 — 이 입력에는? <span class="lchip" style="font-weight:400">입력: ${esc(r.kind)}</span></h3><div class="sub">회의든 한 사람 메모든 AI 결과든 같은 기준으로 봐요. "있음"은 나쁘다는 뜻이 아니라, 지난 프로젝트와 같은 출발이라는 뜻이에요.</div>
    <table class="t"><tr><th>패턴</th><th>이 입력</th><th>지난 기준 미달 프로젝트</th></tr>${r.f2.map(x=>{ const st=R.find(y=>y.f.id===x.f.id); return `<tr><td>${esc(x.f.name)}</td><td>${x.na?'<span class="muted small">아직 테스트 전</span>':x.hit?'<span class="badge b-stop">같음</span>':'<span class="small muted">다름</span>'}</td><td class="small">${st.bad.length} / ${st.nb}개가 같았음${x.hit&&!x.na&&x.f.q?` · 물어볼 것: ${esc(x.f.q)}`:''}</td></tr>`; }).join('')}</table></div>`; }
 function stResult(r){ const done=r.per.filter(x=>x.hits.length), todo=r.per.filter(x=>!x.hits.length);
-  return `<details class="tmore"><summary>근거 자세히 <span>패턴 표 · 다룬 주제 · 빠진 관점 · 비슷한 지난 프로젝트</span></summary>${stF2(r)}<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
+  return `<div>${stF2(r)}<div class="grid2" style="margin-top:12px"><div class="card"><h3>이 회의에서 다룬 주제 ${done.length}개</h3><div class="sub">말이 나왔다는 뜻이에요. 무엇을 정했는지는 문장으로 확인하세요.</div>
      ${done.map(x=>`<div class="chk"><i style="background:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b> <span class="small muted">${x.hits.map(esc).join(' · ')}</span>${x.lines.map(l=>`<div class="small lq2">"${esc(l.slice(0,140))}"</div>`).join('')}<div class="small" style="margin-top:3px">정했나 확인: ${esc(x.L.question)}</div></div></div>`).join('')||'<div class="small muted">없음</div>'}</div>
     <div class="card"><h3>아직 안 다룬 주제 ${todo.length}개</h3><div class="sub">다음 회의에서 물어볼 질문이에요. 지금 정할 필요가 없으면 "아직"이라고 적어 두면 돼요.</div>
      ${todo.map(x=>`<div class="chk"><i class="o" style="border-color:${LCOL[x.L.id]}"></i><div><b>${esc(x.L.title)}</b><div class="small">${esc(x.L.question)}</div><div class="small muted">확인할 숫자: ${(x.L.numbers||[]).map(esc).join(' · ')}</div></div></div>`).join('')||'<div class="small muted">교훈 카드의 주제를 모두 다뤘어요.</div>'}</div></div>
    ${stPattern(r)}
    ${stSides(r)}
    <div class="card"><h3>비슷하게 출발했던 지난 프로젝트</h3><div class="sub">아이디어·기획 회의에 나온 말이 겹치는 순서예요. 거의 모든 아이디어 회의에 나오는 기본 말(${r.base.map(esc).join(', ')})은 빼고 비교해요.</div>
-    ${r.sim.length?`<table class="t"><tr><th>프로젝트</th><th>어떻게 됐나</th><th>겹친 말</th><th>그 프로젝트의 첫 회의</th></tr>${r.sim.map(x=>{ const m0=x.p.meetings[0]; return `<tr><td><span class="link" data-pid="${x.p.id}"><b>${esc(pn(x.p))}</b></span><div class="small muted">${esc(x.p.genre)} · ${esc(x.p.core||'')}</div></td><td><span class="badge ${outBad(x.p)?'b-risk':x.p.ongoing?'b-stop':'b-fix'}">${esc(outc(x.p))}</span>${x.p.causes.length?`<div class="small">${x.p.causes.map(esc).join(', ')}</div>`:''}</td><td class="small">${x.sh.map(esc).join(' · ')}</td><td class="small">#01 ${esc(m0.date)} ${esc(m0.title||m0.stage)} <span class="link" data-raw="${m0.no}" data-rawp="${x.p.id}">원문</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">겹치는 말이 2개 이상인 지난 프로젝트가 없어요.</div>'}</div></details>`; }
+    ${r.sim.length?`<table class="t"><tr><th>프로젝트</th><th>어떻게 됐나</th><th>겹친 말</th><th>그 프로젝트의 첫 회의</th></tr>${r.sim.map(x=>{ const m0=x.p.meetings[0]; return `<tr><td><span class="link" data-pid="${x.p.id}"><b>${esc(pn(x.p))}</b></span><div class="small muted">${esc(x.p.genre)} · ${esc(x.p.core||'')}</div></td><td><span class="badge ${outBad(x.p)?'b-risk':x.p.ongoing?'b-stop':'b-fix'}">${esc(outc(x.p))}</span>${x.p.causes.length?`<div class="small">${x.p.causes.map(esc).join(', ')}</div>`:''}</td><td class="small">${x.sh.map(esc).join(' · ')}</td><td class="small">#01 ${esc(m0.date)} ${esc(m0.title||m0.stage)} <span class="link" data-raw="${m0.no}" data-rawp="${x.p.id}">원문</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">겹치는 말이 2개 이상인 지난 프로젝트가 없어요.</div>'}</div></div>`; }
 function stPattern(r){ const PS=patternStats(), roles=Object.keys(r.sp), miss=ROLES.filter(x=>!roles.includes(x)&&!(x==='리드'&&roles.includes('PD'))&&!(x==='PD'&&roles.includes('리드')));
   const tdef=r.defer.filter(d=>d.Ls.length), odef=r.defer.length-tdef.length, late=PS.roles.filter(x=>x.lateR).map(x=>x.r);
   return `<div class="grid2"><div class="card"><h3>미룬 것 ${tdef.length}개 <span class="small muted" style="font-weight:400">교훈 주제에 닿는 것만</span></h3><div class="sub">"일단·나중에·미정·프로토 보고" 같은 말이 들어간 문장이에요. 미루는 건 자연스러워요 — <b>언제 다시 볼지</b>만 정해 두세요.</div>
@@ -837,18 +843,44 @@ function kpiBox(){ const bad=P.filter(outBad), R=f2Stats(), sc=R.find(x=>x.f.id=
     <tr><td>첫 두 회의에서 스케일업 이야기를 한 비율</td><td>${sc.nb-sc.bad.length} / ${sc.nb}</td><td>올라가기</td></tr>
     <tr><td>첫 두 회의에서 돈 버는 방식을 정한 비율</td><td>${mo.nb-mo.bad.length} / ${mo.nb}</td><td>올라가기</td></tr></table>
    <div class="small muted" style="margin-top:6px">가상 기록 기준이라 숫자 자체보다 <b>재는 방법</b>을 보여 주는 표예요. 실제 회의록·대시보드를 연결하면 같은 표가 그대로 채워져요.</div></div>`; }
+/* ── 내 아이디어에 맞춘 결과: 제목 · 비슷한 지난 프로젝트(테마·장르) · 빠진 정보 ── */
+const GEN=[[/전쟁|전투|배틀|싸우|싸움|공격|용사|기사|몬스터|디펜스|RPG|슈팅/,['전투','RPG','로그라이트','용사','적을'],'전투'],
+ [/퍼즐|매치|정렬|풀기|타일|블록|맞추/,['퍼즐'],'퍼즐'],[/타이쿤|가게|카페|식당|운영|손님|장사|세차|빨래방/,['타이쿤'],'타이쿤'],
+ [/방치|idle|키우|농장|양봉/i,['방치'],'방치형'],[/달리|러너|레이싱|점프|등반/,['러너','등반','레이싱'],'러너'],[/머지|합치|합성/,['머지'],'머지']];
+const HAVE=[['재미','핵심 재미(조작)',/조작|탭|드래그|스와이프|밀어|당겨|터치|쏘|던지|배치|합치|재미|플레이|한 판/,'플레이어가 손으로 하는 것 한 줄 (예: 고양이를 드래그해 줄을 세운다)'],
+ ['광고','광고에 쓸 장면',/소재|광고|영상|CTR|IPM|숏폼|틱톡|썸네일/,'광고 첫 3초에 보여 줄 장면 한 줄'],
+ ['돈','돈 버는 방법',MONEY_RE,'광고 위치나 팔 상품 한 줄 (예: 보상형 광고로 부활)'],
+ ['오래','오래 즐길 거리',/메타|수집|도감|시즌|장기|업그레이드|꾸미|레벨|성장|D7|컬렉션/,'7일째에도 할 일 한 줄 (예: 고양이 도감 모으기)']];
+function ideaTitle(t){ const l=String(t).split('\n').map(x=>x.trim()).find(x=>x)||''; return l.length>24?l.slice(0,24)+'…':l; }
+function ideaToks(t){ return [...new Set((String(t).match(/[가-힣A-Za-z]{2,}/g)||[]).flatMap(w=>[w,w.replace(/(으로|에서|에게|하고|이랑|처럼|까지|부터|은|는|이|가|을|를|의|에|와|과|로|도|만)$/,'')]).filter(w=>w.length>=2&&!/^(아이디어|게임|프로젝트|회의|그리고|하는|있는|같은|정도|생각|이번|우리)$/.test(w)))]; }
+function simIdea(t,excl){ const tk=ideaToks(t), gs=GEN.filter(g=>g[0].test(t));
+  return P.filter(p=>p.id!==excl).map(p=>{ const hay=(p.name+' '+p.core+' '+p.genre), th0=tk.filter(w=>hay.includes(w)), th=th0.filter(w=>!th0.some(v=>v!==w&&v.includes(w))), g=gs.find(g=>g[1].some(x=>p.genre.includes(x)||p.core.includes(x)));
+    return {p,th,g,score:th.length*2+(g?1:0)}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||(b.th.length-a.th.length)).slice(0,3); }
+function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), have=HAVE.map(h=>({h,ok:h[2].test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
+  const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
+  return `<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
+   ${sims.length?sims.map(x=>{ const ls=lesOf(x.p); return `<div class="tcard tsim"><div class="tsn"><b>${esc(pn(x.p))}</b><span>${esc(x.p.genre)} · ${esc(x.p.core)}</span></div>
+     <div class="tsr">${x.th.map(w=>`<span class="tpill mid">같은 테마: ${esc(w)}</span>`).join('')}${x.g?`<span class="tpill ok">비슷한 장르: ${esc(x.g[2])}</span>`:''}</div>
+     <div class="tso">${x.p.ongoing?'아직 진행 중':`${esc(x.p.stopName)} 단계에서 멈춤`}${ls.length?` → 남긴 배움: <b>${ls.map(esc).join(', ')}</b>`:''}</div>
+     <span class="link small" data-pid="${x.p.id}">이 프로젝트 기록 보기</span></div>`; }).join(''):`<div class="tcard"><div class="twhy" style="margin:0">테마·장르가 겹치는 지난 프로젝트가 없어요. 그래서 위 질문은 모든 장르에서 반복된 것이에요.</div></div>`}
+   ${miss.length?`<div class="tsec">${short?'아이디어가 짧아서 일반적인 질문 위주예요':'이 내용이 더 있으면 더 정확해요'}</div>
+    <div class="tcard"><div class="thave">${have.map(x=>`<span class="tpill ${x.ok?'ok':'no'}">${x.ok?'✓':'＋'} ${esc(x.h[1])}</span>`).join('')}</div>
+     <div class="twhy">아래를 한 줄씩 더 쓰면 그 아이디어에 맞춰 다시 봐요.</div>
+     <ul class="tul">${miss.map(x=>`<li>${esc(x.h[3])}</li>`).join('')}</ul>
+     <button class="tbtn2" id="stAdd">빈칸 채우러 가기</button></div>`:''}`; }
 function todoItems(r){ const R=f2Stats(); return r.f2.filter(x=>x.hit&&!x.na).map(x=>({x,n:R.find(y=>y.f.id===x.f.id).bad.length,nb:R[0].nb,h:hoRate(x.f)})).sort((a,b)=>b.n-a.n).slice(0,3); }
 function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad);
   const tag=h=>!h?'':h.r>=60?'<span class="tpill ok">새 기록에서도 확인됨</span>':h.r>=30?'<span class="tpill mid">새 기록에선 약하게</span>':'<span class="tpill no">새 기록에선 안 맞음</span>';
   return `<div class="tw">
    <button class="tback" id="stBack">← 다시 입력하기</button>
-   <div class="tkick">${esc(r.kind)} 점검 결과</div>
+   <div class="tkick">‘${esc(ideaTitle(ST.text))}’ 점검 결과</div>
    <h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>정해 두세요`:'지난 프로젝트와<br>겹치는 문제가 없어요'}</h1>
    <p class="tsub">기준을 못 넘은 지난 프로젝트 ${bad.length}개에서 반복된 것 중, 이 아이디어에 아직 없는 것이에요.</p>
    ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
      <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
      <div class="twhy">지난 기준 미달 ${o.nb}개 중 <b>${o.n}개</b>가 이랬어요 ${tag(o.h)}</div></div>`).join('')}
-   ${stResult(r)}
+   ${ideaCards(r)}
+   <details class="tpd"><summary>PD용 근거 표 보기 (지난 프로젝트 전체 통계)</summary>${stResult(r)}</details>
   </div>`; }
 function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), bad=P.filter(outBad);
   const kinds={}; ex.forEach(p=>{ const k=inKind(p.meetings[0].raw); (kinds[k]=kinds[k]||[]).push(p); });
@@ -879,7 +911,9 @@ function learnHtml(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), 
 function stView(){
   $('#view').innerHTML=ST.res?tossResult(ST.res):tossInput();
   window.scrollTo({top:0});
-  if(ST.res){ $('#stBack').onclick=()=>{ ST.res=null; stView(); }; bindCommon(); return; }
+  if(ST.res){ $('#stBack').onclick=()=>{ ST.res=null; stView(); };
+    const ad=$('#stAdd'); if(ad) ad.onclick=()=>{ const miss=HAVE.filter(h=>!h[2].test(ST.text)); ST.text=ST.text.replace(/\s+$/,'')+'\n'+miss.map(h=>h[1]+': ').join('\n'); ST.res=null; stView(); const ta=$('#stIn'); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); };
+    bindCommon(); return; }
   const go=()=>{ const v=$('#stIn').value; if(v!==ST.text) ST.ex=''; ST.text=v;
     if(!v.trim()){ $('#stMsg').textContent='아이디어나 회의 메모를 먼저 붙여 넣어 주세요.'; $('#stIn').focus(); return; }
     ST.res=stCheck(ST.text,ST.ex); stView(); };
