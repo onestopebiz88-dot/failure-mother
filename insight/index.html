@@ -769,7 +769,7 @@ function scStageOf(p){ const n=p.stopName||''; if(/소프트런칭|출시/.test(
 function firstPart(p){ const i=p.meetings.findIndex(m=>(m.data&&m.data.numbers||[]).some(x=>/^(CTR|IPM|CPI)$/.test(x.metric))); return p.meetings.slice(0,i>=0&&i<=3?i+1:2); }
 function fpLines(p){ return firstPart(p).flatMap(m=>String(m.raw||'').split('\n')).map(l=>l.trim()).filter(l=>l.length>1); }
 /* 판정은 절(쉼표·마침표로 나눈 조각) 단위. 부정·미룸이 같은 절에 있으면 "다룸"으로 치지 않음. 근거 절을 함께 돌려줌 */
-const NEG_RE=/안 ?(함|해|정|넣|씀|할|하|됨|댐|댄|건드)|손 ?안 ?대|않|없(음|이|다|고|어)|아니|아닌|아님|말고|빼고|제외|나중에|나중|보류|미정|미확정|추후|미룸|미뤄|TBD|아직|일단 패스|후순위|모르|몰라|모름|정해지지|안 ?정해|고민 ?중|생각만|막연|\?\s*$/;
+const NEG_RE=/안 ?(함|해|정|넣|씀|할|하|됨|댐|댄|건드)|손 ?안 ?대|않|없(음|이|다|고|어)|아니|아닌|아님|말고|빼고|제외|나중에|나중|보류|미정|미확정|추후|미룸|미뤄|TBD|아직|일단 패스|후순위|모르|몰라|모름|정해지지|안 ?정해|고민 ?중|생각만|막연|남은 ?질문|열린 ?질문|숙제|\?\s*$/;
 const KNUM={한:1,하나:1,두:2,둘:2,세:3,셋:3,네:4,넷:4,다섯:5,여섯:6};
 function clauses(lines){ return lines.flatMap(l=>stripSp(l).split(/[,;·]|(?<=[.!?])\s|\s\/\s|그리고|하지만|근데/)).map(x=>x.trim()).filter(x=>x.length>1); }
 function topicScan(re,lines){ const cs=clauses(lines), m=cs.filter(c=>re.test(c)); const neg=m.filter(c=>NEG_RE.test(c)); return {yes:m.filter(c=>!NEG_RE.test(c)),neg}; }
@@ -856,7 +856,7 @@ function stResult(r){ const done=r.per.filter(x=>x.hits.length), todo=r.per.filt
    ${stSides(r)}
    <div class="card"><h3>비슷하게 출발했던 지난 프로젝트</h3><div class="sub">아이디어·기획 회의에 나온 말이 겹치는 순서예요. 거의 모든 아이디어 회의에 나오는 기본 말(${r.base.map(esc).join(', ')})은 빼고 비교해요.</div>
     ${r.sim.length?`<table class="t"><tr><th>프로젝트</th><th>어떻게 됐나</th><th>겹친 말</th><th>그 프로젝트의 첫 회의</th></tr>${r.sim.map(x=>{ const m0=x.p.meetings[0]; return `<tr><td><span class="link" data-pid="${x.p.id}"><b>${esc(pn(x.p))}</b></span><div class="small muted">${esc(x.p.genre)} · ${esc(x.p.core||'')}</div></td><td><span class="badge ${outBad(x.p)?'b-risk':x.p.ongoing?'b-stop':'b-fix'}">${esc(outc(x.p))}</span>${x.p.causes.length?`<div class="small">${x.p.causes.map(esc).join(', ')}</div>`:''}</td><td class="small">${x.sh.map(esc).join(' · ')}</td><td class="small">#01 ${esc(m0.date)} ${esc(m0.title||m0.stage)} <span class="link" data-raw="${m0.no}" data-rawp="${x.p.id}">원문</span></td></tr>`; }).join('')}</table>`:'<div class="small muted">겹치는 말이 2개 이상인 지난 프로젝트가 없어요.</div>'}</div></div>`; }
-function stPattern(r){ const PS=patternStats(), myR={기획:'PD',소재:'디자이너',라이브:'PD'}[ST.role]||ST.role, roles=[...new Set(Object.keys(r.sp).concat(myR&&ROLES.includes(myR)?[myR]:[]))], miss=ROLES.filter(x=>!roles.includes(x)&&!(x==='리드'&&roles.includes('PD'))&&!(x==='PD'&&roles.includes('리드')));
+function stPattern(r){ const PS=patternStats(), myR={기획:'PD',소재:'디자이너',라이브:'PD'}[ST.role]||ST.role, att=((ST.text.match(/참석[^\n:：]*[:：]([^\n\]]+)/)||[])[1]||''), attR=ROLES.filter(x=>att.includes(x)).concat(/대표/.test(att)?['PD']:[]), roles=[...new Set(Object.keys(r.sp).concat(myR&&ROLES.includes(myR)?[myR]:[],attR))], miss=ROLES.filter(x=>!roles.includes(x)&&!(x==='리드'&&roles.includes('PD'))&&!(x==='PD'&&roles.includes('리드')));
   const tdef=r.defer.filter(d=>d.Ls.length), odef=r.defer.length-tdef.length, late=PS.roles.filter(x=>x.lateR).map(x=>x.r);
   return `<div class="grid2"><div class="card"><h3>미룬 것 ${tdef.length}개 <span class="small muted" style="font-weight:400">교훈 주제에 닿는 것만</span></h3><div class="sub">"일단·나중에·미정·프로토 보고" 같은 말이 들어간 문장이에요. 미루는 건 자연스러워요 — <b>언제 다시 볼지</b>만 정해 두세요.</div>
      ${tdef.slice(0,6).map(d=>`<div class="chk"><i style="background:${LCOL[d.Ls[0].id]}"></i><div><span class="small muted">${d.Ls.map(L=>esc(L.title)).join(' · ')}</span><div class="small lq2">"${esc(d.l.slice(0,140))}"</div></div></div>`).join('')||'<div class="small muted">교훈 주제를 미룬 문장은 없어요.</div>'}
@@ -895,7 +895,8 @@ function ideaTitle(t){ const l=String(t).split('\n').map(x=>x.replace(/^[#>*\-\s
 function ideaToks(t){ return [...new Set((String(t).match(/[가-힣A-Za-z]{2,}/g)||[]).flatMap(w=>[w,w.replace(/(으로|에서|에게|하고|이랑|처럼|까지|부터|은|는|이|가|을|를|의|에|와|과|로|도|만)$/,'')]).filter(w=>w.length>=2&&!IDSTOP.test(w)))]; }
 function genresOf(t){ return GEN.filter(g=>g[0].test(t)); }
 function posText(t){ return clauses(String(t).split('\n')).filter(c=>!NEG_RE.test(c)&&!/말고|대신|식상|뻔한|지친|지겹|재조합|피하/.test(c)).join('\n'); }
-function simIdea(t0,excl){ const t=posText(t0), tk=ideaToks(t), gs=genresOf(t);
+function stripNames(t){ const ns=P.map(p=>p.name.replace('Project ','').replace(/\(.*?\)/g,'').trim()).filter(n=>n.length>2); return String(t).split('\n').map(l=>clauses([l]).filter(c=>!ns.some(n=>c.includes(n))).join(', ')).join('\n'); }
+function simIdea(t0,excl){ const t=posText(stripNames(t0)), tk=ideaToks(t), gs=genresOf(t);
   return P.filter(p=>p.id!==excl).map(p=>{ const hay=(p.name.replace('Project ','')+' '+p.core), th0=tk.filter(w=>w.length>=2&&hay.includes(w)), th=th0.filter(w=>!th0.some(v=>v!==w&&v.includes(w))), gm=gs.filter(g=>g[1].some(x=>(p.genre+' '+p.core+' '+p.name).includes(x))), g=gm[0];
     return {p,th,g,gm,score:gm.length*3+th.length*2}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||(b.th.length-a.th.length)).slice(0,3); }
 const ROLES2=[['PD','PD'],['기획','기획'],['UA','UA'],['BM','BM'],['개발','개발'],['소재','크리에이티브'],['라이브','라이브옵스']];
@@ -940,21 +941,26 @@ const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 
 const DROP_RE=/버림|버린|탈락|폐기|접음|접은|드랍|드롭|\b킬\b|B안/;
 const REF_RE=/참고|벤치|의미 ?(거의 )?없|지난 ?(프로젝트|\d년|분기)|과거|전작|이전 ?프로젝트|다른 ?프로젝트|타사|경쟁작|장르 ?평균/;
 const REFH_RE=/기준|벤치|지난|참고|과거|레퍼런스|비교/;
-const SUM_RE=/합계|가중|전체|종합|최종|total|overall/i;
+const SUM_RE=/합계|가중|전체|종합|최종|블렌디드|blended|합산|total|overall/i;
+const NEXT_RE=/(폴리싱|다음 ?(단계|빌드|테스트)?|Phase ?\d|재테스트|2주 ?(뒤|후))[^\n]{0,6}목표/;
 const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
   L.forEach((l,i)=>{ start.push(pos); pos+=l.length+1; if(/^\s*#{1,6}\s/.test(l)) h=l; head.push(h); });
   const lineAt=idx=>{ let i=0; while(i+1<start.length&&start[i+1]<=idx) i++; return i; };
-  const add=(m,v,w,line,isT,day)=>{ const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(o.tgt==null){ o.tgt=v; o.tday=day; } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
+  const add=(m,v,w,line,isT,day)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(o.tgt==null){ o.tgt=v; o.tday=day; } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
   MET.forEach(m=>{ m.re.lastIndex=0; let x; while((x=m.re.exec(text))){ const v=parseFloat(x[1]||x[2]); if(isNaN(v)) continue;
     const li=lineAt(x.index), line=L[li], col=x.index-start[li], end=col+x[0].length;
     const before=line.slice(Math.max(0,col-16),col).split(/[,.;·(]|\s\/\s/).pop(), after=line.slice(end,end+12);
     if(/^\s*(%?\s*p\b|%?p|포인트|pt)/i.test(after)) continue;
     if(/^(D1|D7)$/.test(m.k)&&/ROAS|LTV|ARPU|매출/i.test(x[0])) continue;
-    const isT=TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|이상 ?나오면|이하 ?나오면|이상이어야|되면|전엔|전에는|이상 ?목표)/.test(after);
+    if(ST.stage==='cpi'&&NEXT_RE.test(line)) continue;
+    const cmp=line.slice(end,end+16).match(/^[%분일\s]*\(?\s*([<>≤≥])\s*\$?(\d[\d.]*)/);
+    if(cmp){ add(m,v,3,line,false); add(m,parseFloat(cmp[2]),0,line,true); continue; }
+    const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp))&&!/대비|대조/.test(pre.slice(tp,tp+6));
+    const isT=listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
     const w=DROP_RE.test(line)?-9:(REF_RE.test(line)||REFH_RE.test(head[li]))?-2:SUM_RE.test(line)?2:0;
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
-    add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?([\d.]+)/); if(mt) add(m,parseFloat(mt[2]),0,line,true); } } });
+    add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
   /* 마크다운 표: 머리줄의 지표 열 + 합계 행 */
   for(let i=0;i<L.length;i++){ if(!/^\s*\|/.test(L[i])||!/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')) continue;
     const hd=L[i].split('|').map(c=>c.trim()); let j=i+2;
@@ -988,7 +994,7 @@ const SQ={cpi:[['소재 몇 개로 쟀나요? 1등 소재가 빠지면 남는 IP
   ['Phase 2로 가면 D7·플레이타임 목표는 몇이고 누가 판정하나요?',/(D7|플레이 ?타임)[^\n]{0,10}목표|목표[^\n]{0,12}(D7|플레이 ?타임)/],
   ['킬 기준(어떤 숫자가 얼마면 접는다)을 회의 전에 합의했나요?',/킬|접는다|접기|중단 기준|드롭 기준/],
   ['1등 소재로 들어온 사람의 D1이 다른 소재보다 낮지 않나요? (낚시성 소재 확인)',/유입[^\n]{0,12}D1|소재별 ?(코호트|리텐션|D1)/]],
- pol:[['D7이 기준 아래면 7일째 플레이어가 할 일은 무엇인가요?',/7일째|장기 ?목표|도감|시즌|메타[^\n]{0,10}(추가|설계|계획)/],
+ pol:[['D7이 기준 아래면 7일째 플레이어가 할 일은 무엇인가요?',/7일째[^\n]{0,6}(할 ?일|콘텐츠|목표)|장기 ?목표|도감|시즌|메타[^\n]{0,10}(추가|설계|계획)|중간 목표/],
   ['위너 소재가 지치기 전에 다음 소재 2개는 누가 언제 만드나요?',/다음 소재|새 소재|소재 ?(변형|추가|교체)/],
   ['광고 속 장면이 실제 게임 몇 판 안에 나오나요?',/첫 ?판|광고 속 장면|소재 장면/],
   ['D1에서 D7 사이 이탈이 가장 큰 구간(레벨·시간)은 어디인가요?',/이탈|퍼널|레벨 ?\d+/],
@@ -1019,7 +1025,7 @@ function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STO
      <div class="tso">${['CPI','D1','D7','LTV','ROAS30'].filter(k=>x.p.metrics[k]!=null).map(k=>`${k==='ROAS30'?'ROAS D30':k} ${UNIT[k][0]==='$'?'$'+x.p.metrics[k]:x.p.metrics[k]+UNIT[k][0]}`).join(' · ')||'숫자 기록 없음'} — ${x.p.ongoing?'진행 중':esc(x.p.stopName)+' 기준 미달'}</div>
      <span class="link small" data-pid="${x.p.id}">이 프로젝트 기록 보기</span></div>`).join(''):'<div class="tcard"><div class="twhy" style="margin:0">이 단계에서 멈춘 지난 프로젝트가 없어요.</div></div>'}`; }
 
-function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(t)), have=HAVE.map(h=>({h,ok:topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
+function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
   const genreNone=gs.length&&!sims.some(x=>x.g);
   return `<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
