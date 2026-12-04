@@ -913,7 +913,7 @@ const FUN={f:{id:'fun',name:'핵심 재미(손맛)를 언제 어떻게 확인할
 function funItem(lines){ const t=topicScan(T_FUN,lines); return {...FUN,hit:!t.yes.length,ev:t.yes,neg:t.neg}; }
 const ROLE_A2={PD:/(킬|중단|접는|멈추는|통과) ?기준[^\n]{0,40}\d/,UA:/광고 ?속 ?장면[^\n]{0,30}(\d+ ?(초|판)|첫 ?판)/,BM:/보상형[^\n]{0,30}(레벨당|판당|\d+ ?회|한 ?번)/};
 const ROLE_Q3={PD:'이번 숫자로 진행·피벗·킬 중 무엇이고, 그 판단을 다시 볼 날짜와 사람은 누구인가요?',기획:'실패가 가장 많이 난 레벨과 이유는 무엇이고, 다음 빌드에서 그 레벨을 어떻게 바꾸나요?',UA:'소재별로 들어온 사람의 D1·플레이타임이 어떻게 다른가요? 싼 소재가 낚시는 아닌가요?',BM:'광고 시청이 어느 자리에서 나오고, 실패 직후 이어하기 광고를 몇 %가 보나요?',개발:'같은 봇·같은 시드로 이전 빌드와 비교했나요? 재실행하면 숫자가 얼마나 흔들리나요?',소재:'1등 소재의 장면이 게임 첫 판 몇 초에 나오나요? 게임에 없는 장면을 약속하고 있진 않나요?',라이브:'7일째에 돌아올 이유(일일 레벨·도감·이벤트)는 이번 빌드에 무엇이 들어 있나요?'};
-const ROLE_Q2={PD:'이 아이디어를 접는 기준(숫자·날짜)은 무엇인가요?',기획:'첫 1분 안에 플레이어가 "아 이런 게임이구나"를 아는 장면은 무엇인가요?',UA:'광고 첫 3초 장면이 실제 게임 몇 초 안에 나오나요?',BM:'보상형 광고는 어느 순간에 보고, 그게 경제(재화)를 얼마나 흔드나요?',개발:'MVP 2~3주 안에 손맛까지 만들 수 있는 범위는 어디까지인가요?',소재:'실제 플레이 장면으로 만든 소재와 연출 소재, 각각 몇 개 만드나요?',라이브:'출시 뒤 첫 4주에 바꿀 수 있는 것(이벤트·리모트 설정)은 지금 설계에 들어가 있나요?'};
+const ROLE_Q2={PD:'접는 기준(킬)과 진행 기준은 각각 무엇이고, 그 사이 회색 구간에 떨어지면 무엇을 하나요? (숫자·날짜·판정자)',기획:'첫 1분 안에 플레이어가 "아 이런 게임이구나"를 아는 장면은 무엇인가요?',UA:'광고 첫 3초 장면이 실제 게임 몇 초 안에 나오나요?',BM:'보상형 광고는 어느 순간에 보고, 그게 경제(재화)를 얼마나 흔드나요?',개발:'MVP 2~3주 안에 손맛까지 만들 수 있는 범위는 어디까지인가요?',소재:'실제 플레이 장면으로 만든 소재와 연출 소재, 각각 몇 개 만드나요?',라이브:'출시 뒤 첫 4주에 바꿀 수 있는 것(이벤트·리모트 설정)은 지금 설계에 들어가 있나요?'};
 const STG=[['idea','아이디어'],['mvp','MVP 범위'],['cpi','CPI 테스트 결과'],['pol','폴리싱·피벗 빌드'],['scale','스케일업·소프트런칭']];
 function todoItems(r,all){ const R=f2Stats(), pri=RPRI[ST.role]||[], st=STF[ST.stage]||F2.map(f=>f.id);
   const fx=r.fun&&r.fun.hit?[r.fun]:[];
@@ -1031,7 +1031,7 @@ function pjBox(){ const prev=pjPrev();
    ${PJ&&PJ.on?`<div class="small muted" style="margin:4px 2px 0">${prev.length?`이어 보는 앞 단계: ${prev.map(x=>esc(x.n)).join(' · ')}${PJ.old&&PJ.old[ST.stage]&&PJ.old[ST.stage].length?` · 이 단계 이전 메모 ${PJ.old[ST.stage].length}개`:''}`:'아직 저장된 앞 단계 메모가 없어요'}${PJ.title?` · 프로젝트 ‘${esc(PJ.title)}’`:''} <span class="link" id="pjClear">새 프로젝트로 비우기</span></div>`:''}`; }
 
 /* ── 이벤트 로그 읽기: 프로토가 남긴 로그 → 세션 비율·첫 발생 시각·레벨 도달 ── */
-const EVCHK=[['session_start','세션 시작',/session_?start|start|시작/i],['first_core','첫 핵심 조작',/first|core|첫/i],['fail','실패',/fail|lose|dead|game_?over|실패/i],['clear','클리어',/clear|win|complete|클리어|성공/i],['level','레벨·스테이지 도달 (level 값)',/level|stage|레벨|스테이지/i],['ad','광고 제안·시청 (자리 이름)',/\bad|ads|rv|reward|광고/i],['upgrade','업그레이드·성장',/upgrade|buy|unlock|해금|업그레이드/i],['session_end','세션 끝',/session_?end|quit|exit|종료/i]];
+const EVCHK=[['session_start','세션 시작',/session_?start|start|시작/i],['first_core','첫 핵심 조작',/first|core|첫/i],['fail','실패 + 이유(reason: 조준·타이밍·배치 등)',/fail|lose|dead|game_?over|실패/i],['clear','클리어',/clear|win|complete|클리어|성공/i],['level','레벨·스테이지 도달 (level 값)',/level|stage|레벨|스테이지/i],['ad','광고 제안·시청 (자리 이름)',/\bad|ads|rv|reward|광고/i],['upgrade','업그레이드·성장',/upgrade|buy|unlock|해금|업그레이드/i],['session_end','세션 끝',/session_?end|quit|exit|종료/i]];
 function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   try{ const j=JSON.parse(t), arr=Array.isArray(j)?j:(j.events||j.log||j.__events||[]);
     rows=arr.map(o=>({s:String(o.session??o.sid??o.user??o.u??'1'),t:+(o.t??o.time??o.ts??o.sec??0),e:String(o.e??o.ev??o.event??o.name??o.type??''),lv:o.level??o.lv??o.stage??null,x:String(o.reason??o.cause??o.why??o.place??o.slot??o.where??'')})); }
