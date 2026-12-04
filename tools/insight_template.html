@@ -104,7 +104,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.pcard{background:#fff;border:1px solid #dfe5ec;border-radius:8px;padding:14px 16px;cursor:pointer}.pcard:hover{box-shadow:0 4px 14px rgba(15,34,51,.1)}.pcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pcard .top b{font-size:17px}.pcard .why{margin-top:8px;line-height:2}
 .prob{display:flex;gap:14px;background:#fff;border:1px solid #dfe5ec;border-left:4px solid #e8742a;border-radius:6px;padding:14px 18px;margin-bottom:10px}.prob .pn{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;color:#e8742a;min-width:26px}.prob h3{font-size:16.5px;margin-bottom:6px;line-height:1.8}.prob .pstep{font-size:13.5px;line-height:1.7;margin-top:2px}.prob .pstep b{display:inline-block;min-width:92px;color:#5b6777;font-size:12px}
 .crow{display:grid;grid-template-columns:230px 1fr 1.3fr;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f5;font-size:13.5px}.crow:last-child{border-bottom:0}.cb{height:16px}.cb>div{height:16px;background:#f3c9ab;border-radius:3px;overflow:hidden}.cb i{display:block;height:16px;background:#e8742a}.cp{font-size:12.5px}@media(max-width:900px){.crow{grid-template-columns:1fr}}
-.grid2>*,.lgrid>*{min-width:0}.tpst{margin-top:10px;font-size:13px;color:#6b7684;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tpst button{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.tpst button.on{background:#3182f6;color:#fff;border-color:#3182f6}.lfbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.lfbar input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid #e5e8eb;background:#f2f4f6}.lfbar select{font:inherit;font-size:15px;padding:9px 10px;border-radius:12px;border:1px solid #e5e8eb;background:#fff;max-width:48%}@media(max-width:600px){#view table.t:not(.mat){display:block;overflow-x:auto;max-width:100%}}#view .card{max-width:100%;min-width:0}
+.grid2>*,.lgrid>*{min-width:0}.tpj{display:block;margin-top:12px;font-size:15px;font-weight:700;color:#333d4b;cursor:pointer}.tpj input{margin-right:6px;transform:scale(1.2)}.tpj span{display:block;font-weight:400;font-size:13px;color:#8b95a1;margin:2px 0 0 24px}.tfun{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.tfun span{width:54px;color:#6b7684}.tfun i{height:12px;background:#3182f6;border-radius:6px;min-width:2px}.tfun b{font-size:13px}.tfun em{font-style:normal;color:#d22030;font-weight:700}.tlog{margin-top:10px;text-align:left}.tlog>summary{text-align:left}.thave code,.small code{font-size:11px;background:#f2f4f6;padding:0 4px;border-radius:4px}.tpst{margin-top:10px;font-size:13px;color:#6b7684;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tpst button{border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}.tpst button.on{background:#3182f6;color:#fff;border-color:#3182f6}.lfbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}.lfbar input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:1px solid #e5e8eb;background:#f2f4f6}.lfbar select{font:inherit;font-size:15px;padding:9px 10px;border-radius:12px;border:1px solid #e5e8eb;background:#fff;max-width:48%}@media(max-width:600px){#view table.t:not(.mat){display:block;overflow-x:auto;max-width:100%}}#view .card{max-width:100%;min-width:0}
 .mat th,.mat td{text-align:center;white-space:nowrap}.mat td:first-child,.mat th:first-child{text-align:left;white-space:normal;min-width:210px}.mat td:last-child{text-align:left}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#b7bfd0;cursor:pointer}.dot.h{background:#e8742a}.mat tr.res td{border-top:2px solid #dfe5ec;padding-top:8px}
 .whybox{background:#fff;border:1px solid #dfe5ec;border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:13px}.whybox summary{cursor:pointer;margin-bottom:6px}.whybox code,.prob code,#mbody code{font-size:11.5px;background:#f1f4f8;padding:1px 5px;border-radius:4px}
 .rulebox{background:#fff;border:1px solid #dfe5ec;border-radius:6px;padding:10px 14px;margin:0 0 14px;font-size:13px}.rulebox summary{cursor:pointer}.rulebox code{font-size:11.5px;background:#f1f4f8;padding:1px 5px;border-radius:4px}
@@ -663,7 +663,7 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
   $('#rpBack').onclick=()=>gotoTab('pj'); bindTips($('#view')); bindCommon(); }
 /* ═════════ ① 새 프로젝트 시작 전 — 교훈 카드 + 새 아이디어 회의 점검 (판정하지 않음) ═════════ */
 const LES=D.lessons||[], LCOL={L1:'#e8742a',L2:'#7c5cd6',L3:'#0f9488',L4:'#2f6fde'};
-const BASE_RATIO=0.7; let ST={text:'',ex:'',res:null,stage:'idea',role:'',done:[],th:{},val:{},preset:''};
+const BASE_RATIO=0.7; let ST={text:'',ex:'',res:null,stage:'idea',role:'',done:[],th:{},val:{},preset:'',log:'',adEv:''};
 const lessonOf=c=>LES.find(L=>L.causes.includes(c));
 const pn=p=>p.name.replace('Project ','');
 const wk=(a,b)=>Math.max(0,Math.round((dOf(b)-dOf(a))/(7*864e5)));
@@ -891,7 +891,7 @@ const HAVE=[['재미','핵심 재미(조작)',/조작|손맛|타격감|물리|�
  ['돈','돈 버는 방법',MONEY_RE,'광고 위치나 팔 상품 한 줄 (예: 보상형 광고로 부활)'],
  ['오래','오래 즐길 거리',T_META,'7일째에도 할 일 한 줄 (예: 도감 모으기)']];
 const IDSTOP=/^(으로|에서|에게|하고|이랑|처럼|까지|부터|리드|PD|UA|BM|QA|or|and|the|for|with|기획|개발|클라|서버|아트|데이터|테스트|소재|광고|영상|게임|아이디어|프로젝트|회의|그리고|하는|있는|같은|정도|생각|이번|우리|메모|정리|단계|기준|목표|결과|버전|빌드|화면|플레이|유저|플레이어|CPI|IPM|CTR|D1|D7|ROAS|LTV|MVP|컨셉|시장|트렌드|후보|레벨|스테이지|하이브리드|캐주얼|하이퍼)$/i;
-function ideaTitle(t){ const l=String(t).split('\n').map(x=>x.replace(/^[#>*\-\s]+/,'').trim()).find(x=>x)||''; return l.length>24?l.slice(0,24)+'…':l; }
+function ideaTitle(t){ const l=String(t).split('\n').map(x=>x.replace(/^[#>*\-\s]+/,'').trim()).map(x=>{ const m=x.match(/^\[([^\]]*)\]\s*(.*)$/); return m?(m[1].match(/[-–·,]\s*([^-–·,]+)$/)||[])[1]||m[2]||m[1]:x; }).map(x=>x.trim()).find(x=>x)||''; return l.length>24?l.slice(0,24)+'…':l; }
 function ideaToks(t){ return [...new Set((String(t).match(/[가-힣A-Za-z]{2,}/g)||[]).flatMap(w=>[w,w.replace(/(으로|에서|에게|하고|이랑|처럼|까지|부터|은|는|이|가|을|를|의|에|와|과|로|도|만)$/,'')]).filter(w=>w.length>=2&&!IDSTOP.test(w)))]; }
 function genresOf(t){ return GEN.filter(g=>g[0].test(t)); }
 function posText(t){ return clauses(String(t).split('\n')).filter(c=>!NEG_RE.test(c)&&!/말고|대신|식상|뻔한|지친|지겹|재조합|피하/.test(c)).join('\n'); }
@@ -1007,6 +1007,61 @@ const SQ={cpi:[['소재 몇 개로 쟀나요? 1등 소재가 빠지면 남는 IP
 function stageQs(text){ const pool=SQ[ST.stage]||[], cl=clauses(text.split('\n')), ans=q=>cl.some(c=>q[1].test(c)&&!NEG_RE.test(c));
   return {ask:pool.filter(q=>!ans(q)).slice(0,3).map(q=>q[0]),done:pool.filter(ans).map(q=>q[0])}; }
 const STOPS={cpi:[0,1],pol:[1,2,3],scale:[4]};
+
+/* ── 프로젝트 이어 쓰기: 단계별 메모를 이 브라우저에만 저장 (켠 사람만) ── */
+const PJK='fm_proj_v1';
+function pjLoad(){ try{ return JSON.parse(localStorage.getItem(PJK)||'null'); }catch(e){ return null; } }
+function pjSave(){ try{ PJ?localStorage.setItem(PJK,JSON.stringify(PJ)):localStorage.removeItem(PJK); }catch(e){} }
+let PJ=pjLoad();
+function pjPrev(){ return PJ&&PJ.on?STG.filter(x=>x[0]!==ST.stage&&PJ.stages[x[0]]).map(x=>({k:x[0],n:x[1],t:PJ.stages[x[0]]})):[]; }
+function ctxText(){ return pjPrev().map(x=>x.t).concat([ST.text]).join('\n'); }
+function pjBox(){ const prev=pjPrev();
+  return `<label class="tpj"><input type="checkbox" id="pjOn" ${PJ&&PJ.on?'checked':''}> 프로젝트 이어 쓰기 <span>단계별 메모를 이 기기에만 저장하고, 앞 단계에서 답한 질문은 다시 묻지 않아요</span></label>
+   ${PJ&&PJ.on?`<div class="small muted" style="margin:4px 2px 0">${prev.length?`이어 보는 앞 단계: ${prev.map(x=>esc(x.n)).join(' · ')}`:'아직 저장된 앞 단계 메모가 없어요'}${PJ.title?` · 프로젝트 ‘${esc(PJ.title)}’`:''} <span class="link" id="pjClear">새 프로젝트로 비우기</span></div>`:''}`; }
+
+/* ── 이벤트 로그 읽기: 프로토가 남긴 로그 → 세션 비율·첫 발생 시각·레벨 도달 ── */
+const EVCHK=[['session_start','세션 시작',/session_?start|start|시작/i],['first_core','첫 핵심 조작',/first|core|첫/i],['fail','실패',/fail|lose|dead|game_?over|실패/i],['clear','클리어',/clear|win|complete|클리어|성공/i],['level','레벨·스테이지 도달 (level 값)',/level|stage|레벨|스테이지/i],['ad','광고 제안·시청 (자리 이름)',/\bad|ads|rv|reward|광고/i],['upgrade','업그레이드·성장',/upgrade|buy|unlock|해금|업그레이드/i],['session_end','세션 끝',/session_?end|quit|exit|종료/i]];
+function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
+  try{ const j=JSON.parse(t), arr=Array.isArray(j)?j:(j.events||j.log||j.__events||[]);
+    rows=arr.map(o=>({s:String(o.session??o.sid??o.user??o.u??'1'),t:+(o.t??o.time??o.ts??o.sec??0),e:String(o.e??o.ev??o.event??o.name??o.type??''),lv:o.level??o.lv??o.stage??null})); }
+  catch(e){ rows=t.split('\n').map(l=>l.trim().split(/[\s,|\t]+/).filter(Boolean)).filter(a=>a.length>=2).map(a=>{ let s='1'; if(isNaN(+a[0].replace(/s$/,''))) s=a.shift(); const tt=+String(a[0]).replace(/s$/,''), e=a[1]||'', lv=(a.slice(2).join(' ').match(/(\d+)/)||[])[1]; return {s,t:tt,e,lv:lv!=null?+lv:null}; }); }
+  rows=rows.filter(r=>r.e&&!isNaN(r.t)); if(!rows.length) return {bad:true};
+  const S=[...new Set(rows.map(r=>r.s))], med=a=>{ const v=a.slice().sort((x,y)=>x-y); return v.length?v[Math.floor(v.length/2)]:null; };
+  const t0={}; rows.forEach(r=>{ t0[r.s]=Math.min(t0[r.s]??Infinity,r.t); });
+  const evs=[...new Set(rows.map(r=>r.e))].map(e=>{ const by={}; rows.filter(r=>r.e===e).forEach(r=>{ const d=r.t-t0[r.s]; if(by[r.s]==null||d<by[r.s]) by[r.s]=d; }); const ss=Object.keys(by); return {e,n:ss.length,r:Math.round(ss.length/S.length*100),first:med(Object.values(by)),cnt:rows.filter(r=>r.e===e).length}; }).sort((a,b)=>b.n-a.n||a.first-b.first);
+  const lvMax={}; rows.filter(r=>r.lv!=null&&!isNaN(+r.lv)).forEach(r=>{ lvMax[r.s]=Math.max(lvMax[r.s]||0,+r.lv); });
+  const L=Object.values(lvMax), top=L.length?Math.max(...L):0, fun=[]; for(let i=1;i<=Math.min(top,20);i++) fun.push({lv:i,n:L.filter(x=>x>=i).length});
+  const len=med(S.map(s=>{ const ts=rows.filter(r=>r.s===s).map(r=>r.t); return Math.max(...ts)-Math.min(...ts); }));
+  return {S:S.length,N:rows.length,evs,fun,len,chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
+function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return `<div class="tsec">이벤트 로그</div><div class="tcard twarn">로그를 읽지 못했어요. 한 줄에 “세션 초 이벤트 레벨”(예: s1 3.2 first_tap 1) 또는 JSON 배열([{"session":"s1","t":3.2,"e":"first_tap","level":1}])로 넣어 주세요.</div>`;
+  const ad=ST.adEv&&g.evs.find(x=>x.e===ST.adEv), mx=g.fun.length?g.fun[0].n:1;
+  return `<div class="tsec">이벤트 로그에서 읽은 것 <span class="small muted" style="font-weight:400">세션 ${g.S}개 · 이벤트 ${g.N}줄${g.len!=null?` · 세션 길이 중앙값 ${Math.round(g.len)}초`:''}</span></div>
+   <div class="tcard"><table class="t"><tr><th>이벤트</th><th>나온 세션</th><th>처음 나온 시각 (중앙값)</th></tr>${g.evs.slice(0,12).map(x=>`<tr><td><b>${esc(x.e)}</b></td><td>${x.n}/${g.S} (${x.r}%)</td><td>${x.first!=null?Math.round(x.first*10)/10+'초':'-'}</td></tr>`).join('')}</table>
+    <div class="tpst" style="margin-top:10px">광고 속 장면에 해당하는 이벤트 <select id="adEv"><option value="">고르기</option>${g.evs.map(x=>`<option ${ST.adEv===x.e?'selected':''}>${esc(x.e)}</option>`).join('')}</select></div>
+    ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}</div>`:''}</div>
+   ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. 이탈 구간 후보예요.</div></div>`:''}
+   ${chkCard(g.chk)}`; }
+function chkCard(chk){ chk=chk||EVCHK.map(c=>({c,ok:false}));
+  return `<div class="tcard"><div class="tkick" style="margin:0 0 6px">프로토에 심어 둘 측정 이벤트</div><div class="small muted" style="margin-bottom:8px">지난 프로젝트들이 CPI 테스트 뒤에 실제로 본 숫자(D1·플레이타임·레벨 이탈·광고 시청)를 다시 계산하려면 최소한 이것들이 필요해요.</div>
+   <div class="thave">${chk.map(x=>`<span class="tpill ${x.ok?'ok':'no'}">${x.ok?'✓':'＋'} ${esc(x.c[1])} <code>${esc(x.c[0])}</code></span>`).join('')}</div>
+   <div class="small muted" style="margin-top:8px">로그 형식: 한 줄에 “세션 초 이벤트 레벨” 또는 JSON 배열. 프로토에서 <code>window.__events</code>로 모아 두면 그대로 붙여 넣을 수 있어요.</div></div>`; }
+
+/* ── 지난 프로젝트가 CPI 테스트 뒤에 만든 것과 숫자 변화 ── */
+function polishRec(p){ const ms=p.meetings||[], ti=ms.findIndex(m=>(m.data&&m.data.numbers||[]).some(x=>/^(CPI|IPM)$/.test(x.metric))); if(ti<0) return null;
+  const after=ms.slice(ti+1); if(!after.length) return null;
+  const made=after.flatMap(m=>(m.data&&m.data.decisions||[]).filter(d=>d.status==='확정').map(d=>d.text)).filter(t=>!/UA|예산|소재|회의|일정/.test(t)).slice(0,3);
+  const val=(m,k)=>{ const n=(m.data&&m.data.numbers||[]).find(x=>x.metric===k&&!x.target&&x.value!=null); return n?n.value:null; };
+  const ch=['D1','D7','플레이타임'].map(k=>{ const v=ms.slice(ti).map(m=>val(m,k)).filter(x=>x!=null); return v.length>=2?{k,a:v[0],b:v[v.length-1]}:null; }).filter(Boolean);
+  return made.length&&ch.length?{p,made,ch}:null; }
+function polishCards(){ const gs=genresOf(posText(stripNames(ST.text)));
+  const rs=P.map(polishRec).filter(Boolean).map(r=>({...r,g:gs.some(g=>g[1].some(x=>(r.p.genre+' '+r.p.core).includes(x)))})).sort((a,b)=>b.g-a.g||Math.abs((b.ch.find(c=>c.k==='D7')||{b:0,a:0}).b-(b.ch.find(c=>c.k==='D7')||{a:0}).a)-Math.abs((a.ch.find(c=>c.k==='D7')||{b:0,a:0}).b-(a.ch.find(c=>c.k==='D7')||{a:0}).a)).slice(0,3);
+  if(!rs.length) return '';
+  return `<div class="tsec">지난 프로젝트가 CPI 테스트 뒤에 만든 것과 숫자 변화</div>
+   ${rs.map(r=>`<div class="tcard tsim"><div class="tsn"><b>${esc(pn(r.p))}</b><span>${esc(r.p.genre)} · ${esc(r.p.core)}</span></div>${r.g?'<div class="tsr"><span class="tpill ok">비슷한 장르</span></div>':''}
+     <ul class="tul" style="margin:6px 0">${r.made.map(t=>`<li>${esc(t.slice(0,80))}</li>`).join('')}</ul>
+     <div class="tso">${r.ch.map(c=>{ const d=Math.round((c.b-c.a)*10)/10; return `${esc(c.k)} ${c.a}→${c.b}${c.k==='플레이타임'?'분':'%'} <b style="color:${d>0?'#0e8a4f':d<0?'#d22030':'#6b7684'}">(${d>0?'+':''}${d})</b>`; }).join(' · ')} — ${r.p.ongoing?'진행 중':esc(r.p.stopName)+' 기준 미달'}</div>
+     <span class="link small" data-pid="${r.p.id}">이 프로젝트 기록 보기</span></div>`).join('')}
+   <div class="small muted" style="margin:4px 2px">숫자는 CPI 테스트 회의와 마지막 회의 사이의 변화예요. 만든 것과 숫자 변화가 원인-결과라는 뜻은 아니에요.</div>`; }
 function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STOPS[ST.stage];
   const past=P.filter(p=>st.includes(p.stop)&&!p.ongoing||p.ongoing&&st.includes(p.stop)).map(p=>({p,g:gs.some(g=>g[1].some(x=>(p.genre+' '+p.core).includes(x)))})).sort((a,b)=>b.g-a.g).slice(0,3);
   const fmt=(o,v)=>v==null?'-':(o.m.u==='$'?'$'+v:v+o.m.u);
@@ -1018,17 +1073,27 @@ function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STO
     :`<div class="tcard"><div class="twhy" style="margin:0">메모에서 숫자를 찾지 못했어요. “CPI $0.62, D1 38%, D7 9.1% (기준 10%)”처럼 적어 주세요.</div></div>`}
    ${glossHtml()}
    ${nc.warn.length?`<div class="tsec">숫자끼리 맞지 않는 곳</div>${nc.warn.map(w=>`<div class="tcard twarn">${esc(w)}</div>`).join('')}`:''}
+   ${logCard()}
    <div class="tsec">이 단계에서 정할 것</div>
-   ${(sq=>sq.ask.map((q,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(q)}</div></div>`).join('')+(sq.done.length?`<div class="small muted" style="margin:6px 2px">메모에 이미 답이 있어서 뺀 질문: ${sq.done.map(esc).join(' · ')}</div>`:''))(stageQs(ST.text))}
+   ${(sq=>sq.ask.map((q,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(q)}</div></div>`).join('')+(sq.done.length?`<div class="small muted" style="margin:6px 2px">메모에 이미 답이 있어서 뺀 질문: ${sq.done.map(esc).join(' · ')}</div>`:''))(stageQs(ctxText()))}
+   ${ST.stage!=='cpi'?polishCards():''}
    <div class="tsec">이 단계에서 멈췄던 지난 프로젝트</div>
    ${past.length?past.map(x=>`<div class="tcard tsim"><div class="tsn"><b>${esc(pn(x.p))}</b><span>${esc(x.p.genre)} · ${esc(x.p.core)}</span></div>${x.g?'<div class="tsr"><span class="tpill ok">비슷한 장르</span></div>':''}
      <div class="tso">${['CPI','D1','D7','LTV','ROAS30'].filter(k=>x.p.metrics[k]!=null).map(k=>`${k==='ROAS30'?'ROAS D30':k} ${UNIT[k][0]==='$'?'$'+x.p.metrics[k]:x.p.metrics[k]+UNIT[k][0]}`).join(' · ')||'숫자 기록 없음'} — ${x.p.ongoing?'진행 중':esc(x.p.stopName)+' 기준 미달'}</div>
      <span class="link small" data-pid="${x.p.id}">이 프로젝트 기록 보기</span></div>`).join(''):'<div class="tcard"><div class="twhy" style="margin:0">이 단계에서 멈춘 지난 프로젝트가 없어요.</div></div>'}`; }
 
+/* ── 회사가 이미 낸 게임(공개 정보: 스토어·보도)과 겹치는지 — 내부 자료 아님 ── */
+const RELEASED=[['Burger Please! · Pizza Ready! · Outlets Rush · My Supermarket · Shopping Empire · Suzy\'s Restaurant','아케이드 아이들 타이쿤 (가게·손님·카운터·쌓아 나르기)',/버거|햄버거|피자|아울렛|옷 ?가게|슈퍼마켓|마트|쇼핑|식당|레스토랑|가게|카운터|손님|매장/],
+ ['Snake Clash!','.io 뱀 성장 대결',/뱀|스네이크|snake|\.io|먹고 ?커|꼬리/i],['XP Hero','무기 성장 RPG',/무기[^\n]{0,8}(성장|강화)|XP|경험치 ?용사/],
+ ['Skewer!','꼬치',/꼬치|스큐어|skewer/i],['Bulldozer Master','불도저·철거',/불도저|철거|부수|파괴|쇠공/],['Spin Miner','채굴',/채굴|광부|광산|드릴/],
+ ['Dinosaur Universe · Shark Universe · Dino King','공룡·상어 진화',/공룡|상어|다이노|진화/],['Awesome Park','놀이공원 운영',/놀이 ?공원|테마 ?파크|어트랙션/],['Seaside Secrets','머지',/머지|merge|합치/i]];
+function releasedHit(t){ const c=clauses(String(t).split('\n')).filter(x=>!NEG_RE.test(x)).join('\n'); return RELEASED.map(r=>({r,m:(c.match(r[2])||[])[0]})).filter(x=>x.m); }
+function releasedCard(t){ const h=releasedHit(t); if(!h.length) return '';
+  return `<div class="tcard twarn"><b>회사가 이미 낸 게임과 겹칠 수 있어요</b>${h.map(x=>`<div class="small" style="margin-top:6px">“${esc(x.m)}” → <b>${esc(x.r[0])}</b> <span class="muted">(${esc(x.r[1])})</span></div>`).join('')}<div class="small muted" style="margin-top:6px">스토어·보도에 공개된 출시·소프트런칭작 기준이에요. 같은 메커닉을 테마만 바꿔 내는 것도 전략이지만, 새 컨셉이라면 무엇이 다른지 한 줄로 적어 두세요.</div></div>`; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
   const genreNone=gs.length&&!sims.some(x=>x.g);
-  return `<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
+  return `${releasedCard(posText(stripNames(t)))}<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
    ${genreNone?`<div class="tcard tnote">${esc(gs.map(g=>g[2]).join('·'))} 장르의 지난 기록이 없어요. 아래는 테마만 겹치거나, 모든 장르에서 반복된 것이에요.</div>`:''}
    ${sims.length?sims.map(x=>{ const ls=lesOf(x.p); return `<div class="tcard tsim"><div class="tsn"><b>${esc(pn(x.p))}</b><span>${esc(x.p.genre)} · ${esc(x.p.core)}</span></div>
      <div class="tsr">${x.gm.length?`<span class="tpill ok">비슷한 장르: ${esc(x.gm.map(g=>g[2]).join(' + '))}</span>`:''}${x.th.map(w=>`<span class="tpill mid">같은 테마: ${esc(w)}</span>`).join('')}</div>
@@ -1042,7 +1107,8 @@ function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posT
 function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.stage!=='idea'&&ST.stage!=='mvp', doneX=r.f2.concat(r.fun?[r.fun]:[]).filter(x=>ST.done.includes(x.f.id));
   return `<div class="tw">
    <button class="tback" id="stBack">← 다시 입력하기</button>
-   <div class="tkick">‘${esc(ideaTitle(ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
+   ${pjPrev().length?`<div class="tcard tnote" style="margin-top:6px">앞 단계 메모 ${pjPrev().length}개(${pjPrev().map(x=>esc(x.n)).join(' · ')})를 이어서 봤어요. 거기서 답한 질문은 다시 묻지 않아요.</div>`:''}
+   <div class="tkick">‘${esc(ideaTitle(PJ&&PJ.on&&PJ.title||ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>정해 두세요`:'지난 프로젝트에서 반복된<br>빈칸이 없어요'}</h1>
    <p class="tsub">끝난 지난 프로젝트 ${bad.length}개(전체 ${P.length}개)에서 반복된 것 중, 이 메모에 아직 없는 것이에요.</p>
@@ -1054,6 +1120,7 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b> — 지금 단계에선 앞에 두지 않았어요<ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} <span class="small muted">(끝난 ${o.nb}개 중 ${o.n}개)</span></li>`).join('')}</ul></div>`:''; })()}
    ${ST.role&&ROLE_Q2[ST.role]?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
    ${doneX.length?`<div class="small muted" style="margin:8px 2px">이미 정했다고 표시한 것: ${doneX.map(x=>`${esc(x.f.name)} <span class="link" data-undo="${x.f.id}">되돌리기</span>`).join(' · ')}</div>`:''}
+   ${ST.stage==='mvp'?`<div class="tsec">구현할 때</div>${chkCard()}`:''}
    ${ideaCards(r)}`}
    <details class="tpd"><summary>PD용 근거 표 보기 (지난 프로젝트 전체 통계)</summary>${stResult(r)}</details>
   </div>`; }
@@ -1072,10 +1139,12 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    <div class="tlab">내 역할 <span>(고르면 내 관점 질문부터 보여 줘요)</span></div>
    <div class="tseg">${ROLES2.map(x=>`<button class="${ST.role===x[0]?'on':''}" data-role="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
    <textarea id="stIn" class="tin" rows="5" placeholder="${late?'예) CPI $0.62, IPM 41, D1 38%, D7 9.1% (기준 10%), 플레이타임 14분, 예산 2배 날 CPI +29%':'예) 고양이 카페 타이쿤. 손님이 오면 고양이를 배치하고 커피를 판다. 소재는 고양이가 귀여워서 잘 나올 것 같음…'}">${esc(ST.text)}</textarea>
+   ${late?`<details class="tpd tlog" ${ST.log?'open':''}><summary>프로토 이벤트 로그도 넣기 (선택)</summary><textarea id="stLog" class="tin" rows="4" placeholder='s1 0.0 session_start 1&#10;s1 3.2 first_tap 1&#10;s1 41.0 level_clear 1&#10;또는 [{"session":"s1","t":3.2,"e":"first_tap","level":1}]'>${esc(ST.log)}</textarea></details>`:''}
+   ${pjBox()}
    <div id="stMsg" class="tmsg"></div>
    <button class="tbtn" id="stGo">점검하기</button>
    <div class="tex"><span>예시로 해 보기</span>${pick.map(o=>`<button class="tchip" data-stex="${o.p.id}">${esc(o.k)}</button>`).join('')}</div>
-   <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요. 넣은 글은 저장하지 않아요.</div>
+   <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요. 넣은 글은 ‘프로젝트 이어 쓰기’를 켰을 때만 이 기기에 저장해요.</div>
    ${glossHtml()}
    <details class="tmore" style="margin-top:28px"><summary>어떻게 점검하나요? <span>지난 프로젝트 ${P.length}개 근거 · 슈퍼센트 개발 단계 · 검증</span></summary><div id="stLearn"></div></details>
   </div>`; }
@@ -1099,6 +1168,7 @@ function stView(){
     const ad=$('#stAdd'); if(ad) ad.onclick=()=>{ const ls0=ST.res.lines, miss=HAVE.filter(h=>!topicScan(h[2],ls0).yes.length); ST.text=ST.text.replace(/\s+$/,'')+'\n'+miss.map(h=>h[1]+': ').join('\n'); ST.res=null; stView(); const ta=$('#stIn'); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); };
     document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{ ST.done.push(b.dataset.done); stView(); });
     document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{ ST.done=ST.done.filter(x=>x!==b.dataset.undo); stView(); });
+    const ae=$('#adEv'); if(ae) ae.onchange=()=>{ ST.adEv=ae.value; const y=scrollY; stView(); window.scrollTo({top:y}); };
     document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ ST.preset=b.dataset.preset; const y=scrollY; stView(); window.scrollTo({top:y}); });
     document.querySelectorAll('[data-val]').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); ST.val[i.dataset.val]=isNaN(v)?null:v; const y=scrollY; stView(); window.scrollTo({top:y}); });
     document.querySelectorAll('[data-th]').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); ST.th[i.dataset.th]=isNaN(v)?null:v; const y=scrollY; stView(); window.scrollTo({top:y}); });
@@ -1107,8 +1177,13 @@ function stView(){
   $('#stIn').oninput=keep;
   const go=()=>{ const v=$('#stIn').value; if(v!==ST.text) ST.ex=''; ST.text=v;
     if(!v.trim()){ $('#stMsg').textContent='아이디어나 회의 메모를 먼저 붙여 넣어 주세요.'; $('#stIn').focus(); return; }
-    ST.done=[]; ST.val={}; ST.preset=''; ST.res=stCheck(ST.text,ST.ex); stView(); };
+    const lg=$('#stLog'); if(lg) ST.log=lg.value;
+    if(PJ&&PJ.on){ PJ.stages[ST.stage]=ST.text; if(!PJ.title||ST.stage==='idea') PJ.title=ideaTitle(ST.text); pjSave(); }
+    ST.done=[]; ST.val={}; ST.preset=''; ST.adEv=''; ST.res=stCheck(ctxText(),ST.ex); stView(); };
   $('#stGo').onclick=go;
+  const po=$('#pjOn'); if(po) po.onchange=()=>{ keep(); PJ=po.checked?(PJ&&PJ.stages?{...PJ,on:true}:{on:true,title:'',stages:{}}):null; pjSave(); stView(); };
+  const pc=$('#pjClear'); if(pc) pc.onclick=()=>{ keep(); PJ={on:true,title:'',stages:{}}; pjSave(); stView(); };
+  const lgi=$('#stLog'); if(lgi) lgi.oninput=()=>{ ST.log=lgi.value; };
   document.querySelectorAll('[data-stg]').forEach(b=>b.onclick=()=>{ keep(); ST.stage=b.dataset.stg; stView(); });
   document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ keep(); ST.role=ST.role===b.dataset.role?'':b.dataset.role; stView(); });
   document.querySelectorAll('[data-stex]').forEach(b=>b.onclick=()=>{ const p=P.find(x=>x.id===b.dataset.stex); ST.ex=p.id; ST.text=p.meetings[0].raw; $('#stIn').value=ST.text; $('#stMsg').textContent=''; });
