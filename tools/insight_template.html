@@ -943,7 +943,7 @@ const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 
    - 같은 구절에 목표/기준/≤/≥, 뒤에 "넘으면·이상이면"이 오면 기준으로 읽음
    - 버린 안(버림·탈락·킬) 줄은 빼고, 참고·벤치·지난 프로젝트 줄(또는 그런 제목 아래)은 후순위
    - 합계·가중평균·전체 줄과 표의 합계 행을 먼저 씀 */
-const DROP_RE=/버림|버린|탈락|폐기|접음|접은|드랍|드롭|\b킬\b|B안/;
+const DROP_RE=/버림|버린|탈락|폐기|(안|소재|컨셉|아이디어)[을를은는이가]?\s*(접음|접은|접기로)|드랍|드롭|B안/;
 const REF_RE=/참고|벤치|의미 ?(거의 )?없|지난 ?(프로젝트|\d년|분기)|과거|전작|이전 ?프로젝트|다른 ?프로젝트|타사|경쟁작|장르 ?평균/;
 const REFH_RE=/벤치|지난|참고|과거|레퍼런스|비교|^#+\s*[^\n(]{0,10}기준\s*$/;
 const SUM_RE=/합계|가중|전체|종합|최종|블렌디드|blended|합산|total|overall|평균/i;
@@ -952,7 +952,7 @@ const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
   L.forEach((l,i)=>{ start.push(pos); pos+=l.length+1; if(/^\s*#{1,6}\s/.test(l)) h=l; head.push(h); });
   const lineAt=idx=>{ let i=0; while(i+1<start.length&&start[i+1]<=idx) i++; return i; };
-  const add=(m,v,w,line,isT,day)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(o.tgt==null){ o.tgt=v; o.tday=day; } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
+  const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
   MET.forEach(m=>{ m.re.lastIndex=0; let x; while((x=m.re.exec(text))){ const v=parseFloat(x[1]||x[2]); if(isNaN(v)) continue;
     const li=lineAt(x.index), line=L[li], col=x.index-start[li], end=col+x[0].length;
     const before=line.slice(Math.max(0,col-16),col).split(/[,.;·(]|\s\/\s/).pop(), after=line.slice(end,end+12);
@@ -966,7 +966,8 @@ function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[];
     const isT=isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(?:\(\s*[+-]?\d[\d.]*\s*%?\s*\))?(?:를|을|이|가)?\s*(멈춤|멈추|넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
     const w=DROP_RE.test(line)?-9:(REF_RE.test(line)||REFH_RE.test(head[li]))?-2:SUM_RE.test(line)?2:0;
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
-    add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)(?![\d.]*\s*(회|번|개|명|차|주|단계|레벨))/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
+    const kw=pre.slice(-40), kk=Math.max(...['킬','중단','접는','드롭'].map(w=>kw.lastIndexOf(w))), gk=Math.max(...['진행','Phase 2','Phase2','목표'].map(w=>kw.lastIndexOf(w))), kind=isT?(kk>gk?'kill':gk>kk?'go':null):null;
+    add(m,v,w,line,isT,day,kind); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)(?![\d.]*\s*(회|번|개|명|차|주|단계|레벨))/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
   /* 마크다운 표: 머리줄의 지표 열 + 합계 행 */
   for(let i=0;i<L.length;i++){ if(!/^\s*\|/.test(L[i])||!/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')) continue;
     const hd=L[i].split('|').map(c=>c.trim()); let j=i+2;
@@ -984,7 +985,7 @@ function numCheck(text){ const M=readMetrics(text), rows=[], warn=[];
   Object.keys(ST.val).forEach(k=>{ if(M[k]&&ST.val[k]!=null){ M[k].read=M[k].val; M[k].val=ST.val[k]; M[k].edited=true; } });
   Object.values(M).forEach(o=>{ const k=o.m.k, th=ST.th[k]!=null?ST.th[k]:o.tgt!=null?o.tgt:defOf(k), src=ST.th[k]!=null?'직접 바꾼 기준':o.tgt!=null?'메모에 적힌 기준':PRESET[ST.preset||presetAuto(ST.text)][0]+' 예시';
     const dayGap=o.day&&o.tday&&o.day!==o.tday&&ST.th[k]==null; if(dayGap) o.note=`D${o.day} 값과 D${o.tday} 기준이라 비교 안 함`;
-    const ok=dayGap||th==null||o.val==null?null:(o.m.dir>0?o.val>=th:o.val<=th), past=pastAt(k); rows.push({k,o,th,src,ok,past}); });
+    const ok=dayGap||th==null||o.val==null?null:(o.m.dir>0?o.val>=th:o.val<=th), past=pastAt(k); rows.push({k,o,th,src:src+(o.tkind==='kill'&&ST.th[k]==null?' (킬)':o.tkind==='go'&&ST.th[k]==null?' (진행)':''),ok,past,kind:ST.th[k]==null?o.tkind:null,tand:o.tand}); });
   const g=k=>M[k]&&M[k].val!=null?M[k].val:null;
   if(g('콘텐츠 일수')!=null&&g('콘텐츠 일수')<7) warn.push(`콘텐츠가 ${g('콘텐츠 일수')}일이면 바닥나요. 7일째(D7)에 할 게 없는데 D7 목표를 잡았다면 먼저 콘텐츠·메타를 늘려야 해요.`);
   { const pr=rows.find(r=>r.k==='플레이타임'); if(pr&&pr.ok===false) warn.push(`첫날 플레이타임 ${pr.o.val}분 — 기준 ${pr.th}분보다 짧아요. 레벨 수 × 한 판 시간으로 하루 분량이 몇 분인지, 실패 직후 그만두는 비율이 얼마인지 먼저 계산해 보세요.`); }
@@ -1065,7 +1066,7 @@ function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return
    <div class="tcard"><table class="t"><tr><th>이벤트</th><th>나온 세션</th><th>처음 나온 시각 (중앙값)</th></tr>${g.evs.slice(0,12).map(x=>`<tr><td><b>${esc(x.e)}</b></td><td>${x.n}/${g.S} (${x.r}%)</td><td>${x.first!=null?Math.round(x.first*10)/10+'초':'-'}</td></tr>`).join('')}</table>
     <div class="tpst" style="margin-top:10px">광고 속 장면에 해당하는 이벤트 <select id="adEv"><option value="">고르기</option>${g.evs.map(x=>`<option ${ST.adEv===x.e?'selected':''}>${esc(x.e)}</option>`).join('')}</select></div>
     ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':ad.first>10?' <span class="tpill mid">10초 넘음 — 광고는 첫 3초에 보여 줘요</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}<div class="small muted" style="margin-top:6px;font-weight:400">고른 이벤트가 광고 장면과 정말 같은 순간인지 확인하세요. ‘fail’처럼 넓은 이벤트는 장면보다 일찍 잡혀요. 장면 전용 이벤트(예: ad_scene_crash)를 따로 심으면 정확해요.</div></div>`:''}</div>
-   ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">가장 높은 벽: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
+   ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">가장 높은 벽: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3&&f.n>=Math.max(3,g.S*0.15)).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
    ${g.nf?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">실패는 왜 났나 <span class="small muted" style="font-weight:400">실패 ${g.nf}번 · ${g.hasX?'로그의 이유(reason) 칸':'이유 칸이 없어 실패 직전 이벤트'} 기준</span></div>${g.fails.map(([k,n])=>`<div class="tfun"><span style="flex:0 0 46%">${esc(k)}</span><i style="width:${Math.round(n/g.nf*100)}%"></i><b>${Math.round(n/g.nf*100)}%</b></div>`).join('')}
      <div class="small" style="margin-top:8px">실패 화면에서 끝난 세션: <b>${g.endFail}/${g.S}</b>${g.endFail/g.S>=0.4?' <span class="tpill no">실패 직후 이탈이 많음 — 이어하기·재시도 흐름을 보세요</span>':''}</div>
      ${g.hasX?'':'<div class="small muted" style="margin-top:6px">fail 이벤트에 reason(예: "cold", "misplace")을 같이 남기면 원인을 바로 나눠 볼 수 있어요.</div>'}</div>`:''}
@@ -1149,19 +1150,23 @@ function insightIdea(xs){ if(!xs.length) return `<div class="tins"><div class="t
     <div class="tr"><b>회의에서</b><span>${esc(EXP[o.x.f.id]||o.x.f.q)}</span></div>
     <div class="tf">${xs.length>1?`아래 ${xs.indexOf(o)+1}번 질문이에요 (지난 기록에서 나온 것 중 가장 앞). 정한 질문은 ‘이미 정했어요’로 지우면 다음 것이 올라와요.`:'정했으면 ‘이미 정했어요’를 누르세요.'}</div></div>`; }
 const ACT={CPI:'소재를 3개 이상으로 늘려 가장 싼 소재를 찾기',IPM:'광고 첫 3초 장면 바꾸기 (실제 플레이 장면 1개 포함)',CTR:'광고 첫 장면·썸네일 바꾸기',D1:'첫 판·첫 10초(튜토리얼)를 손보기',D7:'7일째 할 일(도감·목표 같은 메타) 먼저 만들기','플레이타임':'한 판 길이와 다음 목표를 늘리기',LTV:'광고 자리·인앱 상품 다시 보기',ROAS:'수익 쪽(광고 자리·상품)과 CPI를 같이 보기'};
-function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), kill=bad.filter(r=>/메모/.test(r.src||''));
+function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), killRows=nc.rows.filter(r=>r.kind==='kill'), andK=killRows.some(r=>r.tand);
+  let kill=bad.filter(r=>r.kind==='kill'); if(andK&&kill.length<killRows.filter(r=>r.ok!=null).length) kill=[];
+  const goMiss=bad.filter(r=>r.kind==='go'), gray=!kill.length&&killRows.length>0&&bad.length>0;
   if(!nc.rows.length) return '';
+  if(!ok.length&&!bad.length) return `<div class="tins"><div class="tl">핵심 인사이트</div><div class="tb">숫자를 아직 못 읽었어요</div><div class="tr"><b>먼저 할 일</b><span>아래 표에 CPI·D1·D7·플레이타임을 직접 넣으면 바로 판정해요. “D1 31%”처럼 지표 이름 바로 뒤에 숫자를 적으면 잘 읽어요.</span></div></div>`;
   const gap=r=>{ const v=+r.o.val, t=+r.th; if(!(v>0&&t>0)) return 0; return /CPI/.test(r.k)?(v-t)/t:(t-v)/t; };
   const worst=(kill.length?kill:bad).slice().sort((a,b)=>gap(b)-gap(a))[0], u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''];
   const fmt=(r,v)=>u(r)[0]+v+u(r)[1];
-  const verdict=kill.length?`<span class="vno">메모에 적은 킬 기준 아래</span>예요 — 피벗·킬을 정하는 회의가 필요해요`
+  const verdict=kill.length?`<span class="vno">메모에 적은 킬 기준에 걸렸어요</span> — 피벗·킬을 정하는 회의가 필요해요`
+    :gray?`<span class="vno">회색 구간</span>이에요 — 킬 기준엔 안 걸리지만 기준 아래 ${bad.length}개. 이 구간에서 무엇을 할지(재테스트 몇 번, 무엇을 고쳐서) 먼저 정하세요`
     :bad.length>=2?`기준 아래가 <span class="vno">${bad.length}개</span> — 이대로 다음 단계로 가긴 어려워요`
     :bad.length===1?`<span class="vno">${esc(bad[0].k)}</span> 하나만 기준 아래 — 그 지표에 집중하면 돼요`
     :`<span class="vok">기준을 모두 넘었어요</span> — 다음 단계 목표를 정할 차례예요`;
   const act=worst?(ACT[worst.k.replace(/\s.*$/,'')]||ACT[Object.keys(ACT).find(k=>worst.k.includes(k))]||'이 지표를 올릴 방법 1개를 정하기'):'다음 단계(폴리싱) 목표 숫자와 판정자 정하기';
   return `<div class="tins"><div class="tl">핵심 인사이트 · 이 숫자가 말하는 것</div>
     <div class="tb">${verdict}</div>
-    ${worst?`<div class="tr"><b>${kill.length?'걸린 기준':'가장 큰 차이'}</b><span><b>${esc(worst.k)}</b> ${fmt(worst,worst.o.val)} (기준 ${fmt(worst,worst.th)}${kill.includes(worst)?', 메모의 킬 기준':''})</span></div>`:''}
+    ${worst?`<div class="tr"><b>${kill.length?'걸린 기준':'가장 큰 차이'}</b><span><b>${esc(worst.k)}</b> ${fmt(worst,worst.o.val)} (기준 ${fmt(worst,worst.th)}${kill.includes(worst)?', 메모의 킬 기준':worst.kind==='go'?', 메모의 진행 기준':''})</span></div>`:''}
     ${nc.warn.length?`<div class="tr"><b>숫자 사이</b><span>${esc(nc.warn[0])}</span></div>`:''}
     <div class="tr"><b>먼저 할 일</b><span>${esc(act)}</span></div>
     <div class="tf">통과 ${ok.length} · 미달 ${bad.length}${nc.miss.length?` · 못 읽음 ${nc.miss.length} (${nc.miss.map(esc).join(', ')})`:''} — 아래 표에서 값과 기준을 직접 고칠 수 있어요.</div></div>`; }
