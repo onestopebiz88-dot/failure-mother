@@ -893,15 +893,15 @@ const HAVE=[['재미','핵심 재미(조작)',/조작|손맛|타격감|물리|�
  ['광고','광고에 쓸 장면',/소재|광고 ?(장면|영상|첫|훅|3초)|영상|CTR|IPM|숏폼|틱톡|썸네일|훅/,'광고 첫 3초에 보여 줄 장면 한 줄'],
  ['돈','돈 버는 방법',MONEY_RE,'광고 위치나 팔 상품 한 줄 (예: 보상형 광고로 부활)'],
  ['오래','오래 즐길 거리',T_META,'7일째에도 할 일 한 줄 (예: 도감 모으기)']];
-const IDSTOP=/^(으로|에서|에게|하고|이랑|처럼|까지|부터|리드|PD|UA|BM|QA|or|and|the|for|with|기획|개발|클라|서버|아트|데이터|테스트|소재|광고|영상|게임|아이디어|프로젝트|회의|그리고|하는|있는|같은|정도|생각|이번|우리|메모|정리|단계|기준|목표|결과|버전|빌드|화면|플레이|유저|플레이어|CPI|IPM|CTR|D1|D7|ROAS|LTV|MVP|컨셉|시장|트렌드|후보|레벨|스테이지|하이브리드|캐주얼|하이퍼)$/i;
+const IDSTOP=/^(으로|에서|에게|하고|이랑|처럼|까지|부터|리드|PD|UA|BM|QA|or|and|the|for|with|기획|개발|클라|서버|아트|데이터|테스트|소재|광고|영상|게임|아이디어|프로젝트|회의|그리고|하는|있는|같은|정도|생각|이번|우리|메모|정리|단계|기준|목표|결과|버전|빌드|화면|플레이|유저|플레이어|CPI|IPM|CTR|D1|D7|ROAS|LTV|MVP|컨셉|시장|트렌드|후보|레벨|스테이지|하이브리드|캐주얼|하이퍼|자동|테마|스킨|꾸미기|풀기|손님|start|end|session|level|clear|fail|tap)$/i;
 function ideaTitle(t){ const l=String(t).split('\n').map(x=>x.replace(/^[#>*\-\s]+/,'').trim()).map(x=>{ const m=x.match(/^\[([^\]]*)\]\s*(.*)$/); return m?(m[1].match(/[-–·,]\s*([^-–·,]+)$/)||[])[1]||m[2]||m[1]:x; }).map(x=>x.trim()).find(x=>x)||''; return l.length>24?l.slice(0,24)+'…':l; }
-function ideaToks(t){ return [...new Set((String(t).match(/[가-힣A-Za-z]{2,}/g)||[]).flatMap(w=>[w,w.replace(/(으로|에서|에게|하고|이랑|처럼|까지|부터|은|는|이|가|을|를|의|에|와|과|로|도|만)$/,'')]).filter(w=>w.length>=2&&!IDSTOP.test(w)))]; }
+function ideaToks(t){ return [...new Set((String(t).match(/[가-힣]{2,}|[A-Za-z]{4,}/g)||[]).flatMap(w=>[w,w.replace(/(으로|에서|에게|하고|이랑|처럼|까지|부터|은|는|이|가|을|를|의|에|와|과|로|도|만)$/,'')]).filter(w=>w.length>=2&&!IDSTOP.test(w)))]; }
 function genresOf(t){ return GEN.filter(g=>g[0].test(t)); }
-function posText(t){ return clauses(String(t).split('\n')).filter(c=>!NEG_RE.test(c)&&!/말고|대신|식상|뻔한|지친|지겹|재조합|피하/.test(c)).join('\n'); }
+function posText(t){ return clauses(String(t).split('\n')).filter(c=>!NEG_RE.test(c)&&!/말고|대신|식상|뻔한|지친|지겹|재조합|피하|빼는|뺌|버린|버림|기각/.test(c)).join('\n'); }
 function stripNames(t){ const ns=P.map(p=>p.name.replace('Project ','').replace(/\(.*?\)/g,'').trim()).filter(n=>n.length>2); return String(t).split('\n').map(l=>clauses([l]).filter(c=>!ns.some(n=>c.includes(n))).join(', ')).join('\n'); }
 function simIdea(t0,excl){ const t=posText(stripNames(t0)), tk=ideaToks(t), gs=genresOf(t);
   return P.filter(p=>p.id!==excl).map(p=>{ const hay=(p.name.replace('Project ','')+' '+p.core), th0=tk.filter(w=>w.length>=2&&hay.includes(w)), th=th0.filter(w=>!th0.some(v=>v!==w&&v.includes(w))), gm=gs.filter(g=>g[1].some(x=>(p.genre+' '+p.core+' '+p.name).includes(x))), g=gm[0];
-    return {p,th,g,gm,score:gm.length*3+th.length*2}; }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||(b.th.length-a.th.length)).slice(0,3); }
+    return {p,th,g,gm,score:gm.length*3+th.length*2}; }).filter(x=>x.gm.length>0||x.th.length>=2).sort((a,b)=>b.score-a.score||(b.th.length-a.th.length)).slice(0,3); }
 const ROLES2=[['PD','PD'],['기획','기획'],['UA','UA'],['BM','BM'],['개발','개발'],['소재','크리에이티브'],['라이브','라이브옵스']];
 const RPRI={UA:['one','fake','scale','pass'],BM:['money','meta'],개발:['fun','meta','money'],소재:['one','fun','fake'],PD:['fun','one','money'],기획:['fun','meta','money'],라이브:['meta','money','one']};
 /* 단계별로 물을 것: 아이디어·MVP에서는 스케일업·통과 뒤 질문을 앞에 두지 않음 */
@@ -934,7 +934,7 @@ const MET=[{k:'CPI',re:/CPI[^\d$\n+%]{0,8}\$?\s*([\d.]+)(?![\d.]*\s*%)/gi,u:'$',
  {k:'D14',re:/D14[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:null},
  {k:'콘텐츠 일수',re:/콘텐츠[^\n]{0,12}?([\d.]+)\s*일/gi,u:'일',dir:1,g:null}];
 const PRESET={hc:['하이퍼캐주얼',{CPI:0.4,IPM:50,D1:35,D7:8,플레이타임:8}],hy:['하이브리드캐주얼',{CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12}],pz:['퍼즐·정렬',{CPI:1.2,IPM:10,D1:38,D7:15,플레이타임:20}]};
-function presetAuto(t){ if(/하이퍼|프로토 ?[ABC1-3](\b|\()|프로토 \d종/.test(t)) return 'hc'; if(/하이브리드|RPG|메타|원정|방치|시즌 ?패스|배틀 ?패스/.test(t)) return 'hy'; return genresOf(t).some(g=>g[2]==='퍼즐')?'pz':'hy'; }
+function presetAuto(t){ if(/하이퍼|프로토 ?[ABC1-3](\b|\()|프로토 \d종/.test(t)) return 'hc'; if(/하이브리드|RPG|메타|원정|방치|시즌 ?패스|배틀 ?패스/.test(t)) return 'hy'; return /(퍼즐|정렬|소팅|워드)[^\n]{0,4}(게임|장르)|장르[^\n]{0,8}(퍼즐|정렬|소팅|워드)/.test(t)?'pz':'hy'; }
 function defOf(k){ const pk=ST.preset||presetAuto(ST.text), pr=PRESET[pk]; return pr&&pr[1][k]!=null?pr[1][k]:DEF[k]; }
 const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 상승':20,'콘텐츠 일수':7};
 /* 숫자 읽기 규칙
@@ -986,6 +986,7 @@ function numCheck(text){ const M=readMetrics(text), rows=[], warn=[];
     const ok=dayGap||th==null||o.val==null?null:(o.m.dir>0?o.val>=th:o.val<=th), past=pastAt(k); rows.push({k,o,th,src,ok,past}); });
   const g=k=>M[k]&&M[k].val!=null?M[k].val:null;
   if(g('콘텐츠 일수')!=null&&g('콘텐츠 일수')<7) warn.push(`콘텐츠가 ${g('콘텐츠 일수')}일이면 바닥나요. 7일째(D7)에 할 게 없는데 D7 목표를 잡았다면 먼저 콘텐츠·메타를 늘려야 해요.`);
+  { const pr=rows.find(r=>r.k==='플레이타임'); if(pr&&pr.ok===false) warn.push(`첫날 플레이타임 ${pr.o.val}분 — 기준 ${pr.th}분보다 짧아요. 레벨 수 × 한 판 시간으로 하루 분량이 몇 분인지, 실패 직후 그만두는 비율이 얼마인지 먼저 계산해 보세요.`); }
   if(g('LTV')!=null&&g('CPI')!=null&&g('LTV')<g('CPI')) warn.push(`예상 LTV $${g('LTV')}가 CPI $${g('CPI')}보다 낮아요 (${(g('LTV')/g('CPI')).toFixed(2)}배). 예산을 키울수록 손해예요.`);
   if(g('D1')!=null&&g('D7')!=null&&g('D7')/g('D1')<0.25) warn.push(`D1 ${g('D1')}% 대비 D7 ${g('D7')}% (${Math.round(g('D7')/g('D1')*100)}%) — ${(rows.find(r=>r.k==='D1')||{}).ok===false?'D1부터 기준 아래예요. 첫 판을 먼저 고치고, 7일째 할 일은 그다음 순서로 적어 두세요.':'첫인상은 됐는데 남지 않아요. 7일째 할 일을 먼저 보세요.'}`);
   if(g('CPI 상승')!=null&&g('CPI 상승')>(ST.th['CPI 상승']??DEF['CPI 상승'])) warn.push(`예산을 키우자 CPI가 ${g('CPI 상승')}% 올랐어요 (허용 ${ST.th['CPI 상승']??DEF['CPI 상승']}%). 소재가 하나에 기대고 있는지 보세요.`);
@@ -1011,7 +1012,8 @@ const SQ={cpi:[['소재 몇 개로 쟀나요? 1등 소재가 빠지면 남는 IP
   ['출시 뒤 첫 4주 이벤트·리모트 설정 계획이 있고, 이벤트 참여자와 비참여자 D7 차이를 재나요?',/이벤트[^\n]{0,20}(참여|계획|일정)|리모트 ?(설정|컨피그)/],
   ['국가·OS를 넓힐 때 CPI가 다르면 어디부터 늘리나요?',/국가|지역|iOS|현지화|티어/],
   ['D14·D30 리텐션 곡선이 어디서 평평해지나요? 콘텐츠가 그 날짜까지 버티나요?',/D14|D30|곡선/]]};
-function stageQs(text){ const pool=SQ[ST.stage]||[], cl=clauses(text.split('\n')), ans=q=>{ const m=cl.filter(c=>q[1].test(c)&&!(/7일째/.test(q[0])&&/소재|영상|타임랩스|숏폼|크리에이티브/.test(c))); return m.some(c=>!NEG_RE.test(c))&&!m.some(c=>NEG_RE.test(c)&&/아직|미정|안 ?정|(대책|계획|할 ?일|답|목표)[^\n]{0,5}없/.test(c)); };
+const ROLE_KW={PD:/킬|판정|목표/,UA:/소재|CPI|IPM|예산/,BM:/광고|보상형|수익|경제/,개발:/조작|구간|레벨|빌드|봇/,기획:/7일째|D7|레벨|조작|구간/,소재:/소재|광고 속 장면/,라이브:/D7|7일째|이벤트|소재/};
+function stageQs(text){ const pool0=SQ[ST.stage]||[], rk=ROLE_KW[ST.role], pool=rk?pool0.slice().sort((a,b)=>(rk.test(b[0])?1:0)-(rk.test(a[0])?1:0)):pool0, cl=clauses(text.split('\n')), ans=q=>{ const m=cl.filter(c=>q[1].test(c)&&!(/7일째/.test(q[0])&&/소재|영상|타임랩스|숏폼|크리에이티브/.test(c))); return m.some(c=>!NEG_RE.test(c))&&!m.some(c=>NEG_RE.test(c)&&/아직|미정|안 ?정|(대책|계획|할 ?일|답|목표)[^\n]{0,5}없/.test(c)); };
   return {ask:pool.filter(q=>!ans(q)).slice(0,3).map(q=>q[0]),done:pool.filter(ans).map(q=>q[0])}; }
 const STOPS={cpi:[0,1],pol:[1,2,3],scale:[4]};
 
@@ -1030,8 +1032,8 @@ function pjBox(){ const prev=pjPrev();
 const EVCHK=[['session_start','세션 시작',/session_?start|start|시작/i],['first_core','첫 핵심 조작',/first|core|첫/i],['fail','실패',/fail|lose|dead|game_?over|실패/i],['clear','클리어',/clear|win|complete|클리어|성공/i],['level','레벨·스테이지 도달 (level 값)',/level|stage|레벨|스테이지/i],['ad','광고 제안·시청 (자리 이름)',/\bad|ads|rv|reward|광고/i],['upgrade','업그레이드·성장',/upgrade|buy|unlock|해금|업그레이드/i],['session_end','세션 끝',/session_?end|quit|exit|종료/i]];
 function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   try{ const j=JSON.parse(t), arr=Array.isArray(j)?j:(j.events||j.log||j.__events||[]);
-    rows=arr.map(o=>({s:String(o.session??o.sid??o.user??o.u??'1'),t:+(o.t??o.time??o.ts??o.sec??0),e:String(o.e??o.ev??o.event??o.name??o.type??''),lv:o.level??o.lv??o.stage??null})); }
-  catch(e){ rows=t.split('\n').map(l=>l.trim().split(/[\s,|\t]+/).filter(Boolean)).filter(a=>a.length>=2).map(a=>{ let s='1'; if(isNaN(+a[0].replace(/s$/,''))) s=a.shift(); const tt=+String(a[0]).replace(/s$/,''), e=a[1]||'', lv=(a.slice(2).join(' ').match(/(\d+)/)||[])[1]; return {s,t:tt,e,lv:lv!=null?+lv:null}; }); }
+    rows=arr.map(o=>({s:String(o.session??o.sid??o.user??o.u??'1'),t:+(o.t??o.time??o.ts??o.sec??0),e:String(o.e??o.ev??o.event??o.name??o.type??''),lv:o.level??o.lv??o.stage??null,x:String(o.reason??o.cause??o.why??o.place??o.slot??o.where??'')})); }
+  catch(e){ rows=t.split('\n').map(l=>l.trim().split(/[\s,|\t]+/).filter(Boolean)).filter(a=>a.length>=2).map(a=>{ let s='1'; if(isNaN(+a[0].replace(/s$/,''))) s=a.shift(); const tt=+String(a[0]).replace(/s$/,''), e=a[1]||'', lv=(a.slice(2).join(' ').match(/(\d+)/)||[])[1]; return {s,t:tt,e,lv:lv!=null?+lv:null,x:a.slice(3).join(' ')}; }); }
   rows=rows.filter(r=>r.e&&!isNaN(r.t)); if(!rows.length) return {bad:true};
   const S=[...new Set(rows.map(r=>r.s))], med=a=>{ const v=a.slice().sort((x,y)=>x-y); return v.length?v[Math.floor(v.length/2)]:null; };
   const t0={}; rows.forEach(r=>{ t0[r.s]=Math.min(t0[r.s]??Infinity,r.t); });
@@ -1040,7 +1042,13 @@ function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   const L=Object.values(lvMax), top=L.length?Math.max(...L):0, fun=[], isF=e=>/fail|lose|die|dead|game_?over|burn_out|miss_out|실패/i.test(e), isC=e=>/clear|win|complete|success|성공|클리어/i.test(e);
   for(let i=1;i<=Math.min(top,20);i++){ const at=rows.filter(r=>+r.lv===i), f=at.filter(r=>isF(r.e)).length, c=at.filter(r=>isC(r.e)).length; fun.push({lv:i,n:L.filter(x=>x>=i).length,f,c,fr:f+c?Math.round(f/(f+c)*100):null}); }
   const len=med(S.map(s=>{ const ts=rows.filter(r=>r.s===s).map(r=>r.t); return Math.max(...ts)-Math.min(...ts); }));
-  return {S:S.length,N:rows.length,evs,fun,len,chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
+  const bySes={}; rows.slice().sort((a,b)=>a.t-b.t).forEach(r=>{ (bySes[r.s]=bySes[r.s]||[]).push(r); });
+  const fr={}, endFail=[]; let nf=0, hasX=false;
+  Object.values(bySes).forEach(rs=>{ rs.forEach((r,i)=>{ if(!isF(r.e)) return; nf++; let k=r.x&&r.x.trim(); if(k) hasX=true; else { const pv=rs.slice(0,i).reverse().find(q=>!/session|level|ad|tick|frame/i.test(q.e)); k=pv?`직전: ${pv.e}`:'직전 없음'; } fr[k]=(fr[k]||0)+1; });
+    let lf=-1, lc=-1; rs.forEach((r,i)=>{ if(isF(r.e)) lf=i; if(isC(r.e)||/first_core|place|tap|move|start_level|level_start/i.test(r.e)&&i>lf) lc=i; }); if(lf>=0&&lc<lf) endFail.push(1); });
+  const fails=Object.entries(fr).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const adR=rows.filter(r=>/(^|_)(ad|rv|reward)/i.test(r.e)), adP={}; adR.forEach(r=>{ const k=(r.x&&r.x.trim())||r.e; adP[k]=(adP[k]||0)+1; });
+  return {S:S.length,N:rows.length,evs,fun,len,fails,nf,hasX,endFail:endFail.length,adP:Object.entries(adP).sort((a,b)=>b[1]-a[1]),chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
 function cmpCard(g){ const g0=parseLog(ST.log0); if(!g0||g0.bad||!g||g.bad) return '';
   const avgLv=x=>x.fun.length?Math.round(x.fun.reduce((a,f)=>a+f.n,0)/x.S*10)/10:null, fail=x=>{ const f=x.fun.reduce((a,b)=>a+b.f,0), c=x.fun.reduce((a,b)=>a+b.c,0); return f+c?Math.round(f/(f+c)*100):null; };
   const ev=(x,e)=>{ const o=x.evs.find(y=>y.e===e); return o?o:null; };
@@ -1057,6 +1065,10 @@ function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return
     <div class="tpst" style="margin-top:10px">광고 속 장면에 해당하는 이벤트 <select id="adEv"><option value="">고르기</option>${g.evs.map(x=>`<option ${ST.adEv===x.e?'selected':''}>${esc(x.e)}</option>`).join('')}</select></div>
     ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':ad.first>10?' <span class="tpill mid">10초 넘음 — 광고는 첫 3초에 보여 줘요</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}<div class="small muted" style="margin-top:6px;font-weight:400">고른 이벤트가 광고 장면과 정말 같은 순간인지 확인하세요. ‘fail’처럼 넓은 이벤트는 장면보다 일찍 잡혀요. 장면 전용 이벤트(예: ad_scene_crash)를 따로 심으면 정확해요.</div></div>`:''}</div>
    ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">가장 높은 벽: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
+   ${g.nf?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">실패는 왜 났나 <span class="small muted" style="font-weight:400">실패 ${g.nf}번 · ${g.hasX?'로그의 이유(reason) 칸':'이유 칸이 없어 실패 직전 이벤트'} 기준</span></div>${g.fails.map(([k,n])=>`<div class="tfun"><span style="flex:0 0 46%">${esc(k)}</span><i style="width:${Math.round(n/g.nf*100)}%"></i><b>${Math.round(n/g.nf*100)}%</b></div>`).join('')}
+     <div class="small" style="margin-top:8px">실패 화면에서 끝난 세션: <b>${g.endFail}/${g.S}</b>${g.endFail/g.S>=0.4?' <span class="tpill no">실패 직후 이탈이 많음 — 이어하기·재시도 흐름을 보세요</span>':''}</div>
+     ${g.hasX?'':'<div class="small muted" style="margin-top:6px">fail 이벤트에 reason(예: "cold", "misplace")을 같이 남기면 원인을 바로 나눠 볼 수 있어요.</div>'}</div>`:''}
+   ${g.adP.length>1?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">광고 이벤트를 자리별로</div>${g.adP.slice(0,6).map(([k,n])=>`<div class="small" style="margin:3px 0">${esc(k)} · <b>${n}</b>번</div>`).join('')}<div class="small muted" style="margin-top:6px">한 자리에 절반 넘게 몰리면, 그 자리를 바꿀 때 광고 수익도 같이 흔들려요.</div></div>`:''}
    ${cmpCard(g)}${chkCard(g.chk)}`; }
 function chkCard(chk){ chk=chk||EVCHK.map(c=>({c,ok:false}));
   return `<div class="tcard"><div class="tkick" style="margin:0 0 6px">프로토에 심어 둘 측정 이벤트</div><div class="small muted" style="margin-bottom:8px">지난 프로젝트들이 CPI 테스트 뒤에 실제로 본 숫자(D1·플레이타임·레벨 이탈·광고 시청)를 다시 계산하려면 최소한 이것들이 필요해요.</div>
@@ -1104,7 +1116,7 @@ const RELEASED=[['Burger Please! · Pizza Ready! · Outlets Rush · My Supermark
  ['Snake Clash!','.io 뱀 성장 대결',/뱀(?!파이어)|스네이크|snake|\.io|먹고 ?커|꼬리/i],['XP Hero','무기 성장 RPG',/무기[^\n]{0,8}(성장|강화)|XP|경험치 ?용사/],
  ['Skewer!','꼬치',/꼬치|스큐어|skewer/i],['Bulldozer Master','불도저·철거',/불도저|철거|부수|파괴|쇠공/],['Spin Miner','채굴',/채굴|광부|광산|드릴/],
  ['Dinosaur Universe · Shark Universe · Dino King','공룡·상어 진화',/공룡|상어|다이노|진화/],['Awesome Park','놀이공원 운영',/놀이 ?공원|테마 ?파크|어트랙션/],['Seaside Secrets','머지',/머지|merge|합치/i]];
-function releasedHit(t){ const names=RELEASED.flatMap(r=>r[0].split(' · ').map(x=>x.replace(/!$/,''))); const c=clauses(String(t).split('\n').filter(l=>!/피하|피할|겹치지|안 ?겹치|겹침|금지|^\s*조건/.test(l))).filter(x=>!NEG_RE.test(x)&&!/피하|피할|겹치지|겹침|금지|조건|아닌|다른 ?점/.test(x)&&!names.some(n=>x.includes(n))).join('\n'); return RELEASED.map(r=>({r,m:(c.match(r[2])||[])[0]})).filter(x=>x.m); }
+function releasedHit(t){ const names=RELEASED.flatMap(r=>r[0].split(' · ').map(x=>x.replace(/!$/,''))); const c=clauses(String(t).split('\n').filter(l=>!/피하|피할|겹치지|안 ?겹치|겹침|금지|^\s*조건/.test(l))).filter(x=>!NEG_RE.test(x)&&!/피하|피할|겹치지|겹침|금지|조건|아닌|다른 ?점/.test(x)&&!names.some(n=>x.includes(n))).join('\n'); return RELEASED.map((r,i)=>{ const all=[...new Set(c.match(new RegExp(r[2].source,'g'+(r[2].flags.includes('i')?'i':'')))||[])]; return {r,m:i===0?(all.length>=2?all.slice(0,2).join(' + '):null):all[0]}; }).filter(x=>x.m); }
 function releasedCard(t){ const h=releasedHit(t); if(!h.length) return '';
   return `<div class="tcard twarn"><b>회사가 이미 낸 게임과 겹칠 수 있어요</b>${h.map(x=>`<div class="small" style="margin-top:6px">“${esc(x.m)}” → <b>${esc(x.r[0])}</b> <span class="muted">(${esc(x.r[1])})</span></div>`).join('')}<div class="small muted" style="margin-top:6px">스토어·보도에 공개된 출시·소프트런칭작 기준이에요. 같은 메커닉을 테마만 바꿔 내는 것도 전략이지만, 새 컨셉이라면 무엇이 다른지 한 줄로 적어 두세요.</div></div>`; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
