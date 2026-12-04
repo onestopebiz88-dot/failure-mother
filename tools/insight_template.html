@@ -666,7 +666,7 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
   $('#rpBack').onclick=()=>gotoTab('pj'); bindTips($('#view')); bindCommon(); }
 /* ═════════ ① 새 프로젝트 시작 전 — 교훈 카드 + 새 아이디어 회의 점검 (판정하지 않음) ═════════ */
 const LES=D.lessons||[], LCOL={L1:'#e8742a',L2:'#7c5cd6',L3:'#0f9488',L4:'#2f6fde'};
-const BASE_RATIO=0.7; let ST={text:'',ex:'',res:null,stage:'idea',role:'',done:[],th:{},val:{},preset:'',log:'',adEv:''};
+const BASE_RATIO=0.7; let ST={text:'',ex:'',res:null,stage:'idea',role:'',done:[],th:{},val:{},preset:'',log:'',log0:'',adEv:''};
 const lessonOf=c=>LES.find(L=>L.causes.includes(c));
 const pn=p=>p.name.replace('Project ','');
 const wk=(a,b)=>Math.max(0,Math.round((dOf(b)-dOf(a))/(7*864e5)));
@@ -969,10 +969,12 @@ function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[];
   /* 마크다운 표: 머리줄의 지표 열 + 합계 행 */
   for(let i=0;i<L.length;i++){ if(!/^\s*\|/.test(L[i])||!/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')) continue;
     const hd=L[i].split('|').map(c=>c.trim()); let j=i+2;
-    for(;j<L.length&&/^\s*\|/.test(L[j]);j++){ const cs=L[j].split('|').map(c=>c.replace(/\*/g,'').trim()); if(!SUM_RE.test(cs[1]||'')&&!/평균/.test(cs[1]||'')) continue;
-      hd.forEach((hc,k)=>{ const m=MET.find(m=>m.k!=='CPI 상승'&&new RegExp('^'+m.k+'\\b','i').test(hc)); const v=parseFloat((cs[k]||'').replace(/[$,]/g,'')); if(m&&!isNaN(v)) add(m,v,3,L[j],false); }); }
+    let sumRow=false; const per={};
+    for(;j<L.length&&/^\s*\|/.test(L[j]);j++){ const cs=L[j].split('|').map(c=>c.replace(/\*/g,'').trim()), isSum=SUM_RE.test(cs[1]||'');
+      hd.forEach((hc,k)=>{ const m=MET.find(m=>m.k!=='CPI 상승'&&new RegExp('^'+m.k+'(\\b|\\s|$|\\()','i').test(hc)); const v=parseFloat((cs[k]||'').replace(/[$,%]/g,'')); if(!m||isNaN(v)) return; if(isSum){ sumRow=true; add(m,v,3,L[j],false); } else if(!DROP_RE.test(L[j])) (per[m.k]=per[m.k]||{m,v:[]}).v.push(v); }); }
+    if(!sumRow) Object.values(per).forEach(({m,v})=>{ const b=/CPI/.test(m.k)?Math.min(...v):Math.max(...v); add(m,b,-1,'소재별 표',false); const o=out[m.k]; o.cand[o.cand.length-1].tbl=true; });
     i=j; }
-  Object.keys(out).forEach(k=>{ const o=out[k], ok=o.cand.filter(c=>c.w>-2); const best=ok.reduce((a,c)=>a&&a.w>=c.w?a:c,null); o.val=best?best.v:null; o.day=best?best.day:null; if(o.val==null&&o.tgt==null&&!o.cand.length) delete out[k]; });
+  Object.keys(out).forEach(k=>{ const o=out[k], ok=o.cand.filter(c=>c.w>-2); const best=ok.reduce((a,c)=>a&&a.w>=c.w?a:c,null); o.val=best?best.v:null; if(best&&best.tbl) o.note='소재별 표에서 가장 좋은 값 (합계 행 없음)'; o.day=best?best.day:null; if(o.val==null&&o.tgt==null&&!o.cand.length) delete out[k]; });
   return out; }
 function pastAt(k){ const key={CPI:'CPI',IPM:'IPM',D1:'D1',D7:'D7',플레이타임:'플레이타임',ROAS:'ROAS30',LTV:'LTV'}[k]; if(!key) return null; const v=P.map(p=>p.metrics[key]).filter(x=>x!=null).sort((a,b)=>a-b); if(!v.length) return null; return {med:v[Math.floor(v.length/2)],n:v.length}; }
 const CORE={cpi:['CPI','IPM','D1','플레이타임'],pol:['CPI','D1','D7','플레이타임'],scale:['CPI','D7','ROAS','CPI 상승']};
@@ -1039,14 +1041,23 @@ function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   for(let i=1;i<=Math.min(top,20);i++){ const at=rows.filter(r=>+r.lv===i), f=at.filter(r=>isF(r.e)).length, c=at.filter(r=>isC(r.e)).length; fun.push({lv:i,n:L.filter(x=>x>=i).length,f,c,fr:f+c?Math.round(f/(f+c)*100):null}); }
   const len=med(S.map(s=>{ const ts=rows.filter(r=>r.s===s).map(r=>r.t); return Math.max(...ts)-Math.min(...ts); }));
   return {S:S.length,N:rows.length,evs,fun,len,chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
+function cmpCard(g){ const g0=parseLog(ST.log0); if(!g0||g0.bad||!g||g.bad) return '';
+  const avgLv=x=>x.fun.length?Math.round(x.fun.reduce((a,f)=>a+f.n,0)/x.S*10)/10:null, fail=x=>{ const f=x.fun.reduce((a,b)=>a+b.f,0), c=x.fun.reduce((a,b)=>a+b.c,0); return f+c?Math.round(f/(f+c)*100):null; };
+  const ev=(x,e)=>{ const o=x.evs.find(y=>y.e===e); return o?o:null; };
+  const rows=[['세션 길이 중앙값 (초)',g0.len!=null?Math.round(g0.len):null,g.len!=null?Math.round(g.len):null,1],['세션당 도달 레벨 (평균)',avgLv(g0),avgLv(g),1],['실패율 (실패÷(실패+클리어))',fail(g0),fail(g),-1]];
+  if(ST.adEv&&ev(g0,ST.adEv)&&ev(g,ST.adEv)) rows.push([`광고 장면(${ST.adEv}) 첫 등장 (초)`,Math.round(ev(g0,ST.adEv).first),Math.round(ev(g,ST.adEv).first),-1]);
+  const lv=[]; for(let i=1;i<=Math.max(g.fun.length,g0.fun.length);i++){ const a=g0.fun[i-1], b=g.fun[i-1]; if(a&&b&&a.fr!=null&&b.fr!=null&&a.f+a.c>=6&&b.f+b.c>=6&&Math.abs(a.fr-b.fr)>=15) lv.push(`레벨 ${i} 실패 ${a.fr}% → ${b.fr}%`); }
+  const cell=(a,b,dir)=>{ if(a==null||b==null) return '<td>-</td>'; const d=Math.round((b-a)*10)/10, good=d===0?null:(d>0)===(dir>0); return `<td><b style="color:${good==null?'#6b7684':good?'#0e8a4f':'#d22030'}">${d>0?'+':''}${d}</b></td>`; };
+  return `<div class="tsec">이전 빌드와 비교</div><div class="tcard"><table class="t"><tr><th></th><th>이전</th><th>이번</th><th>변화</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]??'-'}</td><td>${r[2]??'-'}</td>${cell(r[1],r[2],r[3])}</tr>`).join('')}</table>
+   ${lv.length?`<div class="small" style="margin-top:8px">크게 바뀐 레벨: ${lv.map(esc).join(' · ')}</div>`:''}<div class="small muted" style="margin-top:6px">세션 수 ${g0.S} → ${g.S}. 봇 로그라면 같은 성향·시드로 돌렸을 때만 비교가 공정해요. 초록은 좋아진 쪽, 빨강은 나빠진 쪽이에요.</div></div>`; }
 function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return `<div class="tsec">이벤트 로그</div><div class="tcard twarn">로그를 읽지 못했어요. 한 줄에 “세션 초 이벤트 레벨”(예: s1 3.2 first_tap 1) 또는 JSON 배열([{"session":"s1","t":3.2,"e":"first_tap","level":1}])로 넣어 주세요.</div>`;
   const ad=ST.adEv&&g.evs.find(x=>x.e===ST.adEv), mx=g.fun.length?g.fun[0].n:1;
   return `<div class="tsec">이벤트 로그에서 읽은 것 <span class="small muted" style="font-weight:400">세션 ${g.S}개 · 이벤트 ${g.N}줄${g.len!=null?` · 세션 길이 중앙값 ${Math.round(g.len)}초`:''}</span></div>
    <div class="tcard"><table class="t"><tr><th>이벤트</th><th>나온 세션</th><th>처음 나온 시각 (중앙값)</th></tr>${g.evs.slice(0,12).map(x=>`<tr><td><b>${esc(x.e)}</b></td><td>${x.n}/${g.S} (${x.r}%)</td><td>${x.first!=null?Math.round(x.first*10)/10+'초':'-'}</td></tr>`).join('')}</table>
     <div class="tpst" style="margin-top:10px">광고 속 장면에 해당하는 이벤트 <select id="adEv"><option value="">고르기</option>${g.evs.map(x=>`<option ${ST.adEv===x.e?'selected':''}>${esc(x.e)}</option>`).join('')}</select></div>
-    ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}</div>`:''}</div>
+    ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':ad.first>10?' <span class="tpill mid">10초 넘음 — 광고는 첫 3초에 보여 줘요</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}<div class="small muted" style="margin-top:6px;font-weight:400">고른 이벤트가 광고 장면과 정말 같은 순간인지 확인하세요. ‘fail’처럼 넓은 이벤트는 장면보다 일찍 잡혀요. 장면 전용 이벤트(예: ad_scene_crash)를 따로 심으면 정확해요.</div></div>`:''}</div>
    ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">가장 높은 벽: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
-   ${chkCard(g.chk)}`; }
+   ${cmpCard(g)}${chkCard(g.chk)}`; }
 function chkCard(chk){ chk=chk||EVCHK.map(c=>({c,ok:false}));
   return `<div class="tcard"><div class="tkick" style="margin:0 0 6px">프로토에 심어 둘 측정 이벤트</div><div class="small muted" style="margin-bottom:8px">지난 프로젝트들이 CPI 테스트 뒤에 실제로 본 숫자(D1·플레이타임·레벨 이탈·광고 시청)를 다시 계산하려면 최소한 이것들이 필요해요.</div>
    <div class="thave">${chk.map(x=>`<span class="tpill ${x.ok?'ok':'no'}">${x.ok?'✓':'＋'} ${esc(x.c[1])} <code>${esc(x.c[0])}</code></span>`).join('')}</div>
@@ -1177,7 +1188,7 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    <div class="tlab">내 역할 <span>(고르면 내 관점 질문부터 보여 줘요)</span></div>
    <div class="tseg">${ROLES2.map(x=>`<button class="${ST.role===x[0]?'on':''}" data-role="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
    <textarea id="stIn" class="tin" rows="5" placeholder="${late?'예) CPI $0.62, IPM 41, D1 38%, D7 9.1% (기준 10%), 플레이타임 14분, 예산 2배 날 CPI +29%':'예) 고양이 카페 타이쿤. 손님이 오면 고양이를 배치하고 커피를 판다. 소재는 고양이가 귀여워서 잘 나올 것 같음…'}">${esc(ST.text)}</textarea>
-   ${late||ST.stage==='mvp'?`<details class="tpd tlog" ${ST.log?'open':''}><summary>프로토 이벤트 로그도 넣기 (선택)${ST.stage==='mvp'?' — 개발 중 봇·사내 테스트 로그':''}</summary><textarea id="stLog" class="tin" rows="4" placeholder='s1 0.0 session_start 1&#10;s1 3.2 first_tap 1&#10;s1 41.0 level_clear 1&#10;또는 [{"session":"s1","t":3.2,"e":"first_tap","level":1}]'>${esc(ST.log)}</textarea></details>`:''}
+   ${late||ST.stage==='mvp'?`<details class="tpd tlog" ${ST.log?'open':''}><summary>프로토 이벤트 로그도 넣기 (선택)${ST.stage==='mvp'?' — 개발 중 봇·사내 테스트 로그':''}</summary><textarea id="stLog" class="tin" rows="4" placeholder='s1 0.0 session_start 1&#10;s1 3.2 first_tap 1&#10;s1 41.0 level_clear 1&#10;또는 [{"session":"s1","t":3.2,"e":"first_tap","level":1}]'>${esc(ST.log)}</textarea><div class="small muted" style="margin:8px 2px 4px">이전 빌드 로그 (선택 — 넣으면 빌드끼리 비교해요)</div><textarea id="stLog0" class="tin" rows="3" placeholder="같은 형식의 이전 빌드 로그">${esc(ST.log0)}</textarea></details>`:''}
    ${pjBox()}
    <div id="stMsg" class="tmsg"></div>
    <button class="tbtn" id="stGo">점검하기</button>
@@ -1215,13 +1226,13 @@ function stView(){
   $('#stIn').oninput=keep;
   const go=()=>{ const v=$('#stIn').value; if(v!==ST.text) ST.ex=''; ST.text=v;
     if(!v.trim()){ $('#stMsg').textContent='아이디어나 회의 메모를 먼저 붙여 넣어 주세요.'; $('#stIn').focus(); return; }
-    const lg=$('#stLog'); if(lg) ST.log=lg.value;
+    const lg=$('#stLog'); if(lg) ST.log=lg.value; const lg0=$('#stLog0'); if(lg0) ST.log0=lg0.value;
     if(PJ&&PJ.on){ const old=PJ.stages[ST.stage]; if(old&&old!==ST.text&&!ST.text.includes(old)){ PJ.old=PJ.old||{}; (PJ.old[ST.stage]=PJ.old[ST.stage]||[]).push(old); PJ.old[ST.stage]=PJ.old[ST.stage].slice(-5); } PJ.stages[ST.stage]=ST.text; if(!PJ.title||ST.stage==='idea') PJ.title=ideaTitle(ST.text); pjSave(); }
     ST.done=[]; ST.val={}; ST.preset=''; ST.adEv=''; ST.res=stCheck(ctxText(),ST.ex); stView(); };
   $('#stGo').onclick=go;
   const po=$('#pjOn'); if(po) po.onchange=()=>{ keep(); PJ=po.checked?(PJ&&PJ.stages?{...PJ,on:true}:{on:true,title:'',stages:{}}):null; pjSave(); stView(); };
   const pc=$('#pjClear'); if(pc) pc.onclick=()=>{ keep(); PJ={on:true,title:'',stages:{}}; pjSave(); stView(); };
-  const lgi=$('#stLog'); if(lgi) lgi.oninput=()=>{ ST.log=lgi.value; };
+  const lgi=$('#stLog'); if(lgi) lgi.oninput=()=>{ ST.log=lgi.value; }; const lg0=$('#stLog0'); if(lg0) lg0.oninput=()=>{ ST.log0=lg0.value; };
   document.querySelectorAll('[data-stg]').forEach(b=>b.onclick=()=>{ keep(); ST.stage=b.dataset.stg; stView(); });
   document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{ keep(); ST.role=ST.role===b.dataset.role?'':b.dataset.role; stView(); });
   document.querySelectorAll('[data-stex]').forEach(b=>b.onclick=()=>{ const p=P.find(x=>x.id===b.dataset.stex); ST.ex=p.id; ST.text=p.meetings[0].raw; $('#stIn').value=ST.text; $('#stMsg').textContent=''; });
