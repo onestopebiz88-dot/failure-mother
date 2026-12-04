@@ -99,7 +99,7 @@ def parse(path, tags_ok, metrics_ok):
     ids = [d["id"] for d in decisions]
     errs += [f"결정 번호 중복 {x}" for x in sorted({x for x in ids if ids.count(x) > 1})]
     errs += [f"결정 번호 {d['id']}가 회의 번호 #{no:02d}와 다름" for d in decisions if not d["id"].startswith(f"D{no:02d}-")]
-    questions = [dict(meeting=no, text=re.sub(r" · \{F\d+\}$", "", q), slot=(re.search(r"\{(F\d+)\}", q) or [None, None])[1]) for q in body["열린 질문"]]
+    questions = [dict(meeting=no, text=re.sub(r"\s*·\s*\{[^}]*\}\s*$", "", q), slot=(re.search(r"\{(F\d+)\}", q) or [None, None])[1]) for q in body["열린 질문"]]
     return dict(no=no, title=title, date=date, stage=stage, tags=tags, project=project, decisions=decisions, slots=slots,
                 numbers=numbers, rules=rules, questions=questions, memo=body["메모"]), errs
 

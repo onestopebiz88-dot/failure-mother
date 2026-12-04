@@ -490,7 +490,7 @@ def main():
     tpl = open(os.path.join(ROOT, "tools", "insight_template.html"), encoding="utf-8").read()
     os.makedirs(os.path.join(ROOT, "insight"), exist_ok=True)
     path = os.environ.get("INSIGHT_OUT") or os.path.join(ROOT, "insight", "index.html")
-    open(path, "w", encoding="utf-8").write(tpl.replace('__REALSUM__', '(' + ', '.join(f"{p['name'].replace('Project ', '')} {len(p['meetings'])}회의" for p in projects if p['real']) + ')').replace('"__DATA__"', json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
+    open(path, "w", encoding="utf-8").write(tpl.replace('__NPROJ__', str(len(projects))).replace('__REALSUM__', '(' + ', '.join(f"{p['name'].replace('Project ', '')} {len(p['meetings'])}회의" for p in projects if p['real']) + ')').replace('"__DATA__"', json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")))
     passed = sum(p["stop"] == 5 and not p["ongoing"] for p in projects); going = sum(p["ongoing"] for p in projects)
     print(f"프로젝트 {len(projects)}개 (끝까지 통과 {passed}, 진행 중 {going}, 멈춤 {len(projects) - passed - going}) · 문장 {sum(len(p['sentences']) for p in projects)}개 → {path}")
 
