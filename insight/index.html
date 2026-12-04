@@ -924,8 +924,8 @@ function evLine(x){ if(x.byFill) return '빈칸에 적은 답을 봤어요';
 
 /* ── 단계별 숫자 점검 (CPI 테스트 결과 이후) ── */
 const MET=[{k:'CPI',re:/CPI[^\d$\n+%]{0,8}\$?\s*([\d.]+)(?![\d.]*\s*%)/gi,u:'$',dir:-1,g:'CPI'},{k:'IPM',re:/IPM[^\d\n]{0,6}([\d.]+)/gi,u:'',dir:1,g:'IPM'},
- {k:'D1',re:/D1[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:'D1'},{k:'D7',re:/D7[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:'D7'},
- {k:'플레이타임',re:/플레이 ?타임[^\d\n]{0,8}([\d.]+)\s*분/gi,u:'분',dir:1,g:'플레이타임'},{k:'ROAS',re:/ROAS[^\d\n]{0,14}([\d.]+)\s*%/gi,u:'%',dir:1,g:'ROAS30'},
+ {k:'D1',re:/D1(?!\d)[^\d\n]{0,6}([\d.]+)\s*(?:%|퍼센트|퍼|프로)/gi,u:'%',dir:1,g:'D1'},{k:'D7',re:/D7(?!\d)[^\d\n]{0,6}([\d.]+)\s*(?:%|퍼센트|퍼|프로)/gi,u:'%',dir:1,g:'D7'},
+ {k:'플레이타임',re:/(?:플레이 ?타임|플탐)(?:[^\d\n]|D0|d0){0,14}?([\d.]+)\s*분/gi,u:'분',dir:1,g:'플레이타임'},{k:'ROAS',re:/ROAS[^\d\n]{0,14}([\d.]+)\s*%/gi,u:'%',dir:1,g:'ROAS30'},
  {k:'LTV',re:/LTV[^\d$\n]{0,8}\$?\s*([\d.]+)/gi,u:'$',dir:1,g:null},{k:'CPI 상승',re:/CPI[^\n]{0,20}?(?:\+|상승|올라|오름|증가)\s*([\d.]+)\s*%|CPI[^\n]{0,20}?([\d.]+)\s*%\s*(?:상승|올라|오름|증가)/gi,u:'%',dir:-1,g:null},
  {k:'D14',re:/D14[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:null},
  {k:'콘텐츠 일수',re:/콘텐츠[^\n]{0,12}?([\d.]+)\s*일/gi,u:'일',dir:1,g:null}];
@@ -957,7 +957,8 @@ function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[];
     const cmp=line.slice(end,end+16).match(/^[%분일\s]*\(?\s*([<>≤≥])\s*\$?(\d[\d.]*)/);
     if(cmp){ add(m,v,3,line,false); add(m,parseFloat(cmp[2]),0,line,true); continue; }
     const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp))&&!/대비|대조/.test(pre.slice(tp,tp+6));
-    const isT=listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
+    const kp=Math.max(...['킬 기준','킬기준','중단 기준','통과 기준','통과선','기준선','허들'].map(w=>pre.lastIndexOf(w))), isKill=kp>=0&&!/[.;→]\s|[.;→]$/.test(pre.slice(kp));
+    const isT=isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
     const w=DROP_RE.test(line)?-9:(REF_RE.test(line)||REFH_RE.test(head[li]))?-2:SUM_RE.test(line)?2:0;
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
     add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
@@ -1014,10 +1015,10 @@ function pjLoad(){ try{ return JSON.parse(localStorage.getItem(PJK)||'null'); }c
 function pjSave(){ try{ PJ?localStorage.setItem(PJK,JSON.stringify(PJ)):localStorage.removeItem(PJK); }catch(e){} }
 let PJ=pjLoad();
 function pjPrev(){ return PJ&&PJ.on?STG.filter(x=>x[0]!==ST.stage&&PJ.stages[x[0]]).map(x=>({k:x[0],n:x[1],t:PJ.stages[x[0]]})):[]; }
-function ctxText(){ return pjPrev().map(x=>x.t).concat([ST.text]).join('\n'); }
+function ctxText(){ const old=PJ&&PJ.on&&PJ.old&&PJ.old[ST.stage]||[]; return pjPrev().map(x=>x.t).concat(old,[ST.text]).join('\n'); }
 function pjBox(){ const prev=pjPrev();
   return `<label class="tpj"><input type="checkbox" id="pjOn" ${PJ&&PJ.on?'checked':''}> 프로젝트 이어 쓰기 <span>단계별 메모를 이 기기에만 저장하고, 앞 단계에서 답한 질문은 다시 묻지 않아요</span></label>
-   ${PJ&&PJ.on?`<div class="small muted" style="margin:4px 2px 0">${prev.length?`이어 보는 앞 단계: ${prev.map(x=>esc(x.n)).join(' · ')}`:'아직 저장된 앞 단계 메모가 없어요'}${PJ.title?` · 프로젝트 ‘${esc(PJ.title)}’`:''} <span class="link" id="pjClear">새 프로젝트로 비우기</span></div>`:''}`; }
+   ${PJ&&PJ.on?`<div class="small muted" style="margin:4px 2px 0">${prev.length?`이어 보는 앞 단계: ${prev.map(x=>esc(x.n)).join(' · ')}${PJ.old&&PJ.old[ST.stage]&&PJ.old[ST.stage].length?` · 이 단계 이전 메모 ${PJ.old[ST.stage].length}개`:''}`:'아직 저장된 앞 단계 메모가 없어요'}${PJ.title?` · 프로젝트 ‘${esc(PJ.title)}’`:''} <span class="link" id="pjClear">새 프로젝트로 비우기</span></div>`:''}`; }
 
 /* ── 이벤트 로그 읽기: 프로토가 남긴 로그 → 세션 비율·첫 발생 시각·레벨 도달 ── */
 const EVCHK=[['session_start','세션 시작',/session_?start|start|시작/i],['first_core','첫 핵심 조작',/first|core|첫/i],['fail','실패',/fail|lose|dead|game_?over|실패/i],['clear','클리어',/clear|win|complete|클리어|성공/i],['level','레벨·스테이지 도달 (level 값)',/level|stage|레벨|스테이지/i],['ad','광고 제안·시청 (자리 이름)',/\bad|ads|rv|reward|광고/i],['upgrade','업그레이드·성장',/upgrade|buy|unlock|해금|업그레이드/i],['session_end','세션 끝',/session_?end|quit|exit|종료/i]];
@@ -1087,13 +1088,13 @@ const RELEASED=[['Burger Please! · Pizza Ready! · Outlets Rush · My Supermark
  ['Snake Clash!','.io 뱀 성장 대결',/뱀|스네이크|snake|\.io|먹고 ?커|꼬리/i],['XP Hero','무기 성장 RPG',/무기[^\n]{0,8}(성장|강화)|XP|경험치 ?용사/],
  ['Skewer!','꼬치',/꼬치|스큐어|skewer/i],['Bulldozer Master','불도저·철거',/불도저|철거|부수|파괴|쇠공/],['Spin Miner','채굴',/채굴|광부|광산|드릴/],
  ['Dinosaur Universe · Shark Universe · Dino King','공룡·상어 진화',/공룡|상어|다이노|진화/],['Awesome Park','놀이공원 운영',/놀이 ?공원|테마 ?파크|어트랙션/],['Seaside Secrets','머지',/머지|merge|합치/i]];
-function releasedHit(t){ const c=clauses(String(t).split('\n')).filter(x=>!NEG_RE.test(x)).join('\n'); return RELEASED.map(r=>({r,m:(c.match(r[2])||[])[0]})).filter(x=>x.m); }
+function releasedHit(t){ const names=RELEASED.flatMap(r=>r[0].split(' · ').map(x=>x.replace(/!$/,''))); const c=clauses(String(t).split('\n').filter(l=>!/피하|피할|겹치지|안 ?겹치|겹침|금지|^\s*조건/.test(l))).filter(x=>!NEG_RE.test(x)&&!/피하|피할|겹치지|겹침|금지|조건|아닌|다른 ?점/.test(x)&&!names.some(n=>x.includes(n))).join('\n'); return RELEASED.map(r=>({r,m:(c.match(r[2])||[])[0]})).filter(x=>x.m); }
 function releasedCard(t){ const h=releasedHit(t); if(!h.length) return '';
   return `<div class="tcard twarn"><b>회사가 이미 낸 게임과 겹칠 수 있어요</b>${h.map(x=>`<div class="small" style="margin-top:6px">“${esc(x.m)}” → <b>${esc(x.r[0])}</b> <span class="muted">(${esc(x.r[1])})</span></div>`).join('')}<div class="small muted" style="margin-top:6px">스토어·보도에 공개된 출시·소프트런칭작 기준이에요. 같은 메커닉을 테마만 바꿔 내는 것도 전략이지만, 새 컨셉이라면 무엇이 다른지 한 줄로 적어 두세요.</div></div>`; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
   const genreNone=gs.length&&!sims.some(x=>x.g);
-  return `${releasedCard(posText(stripNames(t)))}<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
+  return `${releasedCard(stripNames(t))}<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
    ${genreNone?`<div class="tcard tnote">${esc(gs.map(g=>g[2]).join('·'))} 장르의 지난 기록이 없어요. 아래는 테마만 겹치거나, 모든 장르에서 반복된 것이에요.</div>`:''}
    ${sims.length?sims.map(x=>{ const ls=lesOf(x.p); return `<div class="tcard tsim"><div class="tsn"><b>${esc(pn(x.p))}</b><span>${esc(x.p.genre)} · ${esc(x.p.core)}</span></div>
      <div class="tsr">${x.gm.length?`<span class="tpill ok">비슷한 장르: ${esc(x.gm.map(g=>g[2]).join(' + '))}</span>`:''}${x.th.map(w=>`<span class="tpill mid">같은 테마: ${esc(w)}</span>`).join('')}</div>
@@ -1178,7 +1179,7 @@ function stView(){
   const go=()=>{ const v=$('#stIn').value; if(v!==ST.text) ST.ex=''; ST.text=v;
     if(!v.trim()){ $('#stMsg').textContent='아이디어나 회의 메모를 먼저 붙여 넣어 주세요.'; $('#stIn').focus(); return; }
     const lg=$('#stLog'); if(lg) ST.log=lg.value;
-    if(PJ&&PJ.on){ PJ.stages[ST.stage]=ST.text; if(!PJ.title||ST.stage==='idea') PJ.title=ideaTitle(ST.text); pjSave(); }
+    if(PJ&&PJ.on){ const old=PJ.stages[ST.stage]; if(old&&old!==ST.text&&!ST.text.includes(old)){ PJ.old=PJ.old||{}; (PJ.old[ST.stage]=PJ.old[ST.stage]||[]).push(old); PJ.old[ST.stage]=PJ.old[ST.stage].slice(-5); } PJ.stages[ST.stage]=ST.text; if(!PJ.title||ST.stage==='idea') PJ.title=ideaTitle(ST.text); pjSave(); }
     ST.done=[]; ST.val={}; ST.preset=''; ST.adEv=''; ST.res=stCheck(ctxText(),ST.ex); stView(); };
   $('#stGo').onclick=go;
   const po=$('#pjOn'); if(po) po.onchange=()=>{ keep(); PJ=po.checked?(PJ&&PJ.stages?{...PJ,on:true}:{on:true,title:'',stages:{}}):null; pjSave(); stView(); };
