@@ -911,6 +911,7 @@ const LATER={idea:['scale','fake','pass'],mvp:['scale','pass']};
 const T_FUN=/플레이 ?테스트|플테|그레이 ?박스|회색 ?박스|사내 ?테스트|직접 (해|만져)|만져 ?보|해 보게|손맛[^\n]{0,12}(확인|검증|테스트)|재미[^\n]{0,10}(확인|검증|테스트)|프로토[^\n]{0,12}(해 보|돌려|만들|테스트|확인)/;
 const FUN={f:{id:'fun',name:'핵심 재미(손맛)를 언제 어떻게 확인할지',q:'손으로 하는 동작이 정말 재미있는지, 광고 테스트 전에 누구에게 어떻게 확인하나?'},basic:true};
 function funItem(lines){ const t=topicScan(T_FUN,lines); return {...FUN,hit:!t.yes.length,ev:t.yes,neg:t.neg}; }
+const ROLE_A2={PD:/(킬|중단|접는|멈추는|통과) ?기준[^\n]{0,40}\d/,UA:/광고 ?속 ?장면[^\n]{0,30}(\d+ ?(초|판)|첫 ?판)/,BM:/보상형[^\n]{0,30}(레벨당|판당|\d+ ?회|한 ?번)/};
 const ROLE_Q2={PD:'이 아이디어를 접는 기준(숫자·날짜)은 무엇인가요?',기획:'첫 1분 안에 플레이어가 "아 이런 게임이구나"를 아는 장면은 무엇인가요?',UA:'광고 첫 3초 장면이 실제 게임 몇 초 안에 나오나요?',BM:'보상형 광고는 어느 순간에 보고, 그게 경제(재화)를 얼마나 흔드나요?',개발:'MVP 2~3주 안에 손맛까지 만들 수 있는 범위는 어디까지인가요?',소재:'실제 플레이 장면으로 만든 소재와 연출 소재, 각각 몇 개 만드나요?',라이브:'출시 뒤 첫 4주에 바꿀 수 있는 것(이벤트·리모트 설정)은 지금 설계에 들어가 있나요?'};
 const STG=[['idea','아이디어'],['mvp','MVP 범위'],['cpi','CPI 테스트 결과'],['pol','폴리싱'],['scale','스케일업·소프트런칭']];
 function todoItems(r,all){ const R=f2Stats(), pri=RPRI[ST.role]||[], st=STF[ST.stage]||F2.map(f=>f.id);
@@ -943,8 +944,8 @@ const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 
    - 합계·가중평균·전체 줄과 표의 합계 행을 먼저 씀 */
 const DROP_RE=/버림|버린|탈락|폐기|접음|접은|드랍|드롭|\b킬\b|B안/;
 const REF_RE=/참고|벤치|의미 ?(거의 )?없|지난 ?(프로젝트|\d년|분기)|과거|전작|이전 ?프로젝트|다른 ?프로젝트|타사|경쟁작|장르 ?평균/;
-const REFH_RE=/기준|벤치|지난|참고|과거|레퍼런스|비교/;
-const SUM_RE=/합계|가중|전체|종합|최종|블렌디드|blended|합산|total|overall/i;
+const REFH_RE=/벤치|지난|참고|과거|레퍼런스|비교|^#+\s*[^\n(]{0,10}기준\s*$/;
+const SUM_RE=/합계|가중|전체|종합|최종|블렌디드|blended|합산|total|overall|평균/i;
 const NEXT_RE=/(폴리싱|다음 ?(단계|빌드|테스트)?|Phase ?\d|재테스트|2주 ?(뒤|후))[^\n]{0,6}목표/;
 const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
@@ -961,7 +962,7 @@ function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[];
     if(cmp){ add(m,v,3,line,false); add(m,parseFloat(cmp[2]),0,line,true); continue; }
     const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp))&&!/대비|대조/.test(pre.slice(tp,tp+6));
     const kp=Math.max(...['킬 기준','킬기준','중단 기준','통과 기준','통과선','기준선','허들'].map(w=>pre.lastIndexOf(w))), isKill=kp>=0&&!/[.;→]\s|[.;→]$/.test(pre.slice(kp));
-    const isT=isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
+    const isT=isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(?:\(\s*[+-]?\d[\d.]*\s*%?\s*\))?(?:를|을|이|가)?\s*(멈춤|멈추|넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
     const w=DROP_RE.test(line)?-9:(REF_RE.test(line)||REFH_RE.test(head[li]))?-2:SUM_RE.test(line)?2:0;
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
     add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
@@ -984,7 +985,7 @@ function numCheck(text){ const M=readMetrics(text), rows=[], warn=[];
   const g=k=>M[k]&&M[k].val!=null?M[k].val:null;
   if(g('콘텐츠 일수')!=null&&g('콘텐츠 일수')<7) warn.push(`콘텐츠가 ${g('콘텐츠 일수')}일이면 바닥나요. 7일째(D7)에 할 게 없는데 D7 목표를 잡았다면 먼저 콘텐츠·메타를 늘려야 해요.`);
   if(g('LTV')!=null&&g('CPI')!=null&&g('LTV')<g('CPI')) warn.push(`예상 LTV $${g('LTV')}가 CPI $${g('CPI')}보다 낮아요 (${(g('LTV')/g('CPI')).toFixed(2)}배). 예산을 키울수록 손해예요.`);
-  if(g('D1')!=null&&g('D7')!=null&&g('D7')/g('D1')<0.25) warn.push(`D1 ${g('D1')}% 대비 D7 ${g('D7')}% (${Math.round(g('D7')/g('D1')*100)}%) — 첫인상은 됐는데 남지 않아요. 7일째 할 일을 먼저 보세요.`);
+  if(g('D1')!=null&&g('D7')!=null&&g('D7')/g('D1')<0.25) warn.push(`D1 ${g('D1')}% 대비 D7 ${g('D7')}% (${Math.round(g('D7')/g('D1')*100)}%) — ${(rows.find(r=>r.k==='D1')||{}).ok===false?'D1부터 기준 아래예요. 첫 판을 먼저 고치고, 7일째 할 일은 그다음 순서로 적어 두세요.':'첫인상은 됐는데 남지 않아요. 7일째 할 일을 먼저 보세요.'}`);
   if(g('CPI 상승')!=null&&g('CPI 상승')>(ST.th['CPI 상승']??DEF['CPI 상승'])) warn.push(`예산을 키우자 CPI가 ${g('CPI 상승')}% 올랐어요 (허용 ${ST.th['CPI 상승']??DEF['CPI 상승']}%). 소재가 하나에 기대고 있는지 보세요.`);
   const adc=text.match(/(보상형|광고)[^\n]{0,40}?(단축|스킵|부스트|가속|부활)[^\n]{0,30}?(\d{2})\s*%|(\d{2})\s*%[^\n]{0,20}(단축|스킵|부스트|가속)/);
   if(adc){ const v=+(adc[3]||adc[4]); if(v>=50) warn.push(`보상형 광고 시청의 ${v}%가 한 자리(${adc[2]||adc[5]})에 몰려 있어요. 그 경제(대기 시간·재화)를 손보면 광고 수익도 같이 흔들리니, 바꾸기 전에 광고 수익 변화를 먼저 계산하세요.`); }
@@ -1008,7 +1009,7 @@ const SQ={cpi:[['소재 몇 개로 쟀나요? 1등 소재가 빠지면 남는 IP
   ['출시 뒤 첫 4주 이벤트·리모트 설정 계획이 있고, 이벤트 참여자와 비참여자 D7 차이를 재나요?',/이벤트[^\n]{0,20}(참여|계획|일정)|리모트 ?(설정|컨피그)/],
   ['국가·OS를 넓힐 때 CPI가 다르면 어디부터 늘리나요?',/국가|지역|iOS|현지화|티어/],
   ['D14·D30 리텐션 곡선이 어디서 평평해지나요? 콘텐츠가 그 날짜까지 버티나요?',/D14|D30|곡선/]]};
-function stageQs(text){ const pool=SQ[ST.stage]||[], cl=clauses(text.split('\n')), ans=q=>cl.some(c=>q[1].test(c)&&!NEG_RE.test(c));
+function stageQs(text){ const pool=SQ[ST.stage]||[], cl=clauses(text.split('\n')), ans=q=>{ const m=cl.filter(c=>q[1].test(c)&&!(/7일째/.test(q[0])&&/소재|영상|타임랩스|숏폼|크리에이티브/.test(c))); return m.some(c=>!NEG_RE.test(c))&&!m.some(c=>NEG_RE.test(c)&&/아직|미정|안 ?정|(대책|계획|할 ?일|답|목표)[^\n]{0,5}없/.test(c)); };
   return {ask:pool.filter(q=>!ans(q)).slice(0,3).map(q=>q[0]),done:pool.filter(ans).map(q=>q[0])}; }
 const STOPS={cpi:[0,1],pol:[1,2,3],scale:[4]};
 
@@ -1034,7 +1035,8 @@ function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   const t0={}; rows.forEach(r=>{ t0[r.s]=Math.min(t0[r.s]??Infinity,r.t); });
   const evs=[...new Set(rows.map(r=>r.e))].map(e=>{ const by={}; rows.filter(r=>r.e===e).forEach(r=>{ const d=r.t-t0[r.s]; if(by[r.s]==null||d<by[r.s]) by[r.s]=d; }); const ss=Object.keys(by); return {e,n:ss.length,r:Math.round(ss.length/S.length*100),first:med(Object.values(by)),cnt:rows.filter(r=>r.e===e).length}; }).sort((a,b)=>b.n-a.n||a.first-b.first);
   const lvMax={}; rows.filter(r=>r.lv!=null&&!isNaN(+r.lv)).forEach(r=>{ lvMax[r.s]=Math.max(lvMax[r.s]||0,+r.lv); });
-  const L=Object.values(lvMax), top=L.length?Math.max(...L):0, fun=[]; for(let i=1;i<=Math.min(top,20);i++) fun.push({lv:i,n:L.filter(x=>x>=i).length});
+  const L=Object.values(lvMax), top=L.length?Math.max(...L):0, fun=[], isF=e=>/fail|lose|die|dead|game_?over|burn_out|miss_out|실패/i.test(e), isC=e=>/clear|win|complete|success|성공|클리어/i.test(e);
+  for(let i=1;i<=Math.min(top,20);i++){ const at=rows.filter(r=>+r.lv===i), f=at.filter(r=>isF(r.e)).length, c=at.filter(r=>isC(r.e)).length; fun.push({lv:i,n:L.filter(x=>x>=i).length,f,c,fr:f+c?Math.round(f/(f+c)*100):null}); }
   const len=med(S.map(s=>{ const ts=rows.filter(r=>r.s===s).map(r=>r.t); return Math.max(...ts)-Math.min(...ts); }));
   return {S:S.length,N:rows.length,evs,fun,len,chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
 function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return `<div class="tsec">이벤트 로그</div><div class="tcard twarn">로그를 읽지 못했어요. 한 줄에 “세션 초 이벤트 레벨”(예: s1 3.2 first_tap 1) 또는 JSON 배열([{"session":"s1","t":3.2,"e":"first_tap","level":1}])로 넣어 주세요.</div>`;
@@ -1043,7 +1045,7 @@ function logCard(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return
    <div class="tcard"><table class="t"><tr><th>이벤트</th><th>나온 세션</th><th>처음 나온 시각 (중앙값)</th></tr>${g.evs.slice(0,12).map(x=>`<tr><td><b>${esc(x.e)}</b></td><td>${x.n}/${g.S} (${x.r}%)</td><td>${x.first!=null?Math.round(x.first*10)/10+'초':'-'}</td></tr>`).join('')}</table>
     <div class="tpst" style="margin-top:10px">광고 속 장면에 해당하는 이벤트 <select id="adEv"><option value="">고르기</option>${g.evs.map(x=>`<option ${ST.adEv===x.e?'selected':''}>${esc(x.e)}</option>`).join('')}</select></div>
     ${ad?`<div class="tq" style="margin-top:10px;font-size:16px">광고 속 장면(${esc(ad.e)})은 세션 <b>${ad.r}%</b>에서, 시작 뒤 <b>${Math.round(ad.first)}초</b>(중앙값)에 처음 나와요.${ad.first>30||ad.r<70?' <span class="tpill no">광고와 첫 경험이 어긋날 수 있음</span>':' <span class="tpill ok">첫 경험에 들어 있음</span>'}</div>`:''}</div>
-   ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. 이탈 구간 후보예요.</div></div>`:''}
+   ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">가장 높은 벽: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
    ${chkCard(g.chk)}`; }
 function chkCard(chk){ chk=chk||EVCHK.map(c=>({c,ok:false}));
   return `<div class="tcard"><div class="tkick" style="margin:0 0 6px">프로토에 심어 둘 측정 이벤트</div><div class="small muted" style="margin-bottom:8px">지난 프로젝트들이 CPI 테스트 뒤에 실제로 본 숫자(D1·플레이타임·레벨 이탈·광고 시청)를 다시 계산하려면 최소한 이것들이 필요해요.</div>
@@ -1071,7 +1073,7 @@ function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STO
   const fmt=(o,v)=>v==null?'-':(o.m.u==='$'?'$'+v:v+o.m.u);
   return `<div class="tsec">숫자 점검 <span class="small muted" style="font-weight:400">메모에서 읽은 숫자예요. 틀리게 읽었거나 비어 있으면 칸에 직접 고쳐 넣으세요</span></div>
    ${nc.rows.length?`<div class="tcard"><table class="t ntab"><tr><th>지표</th><th>이번 결과</th><th>기준</th><th></th></tr>${nc.rows.map(r=>`<tr><td><b>${esc(r.k)}</b>${r.past?`<div class="small muted">지난 ${r.past.n}개 중간값 ${fmt(r.o,r.past.med)}</div>`:''}</td><td><input class="thin" data-val="${esc(r.k)}" value="${r.o.val??''}" placeholder="못 읽음" inputmode="decimal"><div class="small muted">${r.o.note?esc(r.o.note):r.o.edited?'직접 고친 값':r.o.val==null?(r.o.cand.length?'참고·버린 값만 있음':'메모에 없음'):r.o.cand.length>1?`후보 ${r.o.cand.map(c=>c.v+(c.drop?'(버린 안)':c.ref?'(참고)':'')).join(', ')}`:'메모에서 읽음'}</div></td>
-     <td><input class="thin" data-th="${esc(r.k)}" value="${r.th??''}" inputmode="decimal"><div class="small muted">${esc(r.src)}</div></td><td>${r.ok==null?'':r.ok?'<span class="tpill ok">통과</span>':'<span class="tpill no">미달</span>'}</td></tr>`).join('')}</table>
+     <td><input class="thin" data-th="${esc(r.k)}" value="${r.th??''}" inputmode="decimal"><div class="small muted">${esc(r.src)}</div></td><td>${r.ok==null?'':r.ok?(r.past&&r.o.val!=null&&!/CPI/.test(r.k)&&r.o.val<r.past.med*0.5?`<span class="tpill mid">통과 · 지난 중간값의 ${Math.round(r.o.val/r.past.med*100)}%</span>`:'<span class="tpill ok">통과</span>'):'<span class="tpill no">미달</span>'}</td></tr>`).join('')}</table>
      <div class="tpst">기준 세트 ${Object.entries(PRESET).map(([k,v])=>`<button class="${(ST.preset||presetAuto(ST.text))===k?'on':''}" data-preset="${k}">${esc(v[0])}</button>`).join('')}</div>
      <div class="small muted" style="margin-top:6px">기준 세트는 장르·형태별 출발 예시예요 (회사 공식 기준 아님). 메모에 기준을 적었으면 그 값을 먼저 써요. 셀 기준으로 바꾸면 바로 다시 판정해요.</div></div>`
     :`<div class="tcard"><div class="twhy" style="margin:0">메모에서 숫자를 찾지 못했어요. “CPI $0.62, D1 38%, D7 9.1% (기준 10%)”처럼 적어 주세요.</div></div>`}
@@ -1088,7 +1090,7 @@ function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STO
 
 /* ── 회사가 이미 낸 게임(공개 정보: 스토어·보도)과 겹치는지 — 내부 자료 아님 ── */
 const RELEASED=[['Burger Please! · Pizza Ready! · Outlets Rush · My Supermarket · Shopping Empire · Suzy\'s Restaurant','아케이드 아이들 타이쿤 (가게·손님·카운터·쌓아 나르기)',/버거|햄버거|피자|아울렛|옷 ?가게|슈퍼마켓|마트|쇼핑|식당|레스토랑|가게|카운터|손님|매장/],
- ['Snake Clash!','.io 뱀 성장 대결',/뱀|스네이크|snake|\.io|먹고 ?커|꼬리/i],['XP Hero','무기 성장 RPG',/무기[^\n]{0,8}(성장|강화)|XP|경험치 ?용사/],
+ ['Snake Clash!','.io 뱀 성장 대결',/뱀(?!파이어)|스네이크|snake|\.io|먹고 ?커|꼬리/i],['XP Hero','무기 성장 RPG',/무기[^\n]{0,8}(성장|강화)|XP|경험치 ?용사/],
  ['Skewer!','꼬치',/꼬치|스큐어|skewer/i],['Bulldozer Master','불도저·철거',/불도저|철거|부수|파괴|쇠공/],['Spin Miner','채굴',/채굴|광부|광산|드릴/],
  ['Dinosaur Universe · Shark Universe · Dino King','공룡·상어 진화',/공룡|상어|다이노|진화/],['Awesome Park','놀이공원 운영',/놀이 ?공원|테마 ?파크|어트랙션/],['Seaside Secrets','머지',/머지|merge|합치/i]];
 function releasedHit(t){ const names=RELEASED.flatMap(r=>r[0].split(' · ').map(x=>x.replace(/!$/,''))); const c=clauses(String(t).split('\n').filter(l=>!/피하|피할|겹치지|안 ?겹치|겹침|금지|^\s*조건/.test(l))).filter(x=>!NEG_RE.test(x)&&!/피하|피할|겹치지|겹침|금지|조건|아닌|다른 ?점/.test(x)&&!names.some(n=>x.includes(n))).join('\n'); return RELEASED.map(r=>({r,m:(c.match(r[2])||[])[0]})).filter(x=>x.m); }
@@ -1142,7 +1144,7 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
   return `<div class="tw">
    <button class="tback" id="stBack">← 다시 입력하기</button>
    ${pjPrev().length?`<div class="tcard tnote" style="margin-top:6px">앞 단계 메모 ${pjPrev().length}개(${pjPrev().map(x=>esc(x.n)).join(' · ')})를 이어서 봤어요. 거기서 답한 질문은 다시 묻지 않아요.</div>`:''}
-   <div class="tkick">‘${esc(ideaTitle(PJ&&PJ.on&&PJ.title||ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
+   <div class="tkick">‘${esc(ideaTitle(ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>정해 두세요`:'지난 프로젝트에서 반복된<br>빈칸이 없어요'}</h1>
    <p class="tsub">끝난 지난 프로젝트 ${bad.length}개(전체 ${P.length}개)에서 반복된 것 중, 이 메모에 아직 없는 것이에요.</p>
@@ -1153,9 +1155,9 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
      <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 지난 기록 통계가 아니라, 모든 아이디어에 먼저 묻는 것이에요':o.n===o.nb?`끝난 ${o.nb}개 <b>모두</b> 이랬어요 — 실패를 가르는 신호라기보다 <b>늘 비어 있던 칸</b>이에요 ${tag(o.h)}`:`끝난 ${o.nb}개 중 <b>${o.n}개</b>가 이랬어요 ${tag(o.h)}`}</div>
      <button class="tok" data-done="${o.x.f.id}">이미 정했어요</button></div>`).join('')}
    ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b> — 지금 단계에선 앞에 두지 않았어요<ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} <span class="small muted">(끝난 ${o.nb}개 중 ${o.n}개)</span></li>`).join('')}</ul></div>`:''; })()}
-   ${ST.role&&ROLE_Q2[ST.role]?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
+   ${ST.role&&ROLE_Q2[ST.role]&&!(ROLE_A2[ST.role]&&clauses(ctxText().split('\n')).some(c=>ROLE_A2[ST.role].test(c)&&!NEG_RE.test(c)))?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
    ${doneX.length?`<div class="small muted" style="margin:8px 2px">이미 정했다고 표시한 것: ${doneX.map(x=>`${esc(x.f.name)} <span class="link" data-undo="${x.f.id}">되돌리기</span>`).join(' · ')}</div>`:''}
-   ${ST.stage==='mvp'?`<div class="tsec">구현할 때</div>${chkCard()}`:''}
+   ${ST.stage==='mvp'?`<div class="tsec">구현할 때</div>${ST.log?logCard():chkCard()}`:''}
    ${ideaCards(r)}`}
    <details class="tpd"><summary>PD용 근거 표 보기 (지난 프로젝트 전체 통계)</summary>${stResult(r)}</details>
   </div>`; }
@@ -1175,7 +1177,7 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    <div class="tlab">내 역할 <span>(고르면 내 관점 질문부터 보여 줘요)</span></div>
    <div class="tseg">${ROLES2.map(x=>`<button class="${ST.role===x[0]?'on':''}" data-role="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
    <textarea id="stIn" class="tin" rows="5" placeholder="${late?'예) CPI $0.62, IPM 41, D1 38%, D7 9.1% (기준 10%), 플레이타임 14분, 예산 2배 날 CPI +29%':'예) 고양이 카페 타이쿤. 손님이 오면 고양이를 배치하고 커피를 판다. 소재는 고양이가 귀여워서 잘 나올 것 같음…'}">${esc(ST.text)}</textarea>
-   ${late?`<details class="tpd tlog" ${ST.log?'open':''}><summary>프로토 이벤트 로그도 넣기 (선택)</summary><textarea id="stLog" class="tin" rows="4" placeholder='s1 0.0 session_start 1&#10;s1 3.2 first_tap 1&#10;s1 41.0 level_clear 1&#10;또는 [{"session":"s1","t":3.2,"e":"first_tap","level":1}]'>${esc(ST.log)}</textarea></details>`:''}
+   ${late||ST.stage==='mvp'?`<details class="tpd tlog" ${ST.log?'open':''}><summary>프로토 이벤트 로그도 넣기 (선택)${ST.stage==='mvp'?' — 개발 중 봇·사내 테스트 로그':''}</summary><textarea id="stLog" class="tin" rows="4" placeholder='s1 0.0 session_start 1&#10;s1 3.2 first_tap 1&#10;s1 41.0 level_clear 1&#10;또는 [{"session":"s1","t":3.2,"e":"first_tap","level":1}]'>${esc(ST.log)}</textarea></details>`:''}
    ${pjBox()}
    <div id="stMsg" class="tmsg"></div>
    <button class="tbtn" id="stGo">점검하기</button>
