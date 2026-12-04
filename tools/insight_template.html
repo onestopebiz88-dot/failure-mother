@@ -724,7 +724,7 @@ function patternStats(){ const N=P.length, bad=P.filter(outBad);
   const tE=roles.reduce((a,x)=>a+x.e,0), tA=roles.reduce((a,x)=>a+x.e+x.l,0), avgE=tA?tE/tA:0; roles.forEach(x=>x.lateR=x.e/(x.e+x.l)<avgE*0.8);
   return {N,bad,roles,noPlan,ce,fo,def,avgE}; }
 /* ── 양쪽 비교: 그랬던 회의 / 안 그랬던 회의 (한쪽만 보면 오해하므로 항상 둘 다) ── */
-const MONEY_RE=/인앱|IAP|IAA|상점|패키지|결제|ARPDAU|LTV|수익화|스타터 ?팩|광고 ?제거|노애즈|보상형|리워드|\bRV\b|인터스티셜|\b인터\b|전면|배너|구독|월정액|패스|과금|BM|광고(는|를|가)? ?(어디|위치|자리|슬롯|넣)/i;
+const MONEY_RE=/인앱|IAP|IAA|상점|패키지|결제|ARPDAU|LTV|수익화|스타터 ?팩|광고 ?제거|노애즈|보상형|리워드|\bRV\b|인터스티셜|\b인터\b|전면|배너|구독|월정액|패스|과금|BM|광고(는|를|가)? ?(어디|위치|자리|슬롯|넣)|가짜 ?광고|광고 ?(더미|1회|한 ?번)|(되찾기|부활|이어하기)[^\n]{0,10}광고/i;
 const sayMoney=l=>MONEY_RE.test(stripSp(l));
 function ipmWinners(p){ const v=p.meetings.filter(m=>isEarly(m.stage)).flatMap(m=>(m.data&&m.data.numbers||[]).filter(x=>x.metric==='IPM'&&x.value>0).map(x=>x.value)); if(v.length<2) return null; const mx=Math.max(...v); return v.filter(x=>x>=mx*0.8).length; }
 const SIDES=[
@@ -921,7 +921,7 @@ const RPRI={UA:['one','fake','scale','pass'],BM:['money','meta'],개발:['fun','
 const STF={idea:['fun','one','money','meta'],mvp:['fun','one','money','meta','fake']};
 const LATER={idea:['scale','fake','pass'],mvp:['scale','pass']};
 /* 기본 질문: 지난 기록 통계가 아니라 모든 아이디어에 묻는 것 (손맛·재미 확인) */
-const T_FUN=/플레이 ?테스트|플테|그레이 ?박스|회색 ?박스|사내 ?테스트|직접 (해|만져)|만져 ?보|해 보게|손맛[^\n]{0,12}(확인|검증|테스트)|재미[^\n]{0,10}(확인|검증|테스트)|프로토[^\n]{0,12}(해 보|돌려|만들|테스트|확인)/;
+const T_FUN=/(사내|사람|외부|직원|지인)\s*\d+\s*명[^\n]{0,20}(테스트|관찰|플레이|해 ?보)|블라인드[^\n]{0,8}테스트|플레이 ?테스트|플테|그레이 ?박스|회색 ?박스|사내 ?테스트|직접 (해|만져)|만져 ?보|해 보게|손맛[^\n]{0,12}(확인|검증|테스트)|재미[^\n]{0,10}(확인|검증|테스트)|프로토[^\n]{0,12}(해 보|돌려|만들|테스트|확인)/;
 const FUN={f:{id:'fun',name:'핵심 재미(손맛)를 언제 어떻게 확인할지',q:'손으로 하는 동작이 정말 재미있는지, 광고 테스트 전에 누구에게 어떻게 확인하나?'},basic:true};
 function funItem(lines){ const t=topicScan(T_FUN,lines); return {...FUN,hit:!t.yes.length,ev:t.yes,neg:t.neg}; }
 const ROLE_A2={PD:/(킬|중단|접는|멈추는|통과) ?기준[^\n]{0,40}\d/,UA:/광고 ?속 ?장면[^\n]{0,30}(\d+ ?(초|판)|첫 ?판)/,BM:/보상형[^\n]{0,30}(레벨당|판당|\d+ ?회|한 ?번)/};
@@ -965,7 +965,7 @@ const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
   L.forEach((l,i)=>{ start.push(pos); pos+=l.length+1; if(/^\s*#{1,6}\s/.test(l)) h=l; head.push(h); });
   const lineAt=idx=>{ let i=0; while(i+1<start.length&&start[i+1]<=idx) i++; return i; };
-  const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
+  const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(kind) (o.tgts=o.tgts||[]).push({v,kind}); if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,50)}); };
   MET.forEach(m=>{ m.re.lastIndex=0; let x; while((x=m.re.exec(text))){ const v=parseFloat(x[1]||x[2]); if(isNaN(v)) continue;
     const li=lineAt(x.index), line=L[li], col=x.index-start[li], end=col+x[0].length;
     const before=line.slice(Math.max(0,col-16),col).split(/[,.;·(]|\s\/\s/).pop(), after=line.slice(end,end+12);
@@ -998,6 +998,8 @@ function numCheck(text){ const M=readMetrics(text), rows=[], warn=[];
   Object.keys(ST.val).forEach(k=>{ if(M[k]&&ST.val[k]!=null){ M[k].read=M[k].val; M[k].val=ST.val[k]; M[k].edited=true; } });
   Object.values(M).forEach(o=>{ const k=o.m.k, th=ST.th[k]!=null?ST.th[k]:o.tgt!=null?o.tgt:defOf(k), src=ST.th[k]!=null?'직접 바꾼 기준':o.tgt!=null?'메모에 적힌 기준':PRESET[ST.preset||presetAuto(ST.text)][0]+' 예시';
     const dayGap=o.day&&o.tday&&o.day!==o.tday&&ST.th[k]==null; if(dayGap) o.note=`D${o.day} 값과 D${o.tday} 기준이라 비교 안 함`;
+    const tk=(o.tgts||[]).find(t=>t.kind==='kill'), tg=(o.tgts||[]).find(t=>t.kind==='go'), both=ST.th[k]==null&&tk&&tg&&tk.v!==tg.v;
+    if(both){ const th2=tg.v, ok2=o.val==null?null:(o.m.dir>0?o.val>=th2:o.val<=th2), killHit=o.val==null?false:(o.m.dir>0?o.val<tk.v:o.val>tk.v); rows.push({k,o,th:th2,src:`메모의 진행 기준 · 킬 기준 ${o.m.u==='$'?'$'+tk.v:tk.v+(o.m.u||'')}`,ok:ok2,past:pastAt(k),kind:ok2===false&&killHit?'kill':'go',killTh:tk.v,between:ok2===false&&!killHit,tand:o.tand}); return; }
     const ok=dayGap||th==null||o.val==null?null:(o.m.dir>0?o.val>=th:o.val<=th), past=pastAt(k); rows.push({k,o,th,src:src+(o.tkind==='kill'&&ST.th[k]==null?' (킬)':o.tkind==='go'&&ST.th[k]==null?' (진행)':''),ok,past,kind:ST.th[k]==null?o.tkind:null,tand:o.tand}); });
   const g=k=>M[k]&&M[k].val!=null?M[k].val:null;
   if(g('콘텐츠 일수')!=null&&g('콘텐츠 일수')<7) warn.push(`콘텐츠가 ${g('콘텐츠 일수')}일이면 바닥나요. 7일째(D7)에 할 게 없는데 D7 목표를 잡았다면 먼저 콘텐츠·메타를 늘려야 해요.`);
@@ -1062,7 +1064,7 @@ function parseLog(t){ t=String(t||'').trim(); if(!t) return null; let rows=[];
   Object.values(bySes).forEach(rs=>{ rs.forEach((r,i)=>{ if(!isF(r.e)) return; nf++; let k=r.x&&r.x.trim(); if(k) hasX=true; else { const pv=rs.slice(0,i).reverse().find(q=>!/session|level|ad|tick|frame/i.test(q.e)); k=pv?`직전: ${pv.e}`:'직전 없음'; } fr[k]=(fr[k]||0)+1; });
     let lf=-1, lc=-1; rs.forEach((r,i)=>{ if(isF(r.e)) lf=i; if(isC(r.e)||/first_core|place|tap|move|start_level|level_start/i.test(r.e)&&i>lf) lc=i; }); if(lf>=0&&lc<lf) endFail.push(1); });
   const fails=Object.entries(fr).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const adR=rows.filter(r=>/(^|_)(ad|rv|reward)/i.test(r.e)), adP={}; adR.forEach(r=>{ const k=(r.x&&r.x.trim())||r.e; adP[k]=(adP[k]||0)+1; });
+  const adR=rows.filter(r=>/(^|_)(ad|rv|reward)/i.test(r.e)&&!/scene|장면|banner_view/i.test(r.e)), adP={}; adR.forEach(r=>{ const k=(r.x&&r.x.trim())||r.e; adP[k]=(adP[k]||0)+1; });
   return {rows,S:S.length,N:rows.length,evs,fun,len,fails,nf,hasX,endFail:endFail.length,adP:Object.entries(adP).sort((a,b)=>b[1]-a[1]),chk:EVCHK.map(c=>({c,ok:evs.some(x=>c[2].test(x.e))||(c[0]==='level'&&L.length>0)}))}; }
 function cmpCard(g){ const g0=parseLog(ST.log0); if(!g0||g0.bad||!g||g.bad) return '';
   const avgLv=x=>x.fun.length?Math.round(x.fun.reduce((a,f)=>a+f.n,0)/x.S*10)/10:null, fail=x=>{ const f=x.fun.reduce((a,b)=>a+b.f,0), c=x.fun.reduce((a,b)=>a+b.c,0); return f+c?Math.round(f/(f+c)*100):null; };
@@ -1083,7 +1085,7 @@ function logBody(){ const g=parseLog(ST.log); if(!g) return ''; if(g.bad) return
    ${g.fun.length?`<div class="tcard"><div class="small muted" style="margin-bottom:6px">레벨 도달 (가장 높은 레벨 기준)</div>${g.fun.map((f,i)=>{ const prev=i?g.fun[i-1].n:f.n, drop=prev?Math.round((prev-f.n)/prev*100):0; return `<div class="tfun"><span>레벨 ${f.lv}</span><i style="width:${Math.round(f.n/mx*100)}%"></i><b>${f.n}</b>${drop>=25?`<em>−${drop}%</em>`:''}${f.fr!=null?`<small style="margin-left:6px;color:${f.fr>=40?'#d22030':'#8b95a1'}">실패 ${f.fr}%</small>`:''}</div>`; }).join('')}<div class="small muted" style="margin-top:6px">빨간 숫자는 앞 레벨 대비 25% 넘게 빠진 곳이에요. ‘실패 %’는 그 레벨의 실패÷(실패+클리어) 이벤트 수이고, 40% 넘으면 빨간색이에요.</div>${(w=>w?`<div class="tq" style="margin-top:10px;font-size:16px">${logConf(g).lv===0?'벽 후보':'가장 높은 벽'}: <b>레벨 ${w.lv}</b> (실패 ${w.fr}%, 실패 ${w.f}번)${logConf(g).lv===0?' <span class="tpill no">확신 낮음 · 후보로만 봐 주세요</span>':''}</div>`:'')(g.fun.filter(f=>f.fr!=null&&f.f>=3&&f.n>=Math.max(3,g.S*0.15)).sort((a,b)=>b.fr-a.fr)[0])}</div>`:''}
    ${g.nf?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">실패는 왜 났나 <span class="small muted" style="font-weight:400">실패 ${g.nf}번 · ${g.hasX?'로그의 이유(reason) 칸':'이유 칸이 없어 실패 직전 이벤트'} 기준</span></div>${g.fails.map(([k,n])=>`<div class="tfun"><span style="flex:0 0 46%">${esc(k)}</span><i style="width:${Math.round(n/g.nf*100)}%"></i><b>${Math.round(n/g.nf*100)}%</b></div>`).join('')}
      <div class="small" style="margin-top:8px">실패 화면에서 끝난 세션: <b>${g.endFail}/${g.S}</b>${g.endFail/g.S>=0.4?' <span class="tpill no">실패하고 바로 나가는 분이 많아요 — 이어하기·다시 하기 흐름을 같이 볼까요?</span>':''}</div>
-     ${g.hasX?'':'<div class="small muted" style="margin-top:6px">fail 이벤트에 reason(예: "cold", "misplace")을 같이 남기면 원인을 바로 나눠 볼 수 있어요.</div>'}</div>`:''}
+     ${g.hasX?'':'<div class="small muted" style="margin-top:6px">fail 이벤트에 이유(reason)를 같이 남기면 원인을 바로 나눠 볼 수 있어요. 줄 형식은 5번째 칸에 적으면 돼요 (예: <code>s1 12.5 fail 3 wind</code>), JSON은 <code>"reason":"wind"</code>.</div>'}</div>`:''}
    ${g.adP.length>1?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">광고 이벤트를 자리별로</div>${g.adP.slice(0,6).map(([k,n])=>`<div class="small" style="margin:3px 0">${esc(k)} · <b>${n}</b>번</div>`).join('')}<div class="small muted" style="margin-top:6px">한 자리에 절반 넘게 몰리면, 그 자리를 바꿀 때 광고 수익도 같이 흔들려요.</div></div>`:''}
    ${cmpCard(g)}${chkCard(g.chk)}`; }
 /* ── 게임 품질 보완 (리서치 반영): 예상 먼저 · 확신도 · 원인 적기 · 사람 5명 · 미리 실패 상상 ── */
@@ -1118,7 +1120,7 @@ function predCmp(g){ const p=ST.pred||{}; if(ST.predSkip||!(p.lv||p.fr||p.why)) 
    <div class="twhy" style="margin:2px 0 10px">${diff.length?'다른 곳이 이번에 새로 알게 된 부분이에요. 아래 ‘왜 그럴까’에 팀 생각을 적어 보면 다음 실험이 보여요.':'팀 감각이 로그와 맞았어요. 이제 ‘왜 그럴까’를 한 단계 더 파 보면 좋겠어요.'}</div>
    ${rows.map(r=>`<div class="trow"><div class="trl"><b>${r[0]}</b><small>예상 ${r[1]}</small></div><div class="trr"><b>${r[2]}</b><small class="${r[3][1]==='ok'?'cgood':r[3][1]==='no'?'cbad':'cmid'}">${r[3][0]}</small></div></div>`).join('')}</div>`; }
 /* 원인 적기 (다섯 번 왜) — 도구는 답을 주지 않고, 적은 답에 빠진 칸만 알려 줌 */
-const WHY_CK=[['어느 레벨·장면',/레벨|스테이지|L\s?\d|\d+\s*(판|단계)|구간|장면|튜토리얼|첫 ?판/i],['무엇 때문에',/때문|탓|원인|이유|해서|라서|어렵|헷갈|안 ?보|못 ?(찾|봐|누르|맞)|늦|빠르|좁|작/],['숫자 하나',/\d+(\.\d+)?\s*(%|%p|초|번|명|개|회|배)/],['다음 실험',/바꿔|바꾸|바꾼|줄여|줄이|늘려|늘리|켜고|끄고|켠|끈|대조|비교|실험|테스트|A\/?B|빌드로|돌려/i]];
+const WHY_CK=[['어느 레벨·장면',/레벨|스테이지|L\s?\d|\d+\s*(판|단계)|구간|장면|튜토리얼|첫 ?판/i],['무엇 때문에',/때문|탓|원인|이유|해서|라서|면\s|하면|모자라|부족|잘못|없어서|없으면|커서|작아서|많아서|적어서|짧아서|길어서|어렵|헷갈|안 ?보|못 ?(찾|봐|누르|맞)|늦|빠르|좁|작/],['숫자 하나',/\d+(\.\d+)?\s*(%|%p|초|번|명|개|회|배)/],['다음 실험',/바꿔|바꾸|바꾼|줄여|줄이|늘려|늘리|켜고|끄고|켠|끈|대조|비교|실험|테스트|A\/?B|빌드로|돌려/i]];
 function whyCard(g){ const w=wallOf(g), top=g.fails[0]; if(!w&&!top) return '';
   const t=ST.why||'', ck=WHY_CK.map(c=>({n:c[0],ok:c[1].test(t)})), nOk=ck.filter(c=>c.ok).length;
   return `<div class="tsec">왜 그럴까요?</div><div class="tcard">
@@ -1130,7 +1132,7 @@ function whyCard(g){ const w=wallOf(g), top=g.fails[0]; if(!w&&!top) return '';
    <div class="twhy">${nOk===4?'좋아요, 바로 다음 실험으로 옮길 수 있는 문장이에요.':`${ck.filter(c=>!c.ok).map(c=>c.n).join(' · ')}을(를) 더하면 다음 회의에서 바로 쓸 수 있어요.${ck[3].ok?'':' 예: “○○을 켠 빌드와 끈 빌드를 같은 봇으로 비교”.'}`}</div>`:''}</div>`; }
 /* 사람 5명 테스트 (설명 없이 첫 60초) */
 const PT_FORM='1 첫탭 4초 / 멈칫: 어디를 눌러야 할지 / 한판더 O / "벽에 왜 죽었지?"\n2 첫탭 2초 / 멈칫: 없음 / 한판더 O / "한 번만 더"\n3 첫탭 9초 / 멈칫: 조준 / 한판더 X / "어려워요"';
-function parsePT(t){ return String(t||'').split('\n').map(l=>l.trim()).filter(l=>l.length>2).map(l=>{ const ft=l.match(/(?:첫\s*탭|첫\s*터치|first)\D{0,4}(\d+(?:\.\d+)?)\s*초?/i)||l.match(/(\d+(?:\.\d+)?)\s*초/); const ag=l.match(/한\s*판\s*더\s*[:：]?\s*(O|X|o|x|예|아니|네|ㅇ|ㄴ|Y|N|y|n|함|안함|안 함)/); const hz=l.match(/멈칫\s*[:：]?\s*([^/|"“]+)/); const q=l.match(/["“]([^"”]+)["”]/);
+function parsePT(t){ return String(t||'').split('\n').map(l=>l.trim()).filter(l=>l.length>2&&/첫\s*(탭|터치)|한\s*판\s*더|멈칫|first/i.test(l)).map(l=>{ const ft=l.match(/(?:첫\s*탭|첫\s*터치|first)\D{0,4}(\d+(?:\.\d+)?)\s*초?/i)||l.match(/(\d+(?:\.\d+)?)\s*초/); const ag=l.match(/한\s*판\s*더\s*[:：]?\s*(O|X|o|x|예|아니|네|ㅇ|ㄴ|Y|N|y|n|함|안함|안 함)/); const hz=l.match(/멈칫\s*[:：]?\s*([^/|"“]+)/); const q=l.match(/["“]([^"”]+)["”]/);
   const yes=ag?/^(O|o|예|네|ㅇ|Y|y|함)$/.test(ag[1]):null; return {ft:ft?+ft[1]:null,yes,hz:hz?hz[1].trim():'',q:q?q[1]:''}; }); }
 function ptCard(){ const xs=parsePT(ST.pt), n=xs.length, yn=xs.filter(x=>x.yes!=null), y=yn.filter(x=>x.yes).length, fts=xs.map(x=>x.ft).filter(v=>v!=null).sort((a,b)=>a-b), ftm=fts.length?fts[Math.floor(fts.length/2)]:null;
   const words={}; xs.forEach(x=>{ if(!x.hz||/^없/.test(x.hz)) return; [...new Set(x.hz.match(/[가-힣]{2,}|[A-Za-z]{3,}/g)||[])].filter(w=>!/어디|어떻게|무엇|뭘|하는|해야|할지|있는|없는/.test(w)).forEach(w=>{ words[w]=(words[w]||0)+1; }); });
@@ -1140,6 +1142,7 @@ function ptCard(){ const xs=parsePT(ST.pt), n=xs.length, yn=xs.filter(x=>x.yes!=
   const head=!n?'':rate==null?'‘한 판 더’ 칸(O/X)을 적어 주시면 판단을 도와 드릴게요':rate>=60?'손이 가는 게임이에요 — 다음 단계로 가 봐도 좋아 보여요':rate>=40?'반반이에요 — 멈칫한 곳부터 다듬어 보면 좋겠어요':'아직 손이 잘 안 가요 — 첫 10초를 먼저 다듬어 볼까요?';
   return `<div class="tsec">사람 5명, 설명 없이 첫 60초</div><div class="tcard">
    <div class="twhy" style="margin:0 0 10px">봇은 재미나 헷갈림을 못 재요. 사내에서 5명에게 아무 설명 없이 폰만 건네고 첫 60초를 지켜봐 주세요. 5명이면 큰 문제는 대부분 보여요 (연구마다 55~99%). 고친 뒤 다른 5명에게 한 번 더 하는 편이 한 번에 10명보다 좋아요.</div>
+   ${!n&&String(ST.pt||'').trim()?`<div class="tconf"><span class="tpill mid">읽지 못함</span><span>관찰 줄을 찾지 못했어요. 한 줄에 한 명씩 “첫탭 4초 / 멈칫: … / 한판더 O” 처럼 적어 주세요.</span></div>`:''}
    ${n?`<div class="ttiles"><div><small>스스로 ‘한 판 더’</small><b class="${rate==null?'':rate>=60?'cgood':rate>=40?'cmid':'cbad'}">${yn.length?`${y}/${yn.length}명`:'-'}</b></div><div><small>첫 탭까지 (중앙값)</small><b>${ftm!=null?ftm+'초':'-'}</b></div><div><small>같은 곳에서 멈칫</small><b>${common.length?esc(common[0][0]):'-'}</b></div></div>
     <div class="tbig" style="font-size:18px;margin-top:12px">${head}</div>
     ${n<5?`<div class="tconf"><span class="tpill no">확신 낮음</span><span>아직 ${n}명이라 참고만 해 주세요. 5명을 채우면 더 믿을 만해요.</span></div>`:''}
@@ -1186,7 +1189,7 @@ function installsOf(t){ const m=String(t).match(/(?:설치|인스톨|installs?)\
 function numList(nc){ const ok=nc.rows.filter(r=>r.ok===true).length, bad=nc.rows.filter(r=>r.ok===false).length, miss=nc.miss.length, inst=installsOf(ST.text);
   const u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''], f=(r,v)=>v==null?'-':u(r)[0]+v+u(r)[1];
   const row=r=>{ const v=r.o.val, th=r.th; let d='', cls='cmid', bar='';
-    if(v!=null&&th){ const low=/CPI/.test(r.k)&&!/상승/.test(r.k)||r.o.m&&r.o.m.dir<0; const pct=Math.round(Math.abs(v-th)/th*100); d=r.ok?(pct?`기준보다 ${pct}% ${low?'낮아요':'높아요'}`:'기준과 같아요'):`기준보다 ${pct}% ${low?'높아요':'낮아요'}`; cls=r.ok?'cgood':'cbad';
+    if(v!=null&&th){ const low=/CPI/.test(r.k)&&!/상승/.test(r.k)||r.o.m&&r.o.m.dir<0; const pct=Math.round(Math.abs(v-th)/th*100); d=r.between?`진행 기준보다 ${pct}% 낮아요 · 킬 기준은 넘음 (회색 구간)`:r.ok?(pct?`기준보다 ${pct}% ${low?'낮아요':'높아요'}`:'기준과 같아요'):`기준보다 ${pct}% ${low?'높아요':'낮아요'}`; cls=r.ok?'cgood':'cbad';
       const mx=Math.max(v,th,r.past?r.past.med:0)*1.25||1; bar=`<div class="tgauge"><i style="width:${Math.min(100,v/mx*100)}%" class="${r.ok?'g':'b'}"></i><s style="left:${th/mx*100}%" title="기준"></s>${r.past?`<u style="left:${Math.min(100,r.past.med/mx*100)}%" title="지난 중간값"></u>`:''}</div>`; }
     else if(v==null) d='메모에서 못 찾았어요';
     let ci='';
@@ -1282,9 +1285,9 @@ function insightIdea(xs){ if(!xs.length) return `<div class="tins"><div class="t
     <div class="tr"><b>회의에서</b><span>${esc(EXP[o.x.f.id]||o.x.f.q)}</span></div>
     <div class="tf">${xs.length>1?`아래 ${xs.indexOf(o)+1}번 질문이에요 (지난 기록에서 나온 것 중 가장 앞). 정한 질문은 ‘이미 정했어요’로 지우면 다음 것이 올라와요.`:'정했으면 ‘이미 정했어요’를 누르세요.'}</div></div>`; }
 const ACT={CPI:'소재를 3개 이상으로 늘려 가장 싼 소재를 찾기',IPM:'광고 첫 3초 장면 바꾸기 (실제 플레이 장면 1개 포함)',CTR:'광고 첫 장면·썸네일 바꾸기',D1:'첫 판·첫 10초(튜토리얼)를 손보기',D7:'7일째 할 일(도감·목표 같은 메타) 먼저 만들기','플레이타임':'한 판 길이와 다음 목표를 늘리기',LTV:'광고 자리·인앱 상품 다시 보기',ROAS:'수익 쪽(광고 자리·상품)과 CPI를 같이 보기'};
-function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), killRows=nc.rows.filter(r=>r.kind==='kill'), andK=killRows.some(r=>r.tand);
+function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), killRows=nc.rows.filter(r=>r.kind==='kill'||r.killTh!=null), andK=killRows.some(r=>r.tand);
   let kill=bad.filter(r=>r.kind==='kill'); if(andK&&kill.length<killRows.filter(r=>r.ok!=null).length) kill=[];
-  const goMiss=bad.filter(r=>r.kind==='go'), gray=!kill.length&&killRows.length>0&&bad.length>0;
+  const goMiss=bad.filter(r=>r.kind==='go'), gray=!kill.length&&(killRows.length>0&&bad.length>0||bad.some(r=>r.between));
   if(!nc.rows.length) return '';
   if(!ok.length&&!bad.length) return `<div class="tins"><div class="tl">핵심 인사이트</div><div class="tb">숫자를 아직 못 읽었어요</div><div class="tr"><b>먼저 할 일</b><span>아래 표에 CPI·D1·D7·플레이타임을 직접 넣으면 바로 판정해요. “D1 31%”처럼 지표 이름 바로 뒤에 숫자를 적으면 잘 읽어요.</span></div></div>`;
   const gap=r=>{ const v=+r.o.val, t=+r.th; if(!(v>0&&t>0)) return 0; return /CPI/.test(r.k)?(v-t)/t:(t-v)/t; };
