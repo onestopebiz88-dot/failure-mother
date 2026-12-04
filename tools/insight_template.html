@@ -180,6 +180,9 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .ntab td,.ntab th{padding:8px 6px}.thin{width:64px;font:inherit;font-size:14px;padding:4px 6px;border:1px solid #e5e8eb;border-radius:8px}
 #stGo.tbtn{margin-top:14px}
 .tw{max-width:640px;margin:0 auto;padding:8px 4px 96px}
+.tins{background:#13243b;color:#fff;border-radius:20px;padding:20px 20px 16px;margin:14px 0 18px}.tins .tl{font-size:13px;font-weight:700;color:#8fb8ff;letter-spacing:.2px}.tins .tb{font-size:21px;font-weight:800;line-height:1.35;margin:6px 0 12px}.tins .tr{display:flex;gap:10px;font-size:14.5px;line-height:1.5;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}.tins .tr>b{flex:0 0 78px;white-space:nowrap;color:#8fb8ff;font-weight:700}.tins .tr span b{color:#ffd27a}.tins .tf{font-size:12.5px;color:#a9b6c6;margin-top:8px}
+.vok{color:#7ee2a8!important}.vno{color:#ff9b9b!important}
+.tstep{display:flex;gap:6px;margin:4px 0 18px;flex-wrap:wrap}.tstep div{flex:1 1 0;min-width:92px;background:#f2f6fc;border-radius:14px;padding:10px 10px;font-size:13px;line-height:1.4;color:#333d4b}.tstep div b{display:block;color:#3182f6;font-size:12px;margin-bottom:2px}
 .tkick{color:#3182f6;font-weight:700;font-size:15px;margin:4px 0 6px}
 .th1{font-size:28px;line-height:1.3;font-weight:800;letter-spacing:-.5px;margin:0 0 12px;color:#191f28}.th1 em{font-style:normal;color:#3182f6}
 .tsub{font-size:15.5px;color:#4e5968;line-height:1.6;margin:0 0 16px}
@@ -211,7 +214,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 <div class="top">
   <div class="bar">
     <div class="brand" title="회의록에서 뽑은 데이터로 보는 프로젝트 인사이트"><div class="logo">母</div><b>실패는 성공의 어머니</b></div>
-    <nav class="tabs" id="tabs"><button data-t="st" class="on">① 새 프로젝트 시작 전</button><button data-t="cm">② 함께 배운 점</button><button data-t="pj">③ 지난 프로젝트 기록</button><button data-t="src">회의 일지</button>
+    <nav class="tabs" id="tabs"><button data-t="st" class="on">① 새 프로젝트 점검</button><button data-t="cm">② 배운 점</button><button data-t="pj">③ 지난 기록</button><button data-t="src">회의 일지</button>
       <span class="grow"></span>
       <div class="menu"><button class="mbtn" id="moreBtn" type="button">더 보기 ▾</button><div class="mlist"><button data-t="pp">원문 → 정제 → 키워드<span>회의 하나가 데이터가 되는 과정</span></button><button data-t="int">연동<span>슬랙·노션에서 가져오기 · 내보내기</span></button></div></div>
       <button data-t="in" class="cta">＋ 회의 입력</button></nav>
@@ -915,7 +918,7 @@ function todoItems(r,all){ const R=f2Stats(), pri=RPRI[ST.role]||[], st=STF[ST.s
   const xs=fx.concat(r.f2.filter(x=>x.hit&&!x.na)).filter(x=>!ST.done.includes(x.f.id)).map(x=>{ const st2=R.find(y=>y.f.id===x.f.id); return {x,n:st2?st2.bad.length:null,nb:R[0].nb,h:x.basic?null:hoRate(x.f),pr:pri.indexOf(x.f.id),sp:st.indexOf(x.f.id)}; });
   const now=xs.filter(o=>o.sp>=0).sort((a,b)=>((a.pr<0?9:a.pr)-(b.pr<0?9:b.pr))||(a.sp-b.sp));
   return all?xs.filter(o=>o.sp<0):now.slice(0,3); }
-const tag=h=>!h?'':h.r>=60?'<span class="tpill ok">새 기록에서도 확인됨</span>':h.r>=30?'<span class="tpill mid">새 기록에선 약하게</span>':'<span class="tpill no">새 기록에선 안 맞음</span>';
+const tag=h=>!h?'':h.r>=60?'<span class="tpill ok" title="패턴을 찾은 뒤 들어온 프로젝트에서도 다시 나왔어요">최근 프로젝트에서도 반복</span>':h.r>=30?'<span class="tpill mid" title="패턴을 찾은 뒤 들어온 프로젝트에선 가끔만 나왔어요">최근엔 가끔</span>':'<span class="tpill no" title="패턴을 찾은 뒤 들어온 프로젝트에선 거의 안 나왔어요">최근엔 드묾</span>';
 function evLine(x){ if(x.byFill) return '빈칸에 적은 답을 봤어요';
   if(x.basic) return x.neg.length?`“${esc(x.neg[0].slice(0,60))}” — 아직 안 한다고 읽었어요`:'플레이 테스트·프로토로 확인한다는 문장이 없어요';
   if(x.f.id==='one') return x.ev.length?`읽은 문장: “${esc(x.ev[0].slice(0,60))}”`:'소재 개수를 적은 문장이 없어요';
@@ -1105,17 +1108,48 @@ function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posT
      <div class="twhy">아래를 한 줄씩 더 쓰면 그 아이디어에 맞춰 다시 봐요.</div>
      <ul class="tul">${miss.map(x=>`<li>${esc(x.h[3])}</li>`).join('')}</ul>
      <button class="tbtn2" id="stAdd">빈칸 채우러 가기</button></div>`:''}`; }
+/* ── 결과 맨 위 '핵심 인사이트' 한 장: 무엇을 알게 됐고, 회의에서 무엇을 하면 되는지 ── */
+const INS_HEAD={fun:'손맛을 언제 누구에게 확인할지 안 정했어요',one:'광고 소재가 1~2개뿐이에요',money:'돈 버는 방식이 아직 없어요',scale:'예산을 키울 때의 기준이 없어요',meta:'7일째 할 일(장기 목표)이 없어요',fake:'가짜 스토어 숫자를 그대로 믿고 있어요',pass:'통과 뒤에 볼 기준이 없어요'};
+function stopMode(ps){ const c={}; ps.forEach(p=>{ const i=SC.findIndex(x=>x.st.some(z=>String(p.stopName||'').includes(z))), k=i>=0?SC[i].n.replace(/^\d+\s*/,''):p.stopName; if(k) c[k]=(c[k]||0)+1; }); const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return e?{s:e[0],n:e[1]}:null; }
+function insightIdea(xs){ if(!xs.length) return `<div class="tins"><div class="tl">핵심 인사이트</div><div class="tb">지난 프로젝트에서 반복된 빈칸이 이 메모엔 없어요</div><div class="tr"><b>다음</b><span>MVP 범위를 정했다면 단계를 ‘MVP 범위’로 바꿔 다시 점검해 보세요.</span></div></div>`;
+  const o=xs.find(y=>!y.x.basic)||xs[0], R=f2Stats().find(y=>y.f.id===o.x.f.id), sm=R&&!o.x.basic?stopMode(R.bad):null;
+  const why=o.x.basic?'지난 기록과 상관없이, 손맛이 없으면 광고·리텐션 숫자가 모두 흔들려요. 모든 아이디어에 먼저 묻는 질문이에요.'
+    :o.n===o.nb?`끝난 지난 프로젝트 <b>${o.nb}개 모두</b> 이 칸이 비어 있었어요. 실패를 가르는 신호라기보다, 늘 놓쳐 온 칸이에요.`
+    :`같은 빈칸으로 출발한 지난 프로젝트 <b>${o.n}개</b>(끝난 ${o.nb}개 중)${sm?`는 주로 <b>${esc(sm.s)}</b> 단계에서 멈췄어요 (${sm.n}개)`:'가 있었어요'}.`;
+  return `<div class="tins"><div class="tl">핵심 인사이트 · 이 메모에서 가장 먼저 볼 것</div>
+    <div class="tb">${esc(INS_HEAD[o.x.f.id]||o.x.f.q)}</div>
+    <div class="tr"><b>왜 중요</b><span>${why}</span></div>
+    <div class="tr"><b>회의에서</b><span>${esc(EXP[o.x.f.id]||o.x.f.q)}</span></div>
+    <div class="tf">${xs.length>1?`아래 ${xs.indexOf(o)+1}번 질문이에요 (지난 기록에서 나온 것 중 가장 앞). 정한 질문은 ‘이미 정했어요’로 지우면 다음 것이 올라와요.`:'정했으면 ‘이미 정했어요’를 누르세요.'}</div></div>`; }
+const ACT={CPI:'소재를 3개 이상으로 늘려 가장 싼 소재를 찾기',IPM:'광고 첫 3초 장면 바꾸기 (실제 플레이 장면 1개 포함)',CTR:'광고 첫 장면·썸네일 바꾸기',D1:'첫 판·첫 10초(튜토리얼)를 손보기',D7:'7일째 할 일(도감·목표 같은 메타) 먼저 만들기','플레이타임':'한 판 길이와 다음 목표를 늘리기',LTV:'광고 자리·인앱 상품 다시 보기',ROAS:'수익 쪽(광고 자리·상품)과 CPI를 같이 보기'};
+function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), kill=bad.filter(r=>/메모/.test(r.src||''));
+  if(!nc.rows.length) return '';
+  const gap=r=>{ const v=+r.o.val, t=+r.th; if(!(v>0&&t>0)) return 0; return /CPI/.test(r.k)?(v-t)/t:(t-v)/t; };
+  const worst=(kill.length?kill:bad).slice().sort((a,b)=>gap(b)-gap(a))[0], u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''];
+  const fmt=(r,v)=>u(r)[0]+v+u(r)[1];
+  const verdict=kill.length?`<span class="vno">메모에 적은 킬 기준 아래</span>예요 — 피벗·킬을 정하는 회의가 필요해요`
+    :bad.length>=2?`기준 아래가 <span class="vno">${bad.length}개</span> — 이대로 다음 단계로 가긴 어려워요`
+    :bad.length===1?`<span class="vno">${esc(bad[0].k)}</span> 하나만 기준 아래 — 그 지표에 집중하면 돼요`
+    :`<span class="vok">기준을 모두 넘었어요</span> — 다음 단계 목표를 정할 차례예요`;
+  const act=worst?(ACT[worst.k.replace(/\s.*$/,'')]||ACT[Object.keys(ACT).find(k=>worst.k.includes(k))]||'이 지표를 올릴 방법 1개를 정하기'):'다음 단계(폴리싱) 목표 숫자와 판정자 정하기';
+  return `<div class="tins"><div class="tl">핵심 인사이트 · 이 숫자가 말하는 것</div>
+    <div class="tb">${verdict}</div>
+    ${worst?`<div class="tr"><b>${kill.length?'걸린 기준':'가장 큰 차이'}</b><span><b>${esc(worst.k)}</b> ${fmt(worst,worst.o.val)} (기준 ${fmt(worst,worst.th)}${kill.includes(worst)?', 메모의 킬 기준':''})</span></div>`:''}
+    ${nc.warn.length?`<div class="tr"><b>숫자 사이</b><span>${esc(nc.warn[0])}</span></div>`:''}
+    <div class="tr"><b>먼저 할 일</b><span>${esc(act)}</span></div>
+    <div class="tf">통과 ${ok.length} · 미달 ${bad.length}${nc.miss.length?` · 못 읽음 ${nc.miss.length} (${nc.miss.map(esc).join(', ')})`:''} — 아래 표에서 값과 기준을 직접 고칠 수 있어요.</div></div>`; }
 function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.stage!=='idea'&&ST.stage!=='mvp', doneX=r.f2.concat(r.fun?[r.fun]:[]).filter(x=>ST.done.includes(x.f.id));
   return `<div class="tw">
    <button class="tback" id="stBack">← 다시 입력하기</button>
    ${pjPrev().length?`<div class="tcard tnote" style="margin-top:6px">앞 단계 메모 ${pjPrev().length}개(${pjPrev().map(x=>esc(x.n)).join(' · ')})를 이어서 봤어요. 거기서 답한 질문은 다시 묻지 않아요.</div>`:''}
    <div class="tkick">‘${esc(ideaTitle(PJ&&PJ.on&&PJ.title||ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
-   ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${stageResult()}`; })(numCheck(ST.text))
+   ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>정해 두세요`:'지난 프로젝트에서 반복된<br>빈칸이 없어요'}</h1>
    <p class="tsub">끝난 지난 프로젝트 ${bad.length}개(전체 ${P.length}개)에서 반복된 것 중, 이 메모에 아직 없는 것이에요.</p>
+   ${insightIdea(xs)}
    ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
      <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
-     <div class="tev">근거: ${evLine(o.x)}</div>
+     <div class="tev">메모에서 본 것: ${evLine(o.x)}</div>
      <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 지난 기록 통계가 아니라, 모든 아이디어에 먼저 묻는 것이에요':o.n===o.nb?`끝난 ${o.nb}개 <b>모두</b> 이랬어요 — 실패를 가르는 신호라기보다 <b>늘 비어 있던 칸</b>이에요 ${tag(o.h)}`:`끝난 ${o.nb}개 중 <b>${o.n}개</b>가 이랬어요 ${tag(o.h)}`}</div>
      <button class="tok" data-done="${o.x.f.id}">이미 정했어요</button></div>`).join('')}
    ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b> — 지금 단계에선 앞에 두지 않았어요<ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} <span class="small muted">(끝난 ${o.nb}개 중 ${o.n}개)</span></li>`).join('')}</ul></div>`:''; })()}
@@ -1135,6 +1169,7 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    <div class="tkick">새 프로젝트 점검</div>
    <h1 class="th1">새 게임 아이디어,<br><em>미리 점검</em>해 볼까요?</h1>
    <p class="tsub">회의록·혼자 쓴 메모·AI가 낸 아이디어·테스트 결과 무엇이든 그대로 붙여 넣으세요.</p>
+   <div class="tstep"><div><b>1 붙여 넣기</b>메모 그대로</div><div><b>2 비교</b>지난 프로젝트 ${P.length}개와</div><div><b>3 받는 것</b>${late?'숫자 판정 + 먼저 할 일':'회의 전에 정할 질문 3개'}</div></div>
    <div class="tlab">지금 어느 단계예요?</div>
    <div class="tseg">${STG.map(x=>`<button class="${ST.stage===x[0]?'on':''}" data-stg="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
    <div class="tlab">내 역할 <span>(고르면 내 관점 질문부터 보여 줘요)</span></div>
