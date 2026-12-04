@@ -961,7 +961,7 @@ function readMetrics(text){ const out={}, L=text.split('\n'), head=[], start=[];
     const isT=isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표)/.test(after);
     const w=DROP_RE.test(line)?-9:(REF_RE.test(line)||REFH_RE.test(head[li]))?-2:SUM_RE.test(line)?2:0;
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
-    add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
+    add(m,v,w,line,isT,day); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
   /* 마크다운 표: 머리줄의 지표 열 + 합계 행 */
   for(let i=0;i<L.length;i++){ if(!/^\s*\|/.test(L[i])||!/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')) continue;
     const hd=L[i].split('|').map(c=>c.trim()); let j=i+2;
