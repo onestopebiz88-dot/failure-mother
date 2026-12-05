@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>실패는 성공의 어머니 — 프로젝트 인사이트</title>
+<title>회의 전 10분</title>
 <style>
 .viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f6f6f4;--text-primary:#191919;--text-secondary:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
  --s-pass:#257de0;--s-stop:#f47230;--good:#0aac23;--critical:#dc3c3d;--ring:rgba(11,11,11,.10);--accent:#e8562a;--soft:#fde9e1;--chip:#f1f0ec}
@@ -183,7 +183,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .tg{font-size:.78em;font-weight:500;color:#8b95a1;margin-left:1px;letter-spacing:0}.tins .tg{color:#a9b6c6}
 .ttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.ttiles>div{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:12px 12px 10px}.tcard .ttiles>div{background:#f9fafb;border:0}.ttiles small{display:block;font-size:12.5px;color:#8b95a1}.ttiles b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;color:#191f28;margin-top:2px;word-break:keep-all}
 .cgood{color:#3182f6!important}.cbad{color:#f04452!important}.cmid{color:#b26a00!important}
-.tlist{padding:6px 18px 14px}.trow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid #f2f4f6}.trow:last-of-type{border-bottom:0}.trl b{font-size:16px;color:#191f28;display:block}.trl small,.trr small{display:block;font-size:13px;color:#8b95a1;line-height:1.45;margin-top:2px}.trr{text-align:right}.trr b{font-size:20px;font-weight:800;color:#191f28;letter-spacing:-.3px}
+.tlist{padding:6px 18px 14px}.trow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px 0;border-bottom:1px solid #f2f4f6}.trow:last-of-type{border-bottom:0}.trl b{font-size:16px;color:#191f28;display:block}.trl small,.trr small{display:block;font-size:13px;color:#8b95a1;line-height:1.45;margin-top:2px}.trr{text-align:right;max-width:190px}.trl{min-width:0}.trr b{font-size:20px;font-weight:800;color:#191f28;letter-spacing:-.3px}
 .tgauge{grid-column:1/-1;position:relative;height:8px;background:#f2f4f6;border-radius:4px;margin-top:8px}.tgauge i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.tgauge i.g{background:#3182f6}.tgauge i.b{background:#f04452}.tgauge s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#191f28;border-radius:1px}.tgauge u{position:absolute;top:-2px;bottom:-2px;width:2px;background:#b0b8c1}
 .tconf{display:flex;gap:8px;align-items:flex-start;background:#f9fafb;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.55;color:#4e5968}.tconf .tpill{margin:1px 0 0;flex:none}
 .tbig{font-size:21px;font-weight:800;line-height:1.35;color:#191f28;letter-spacing:-.3px}.tbig em{font-style:normal;color:#f04452}
@@ -226,7 +226,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 <body class="viz-root">
 <div class="top">
   <div class="bar">
-    <div class="brand" title="회의록에서 뽑은 데이터로 보는 프로젝트 인사이트"><div class="logo">母</div><b>실패는 성공의 어머니</b></div>
+    <div class="brand" title="지난 실패가 남긴 질문으로 단계 회의를 준비하는 도구"><div class="logo" style="font-size:12px">10′</div><b>회의 전 10분</b></div>
     <nav class="tabs" id="tabs"><button data-t="st" class="on">① 새 프로젝트 점검</button><button data-t="cm">② 배운 점</button><button data-t="pj">③ 지난 기록</button><button data-t="src">회의 일지</button>
       <span class="grow"></span>
       <div class="menu"><button class="mbtn" id="moreBtn" type="button">더 보기 ▾</button><div class="mlist"><button data-t="pp">원문 → 정제 → 키워드<span>회의 하나가 데이터가 되는 과정</span></button><button data-t="int">연동<span>슬랙·노션에서 가져오기 · 내보내기</span></button></div></div>
@@ -542,7 +542,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
   $('#view').innerHTML=`<div class="brief">
    <div class="bhero"><div class="small" style="margin-bottom:10px"><span class="link" id="rpBack" style="color:#c9d6e6">← 지난 프로젝트 기록</span></div>
     <span class="btag">프로젝트 리포트 | ${esc(p.genre)}</span>
-    <div class="bmeta">실패는 성공의 어머니 · ${esc(p.meetings[0]?p.meetings[0].date:p.start)} – ${esc(p.meetings.length?p.meetings[p.meetings.length-1].date:'')} · 회의록 ${p.meetings.length}개에서 자동 생성</div>
+    <div class="bmeta">회의 전 10분 · ${esc(p.meetings[0]?p.meetings[0].date:p.start)} – ${esc(p.meetings.length?p.meetings[p.meetings.length-1].date:'')} · 회의록 ${p.meetings.length}개에서 자동 생성</div>
     <h1>${H1}</h1><p>${lead}</p>
     <div class="bchips"><span>${p.user?'직접 입력':p.real?'정제 안 된 회의록에서 변환':'가상 데이터'}</span>${Object.entries(kinds).map(([k,v])=>`<span>${esc(k)} ${v}</span>`).join('')}<span>핵심 기능: ${esc(p.core||'-')}</span></div></div>
    <div class="bkpis">${kp.join('')}</div>
@@ -1189,7 +1189,7 @@ function installsOf(t){ const m=String(t).match(/(?:설치|인스톨|installs?)\
 function numList(nc){ const ok=nc.rows.filter(r=>r.ok===true).length, bad=nc.rows.filter(r=>r.ok===false).length, miss=nc.miss.length, inst=installsOf(ST.text);
   const u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''], f=(r,v)=>v==null?'-':u(r)[0]+v+u(r)[1];
   const row=r=>{ const v=r.o.val, th=r.th; let d='', cls='cmid', bar='';
-    if(v!=null&&th){ const low=/CPI/.test(r.k)&&!/상승/.test(r.k)||r.o.m&&r.o.m.dir<0; const pct=Math.round(Math.abs(v-th)/th*100); d=r.between?`진행 기준보다 ${pct}% 낮아요 · 킬 기준은 넘음 (회색 구간)`:r.ok?(pct?`기준보다 ${pct}% ${low?'낮아요':'높아요'}`:'기준과 같아요'):`기준보다 ${pct}% ${low?'높아요':'낮아요'}`; cls=r.ok?'cgood':'cbad';
+    if(v!=null&&th){ const low=/CPI/.test(r.k)&&!/상승/.test(r.k)||r.o.m&&r.o.m.dir<0; const pct=Math.round(Math.abs(v-th)/th*100); d=r.between?`진행 기준보다 ${pct}% 낮아요<br>킬 기준은 넘음 · 회색 구간`:r.ok?(pct?`기준보다 ${pct}% ${low?'낮아요':'높아요'}`:'기준과 같아요'):`기준보다 ${pct}% ${low?'높아요':'낮아요'}`; cls=r.ok?'cgood':r.between?'cmid':'cbad';
       const mx=Math.max(v,th,r.past?r.past.med:0)*1.25||1; bar=`<div class="tgauge"><i style="width:${Math.min(100,v/mx*100)}%" class="${r.ok?'g':'b'}"></i><s style="left:${th/mx*100}%" title="기준"></s>${r.past?`<u style="left:${Math.min(100,r.past.med/mx*100)}%" title="지난 중간값"></u>`:''}</div>`; }
     else if(v==null) d='메모에서 못 찾았어요';
     let ci='';
