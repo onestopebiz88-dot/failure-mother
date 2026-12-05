@@ -938,7 +938,7 @@ function evLine(x){ if(x.byFill) return '빈칸에 적은 답을 봤어요';
   if(x.basic) return x.neg.length?`“${esc(x.neg[0].slice(0,60))}” — 아직 안 한다고 읽었어요`:'플레이 테스트·프로토로 확인한다는 문장이 없어요';
   if(x.f.id==='one') return x.ev.length?`읽은 문장: “${esc(x.ev[0].slice(0,60))}”`:'소재 개수를 적은 문장이 없어요';
   if(x.neg.length) return `“${esc(x.neg[0].slice(0,60))}” — 미루거나 안 한다고 읽었어요`;
-  return '관련 문장을 찾지 못했어요'; }
+  return '메모에 아직 이 내용이 없어요'; }
 
 /* ── 단계별 숫자 점검 (CPI 테스트 결과 이후) ── */
 const MET=[{k:'CPI',re:/CPI[^\d$\n+%]{0,8}\$?\s*([\d.]+)(?![\d.]*\s*%)/gi,u:'$',dir:-1,g:'CPI'},{k:'IPM',re:/IPM[^\d\n]{0,6}([\d.]+)/gi,u:'',dir:1,g:'IPM'},
@@ -1200,7 +1200,7 @@ function numList(nc){ const ok=nc.rows.filter(r=>r.ok===true).length, bad=nc.row
    <div class="tcard tlist">${nc.rows.map(row).join('')}<div class="small muted" style="margin-top:10px">막대: 파란 칸 = 이번 값 · 검은 선 = 기준 · 회색 선 = 지난 프로젝트 중간값</div>${!inst&&nc.rows.some(r=>/^D\d+$/.test(r.k)&&r.o.val!=null)?'<div class="small muted" style="margin-top:4px">설치 수(예: “설치 800건”)를 같이 적어 주시면 D1·D7이 얼마나 흔들릴 수 있는지(확신도)도 보여 드려요.</div>':''}</div>`; }
 /* 용어 옆에 괄호로 뜻 붙이기 — 화면마다 처음 한 번만 */
 const TERMS=[['CPI','설치 1건당 광고비'],['IPM','광고 1,000번 노출당 설치 수'],['CTR','광고 클릭률'],['D1','설치 다음 날 다시 온 비율'],['D7','7일째 다시 온 비율'],['D14','14일째 다시 온 비율'],['D30','30일째 다시 온 비율'],['ROAS','쓴 광고비 대비 번 돈'],['LTV','한 명이 벌어 줄 예상 수익'],['MVP','핵심만 넣은 첫 버전'],['UA','광고로 사용자 모으기'],['BM','돈 버는 방식'],['IAA','게임 속 광고 수익'],['IAP','인앱 결제'],
- ['킬 기준','접기로 하는 숫자'],['피벗','방향 바꾸기'],['회색 구간','접지도 밀지도 애매한 구간'],['보상형 광고','보면 보상을 주는 광고'],['소재','광고 영상·이미지'],['리텐션','다시 오는 비율'],['코호트','같은 때·같은 경로로 들어온 사람 묶음'],['메타','판 밖의 장기 목표'],['소프트런칭','일부 국가 먼저 출시'],['스케일업','광고 예산 키우기'],['플레이타임','하루 평균 플레이 시간'],['세션','한 번 켜서 끌 때까지'],['봇','자동으로 플레이하는 프로그램'],['폴리싱','다듬기']];
+ ['킬 기준','접기로 하는 숫자'],['피벗','방향 바꾸기'],['회색 구간','접지도 밀지도 애매한 구간'],['보상형 광고','보면 보상을 주는 광고'],['소재','광고 영상·이미지'],['리텐션','다시 오는 비율'],['ARPDAU','하루 한 명당 매출'],['코호트','같은 때·같은 경로로 들어온 사람 묶음'],['메타','판 밖의 장기 목표'],['소프트런칭','일부 국가 먼저 출시'],['스케일업','광고 예산 키우기'],['플레이타임','하루 평균 플레이 시간'],['세션','한 번 켜서 끌 때까지'],['봇','자동으로 플레이하는 프로그램'],['폴리싱','다듬기']];
 const TERM_RE=TERMS.map(([k,v])=>[new RegExp((/^[A-Za-z]/.test(k)?'(?<![A-Za-z0-9])':'')+k.replace(/[.*+?^${}()|[\]\\%]/g,'\\$&')+(/[A-Za-z0-9]$/.test(k)?'(?![A-Za-z0-9])':'')+'(?!\\s?[(（])'),v,k]);
 function glossify(root){ if(!root) return; const used=new Set(), skip='textarea,select,option,input,script,style,.tgl,.tg,code,svg,button,.tpd:not([open])';
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest(skip))?1:3}); const nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
@@ -1263,7 +1263,7 @@ function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posT
   return `${releasedCard(stripNames(t))}<div class="tsec">비슷하게 출발한 지난 프로젝트</div>
    ${genreNone?`<div class="tcard tnote">${esc(gs.map(g=>g[2]).join('·'))} 장르의 지난 기록이 없어요. 아래는 테마만 겹치거나, 모든 장르에서 반복된 것이에요.</div>`:''}
    ${sims.length?sims.map(x=>{ const ls=lesOf(x.p); return `<div class="tcard tsim"><div class="tsn"><b>${esc(pn(x.p))}</b><span>${esc(x.p.genre)} · ${esc(x.p.core)}</span></div>
-     <div class="tsr">${x.gm.length?`<span class="tpill ok">비슷한 장르: ${esc(x.gm.map(g=>g[2]).join(' + '))}</span>`:''}${x.th.map(w=>`<span class="tpill mid">같은 테마: ${esc(w)}</span>`).join('')}</div>
+     <div class="tsr">${x.gm.length?`<span class="tpill ok">장르: ${esc(x.gm.map(g=>g[2]).join(' + '))}</span>`:''}${x.th.map(w=>`<span class="tpill mid">테마: ${esc(w)}</span>`).join('')}</div>
      <div class="tso">${x.p.ongoing?`아직 진행 중${ls.length?' · 지금 걸린 것: <b>'+ls.map(esc).join(', ')+'</b>':''}`:`${esc(x.p.stopName)} 단계에서 멈춤${ls.length?` → 남긴 배움: <b>${ls.map(esc).join(', ')}</b>`:''}`}</div>
      <span class="link small" data-pid="${x.p.id}">이 프로젝트 회의 기록 보기</span></div>`; }).join(''):(genreNone?'':`<div class="tcard"><div class="twhy" style="margin:0">장르·테마가 겹치는 지난 프로젝트가 없어요. 위 질문은 모든 장르에서 반복된 것이에요.</div></div>`)}
    ${miss.length?`<div class="tsec">${short?'아이디어가 짧아서 일반적인 질문 위주예요':'이 내용이 더 있으면 더 정확해요'}</div>
@@ -1278,12 +1278,12 @@ function insightIdea(xs){ if(!xs.length) return `<div class="tins"><div class="t
   const o=xs.find(y=>!y.x.basic)||xs[0], R=f2Stats().find(y=>y.f.id===o.x.f.id), sm=R&&!o.x.basic?stopMode(R.bad):null;
   const why=o.x.basic?'지난 기록과 상관없이, 손맛이 없으면 광고·리텐션 숫자가 모두 흔들려요. 모든 아이디어에 먼저 묻는 질문이에요.'
     :o.n===o.nb?`끝난 지난 프로젝트 <b>${o.nb}개 모두</b> 이 칸이 비어 있었어요. 실패를 가르는 신호라기보다, 늘 놓쳐 온 칸이에요.`
-    :`같은 빈칸으로 출발한 지난 프로젝트 <b>${o.n}개</b>(끝난 ${o.nb}개 중)${sm?`는 주로 <b>${esc(sm.s)}</b> 단계에서 멈췄어요 (${sm.n}개)`:'가 있었어요'}.`;
+    :`이 칸을 비워 둔 지난 프로젝트 <b>${o.n}개</b>${sm?`는 주로 <b>${esc(sm.s)}</b> 단계에서 멈췄어요`:'가 있었어요'}.`;
   return `<div class="tins"><div class="tl">핵심 인사이트 · 이 메모에서 가장 먼저 볼 것</div>
     <div class="tb">${esc(INS_HEAD[o.x.f.id]||o.x.f.q)}</div>
     <div class="tr"><b>왜 중요</b><span>${why}</span></div>
     <div class="tr"><b>회의에서</b><span>${esc(EXP[o.x.f.id]||o.x.f.q)}</span></div>
-    <div class="tf">${xs.length>1?`아래 ${xs.indexOf(o)+1}번 질문이에요 (지난 기록에서 나온 것 중 가장 앞). 정한 질문은 ‘이미 정했어요’로 지우면 다음 것이 올라와요.`:'정했으면 ‘이미 정했어요’를 누르세요.'}</div></div>`; }
+    <div class="tf">${xs.length>1?`아래 ${xs.indexOf(o)+1}번 질문이에요. 이미 정했으면 ‘이미 정했어요’를 눌러 주세요.`:'정했으면 ‘이미 정했어요’를 누르세요.'}</div></div>`; }
 const ACT={CPI:'소재를 3개 이상으로 늘려 가장 싼 소재를 찾기',IPM:'광고 첫 3초 장면 바꾸기 (실제 플레이 장면 1개 포함)',CTR:'광고 첫 장면·썸네일 바꾸기',D1:'첫 판·첫 10초(튜토리얼)를 손보기',D7:'7일째 할 일(도감·목표 같은 메타) 먼저 만들기','플레이타임':'한 판 길이와 다음 목표를 늘리기',LTV:'광고 자리·인앱 상품 다시 보기',ROAS:'수익 쪽(광고 자리·상품)과 CPI를 같이 보기'};
 function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.filter(r=>r.ok===true), killRows=nc.rows.filter(r=>r.kind==='kill'||r.killTh!=null), andK=killRows.some(r=>r.tand);
   let kill=bad.filter(r=>r.kind==='kill'); if(andK&&kill.length<killRows.filter(r=>r.ok!=null).length) kill=[];
@@ -1312,19 +1312,18 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    <div class="tkick">‘${esc(ideaTitle(ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>같이 정해 볼까요?`:'지난 프로젝트에서 반복된<br>빈칸이 없어요'}</h1>
-   <p class="tsub">끝난 지난 프로젝트 ${bad.length}개(전체 ${P.length}개)에서 반복된 것 중, 이 메모에 아직 없는 것이에요.</p>
+   <p class="tsub">지난 프로젝트들이 자주 비워 둔 칸 중, 이 메모에 아직 없는 것이에요.</p>
    ${insightIdea(xs)}
    ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
      <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
      <div class="tev">메모에서 본 것: ${evLine(o.x)}</div>
-     <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 지난 기록 통계가 아니라, 모든 아이디어에 먼저 묻는 것이에요':o.n===o.nb?`끝난 ${o.nb}개 <b>모두</b> 이랬어요 — 실패를 가르는 신호라기보다 <b>늘 비어 있던 칸</b>이에요 ${tag(o.h)}`:`끝난 ${o.nb}개 중 <b>${o.n}개</b>가 이랬어요 ${tag(o.h)}`}</div>
+     <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 모든 아이디어에 먼저 묻는 질문이에요':o.n===o.nb?`지난 프로젝트 ${o.nb}개 <b>모두</b> 비워 뒀던 칸이에요 ${tag(o.h)}`:`지난 프로젝트 ${o.nb}개 중 <b>${o.n}개</b>가 비워 뒀어요 ${tag(o.h)}`}</div>
      <button class="tok" data-done="${o.x.f.id}">이미 정했어요</button></div>`).join('')}
-   ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b> — 지금 단계에선 앞에 두지 않았어요<ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} <span class="small muted">(끝난 ${o.nb}개 중 ${o.n}개)</span></li>`).join('')}</ul></div>`:''; })()}
+   ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b><ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} </li>`).join('')}</ul></div>`:''; })()}
    ${ST.role&&ROLE_Q2[ST.role]&&!(ROLE_A2[ST.role]&&clauses(ctxText().split('\n')).some(c=>ROLE_A2[ST.role].test(c)&&!NEG_RE.test(c)))?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
    ${doneX.length?`<div class="small muted" style="margin:8px 2px">이미 정했다고 표시한 것: ${doneX.map(x=>`${esc(x.f.name)} <span class="link" data-undo="${x.f.id}">되돌리기</span>`).join(' · ')}</div>`:''}
    ${ST.stage==='mvp'?`${pmCard()}<div class="tsec">구현할 때</div>${ST.log?logCard():chkCard()}${ptCard()}`:''}
    ${ideaCards(r)}`}
-   <details class="tpd"><summary>PD용 근거 표 보기 (지난 프로젝트 전체 통계)</summary>${stResult(r)}</details>
   </div>`; }
 const GLOSS=[['CPI','설치 1건에 쓴 광고비 (낮을수록 좋음)'],['IPM','광고 1,000번 보여 줄 때 설치 수 (높을수록 광고가 끌림)'],['CTR','광고를 본 사람 중 누른 비율'],['D1 · D7','설치 다음 날 · 7일째에 다시 들어온 비율'],['플레이타임','하루 평균 플레이한 분'],['LTV','한 사람이 평생 벌어다 줄 것으로 예상하는 돈'],['ROAS','쓴 광고비 대비 번 돈 비율 (D30 ROAS = 30일까지)'],['IAA · IAP','게임 속 광고 수익 · 인앱 결제 수익'],['소재','UA 광고 영상·이미지']];
 function glossHtml(){ return `<details class="tpd tgl"><summary>용어가 낯설면 — CPI · IPM · D7 · ROAS 뜻 보기</summary><div class="tcard" style="margin-top:6px">${GLOSS.map(g=>`<div class="small" style="margin:4px 0"><b>${esc(g[0])}</b> · ${esc(g[1])}</div>`).join('')}</div></details>`; }
@@ -1350,21 +1349,19 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    <div class="tex"><span>예시로 해 보기</span>${pick.map(o=>`<button class="tchip" data-stex="${o.p.id}">${esc(o.k)}</button>`).join('')}</div>
    <div class="small muted" style="margin-top:6px">예시는 지난 프로젝트의 첫 기록 원문이에요. 넣은 글은 ‘프로젝트 이어 쓰기’를 켰을 때만 이 기기에 저장해요.</div>
    ${glossHtml()}
-   <details class="tmore" style="margin-top:28px"><summary>어떻게 점검하나요? <span>지난 프로젝트 ${P.length}개 근거 · 슈퍼센트 개발 단계 · 검증</span></summary><div id="stLearn"></div></details>
+   <details class="tmore" style="margin-top:28px"><summary>어떻게 점검하나요? <span>지난 프로젝트 ${P.length}개에서 자주 비어 있던 칸</span></summary><div id="stLearn"></div></details>
   </div>`; }
-function learnHtml(){ const bad=P.filter(outBad), done=P.filter(p=>!p.ongoing), good=done.filter(p=>!outBad(p));
-  const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
-  return `<div class="tcard tnote">판정 방법: 메모를 쉼표·마침표 단위 문장으로 나눠 주제별 낱말을 찾고, 같은 문장에 "안 함·나중에·보류" 같은 말이 있으면 다룬 것으로 치지 않아요. 판정마다 읽은 문장을 함께 보여 줘요. 틀리면 “이미 정했어요”로 지우세요.</div>
-   ${sec('01','슈퍼센트 개발 단계에서 어디서 기준을 못 넘었나','공개 자료의 슈퍼센트 방식(셀 MVP 2~3주 → CPI 테스트 → 폴리싱 → 스케일업 → 소프트런칭)에 지난 프로젝트를 올렸어요.')}
-   ${scStrip()}
-   ${f2Section('02')}
-   ${holdoutBox()}
-   ${sec('03',`교훈 카드 ${LES.length}장`,`끝난 지난 프로젝트 ${bad.length}개에서 많이 나온 순서예요.`)}
-   <div class="lgrid">${LES.map(L=>({L,n:lessonStats(L).hit.length})).sort((a,b)=>b.n-a.n).map((x,i)=>lessonCard(x.L,i)).join('')}</div>
-   <div class="bcall">끝난 프로젝트 ${bad.length}개에서 나온 거라 "이렇게 하면 실패한다"가 아니에요. ${good.length?'':'끝까지 잘 된 프로젝트가 아직 없어서 비교도 못 해요. '}그래서 판정 대신 <b>물어볼 질문</b>으로만 보여 줘요.</div>
-   ${sec('04','효과를 어떻게 재나','')}
-   ${kpiBox()}
-   <div class="src" style="margin-top:14px">근거는 <span class="link" id="stGoCm">② 함께 배운 점</span>, 프로젝트별 기록은 <span class="link" id="stGoPj">③ 지난 프로젝트 기록</span></div>`; }
+const PLAIN={pass:'CPI 테스트는 넘었는데, 그다음 단계에서 멈췄어요',one:'광고 소재를 1~2개만 만들었어요',fake:'“가짜 스토어라 실제는 다를 수 있다”고만 하고 넘어갔어요',money:'돈 버는 방식(광고 자리·인앱)을 정하지 않았어요',scale:'예산을 키울 때 이야기가 없었어요',meta:'7일째 할 일(장기 목표)이 없었어요'};
+function learnHtml(){ const bad=P.filter(outBad), R=f2Stats().map(x=>({x,n:x.bad.length,h:hoRate(x.f)})).sort((a,b)=>b.n-a.n), N=bad.length;
+  const stopAt=SC.map(x=>({n:x.n.replace(/^\d\s*/,''),c:bad.filter(p=>x.st.some(z=>String(p.stopName||'').includes(z))).length})).filter(x=>x.c);
+  return `<div class="tstep" style="margin-top:4px"><div><b>1 읽기</b>메모를 문장 단위로 나눠 읽어요</div><div><b>2 비교</b>지난 프로젝트 ${P.length}개의 첫 회의와 비교해요</div><div><b>3 질문</b>비어 있는 칸만 질문으로 보여 줘요</div></div>
+   <div class="tkick" style="margin-top:6px">지난 프로젝트가 자주 비워 둔 칸</div>
+   <div class="small muted" style="margin-bottom:4px">기준을 못 넘은 ${N}개 중 몇 개가 처음 회의에서 이 칸을 비워 뒀는지예요</div>
+   <div class="tcard tlist">${R.map(o=>{ const pct=Math.round(o.n/N*100), tag=o.h?(o.h.r>=60?['최근에도 반복','no']:o.h.r>=30?['최근엔 가끔','mid']:['최근엔 드묾','ok']):null;
+     return `<div class="trow"><div class="trl"><b style="font-size:15px">${esc(PLAIN[o.x.f.id]||o.x.f.name)}</b>${tag?`<small><span class="tpill ${tag[1]}" style="margin:2px 0 0">${tag[0]}</span></small>`:''}</div><div class="trr"><b>${o.n}개</b><small>${N}개 중</small></div><div class="tgauge"><i class="${pct>=60?'b':'g'}" style="width:${pct}%"></i></div></div>`; }).join('')}</div>
+   ${stopAt.length?`<div class="tkick" style="margin-top:18px">어느 단계에서 멈췄나</div><div class="ttiles" style="grid-template-columns:repeat(${Math.min(stopAt.length,3)},1fr)">${stopAt.map(x=>`<div><small>${esc(x.n)}</small><b>${x.c}개</b></div>`).join('')}</div>`:''}
+   <div class="teasy"><i>쉽게 말하면</i>CPI 테스트는 넘어도, 그다음 단계(돈 벌기·예산 키우기·오래 하기)를 처음에 안 정해서 멈춘 경우가 많았어요. 그래서 첫 회의 때부터 그 질문을 꺼내 드려요.</div>
+   <div class="small muted" style="margin-top:8px">모두 가상 기록이고, 끝까지 성공한 프로젝트는 아직 없어요. 그래서 “이러면 실패한다”가 아니라 물어볼 질문으로만 보여 드려요. 자세한 근거는 <span class="link" id="stGoCm">② 배운 점</span>, 프로젝트별 기록은 <span class="link" id="stGoPj">③ 지난 기록</span>에 있어요.</div>`; }
 function stView(){
   $('#view').innerHTML=ST.res?tossResult(ST.res):tossInput();
   window.scrollTo({top:0});
