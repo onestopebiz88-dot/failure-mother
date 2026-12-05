@@ -81,6 +81,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .word.rk{background:#fde7e7;color:#7a1f1f}.word b{font-weight:800}
 .prow-list{background:#fff;border-radius:16px;overflow:hidden}.prow{padding:14px 16px;border-bottom:1px solid #f2f4f6;cursor:pointer}.prow:last-child{border-bottom:0}.prow:active{background:#f9fafb}.pr1{display:flex;justify-content:space-between;align-items:center;gap:8px}.pr1 b{font-size:16px;color:#191f28}.pst{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f2f4f6;color:#6b7684}.pst.bad{background:#fff0f0;color:#d22030}.pst.on{background:#e8f3ff;color:#1b64da}.pr2{font-size:14px;color:#4e5968;margin-top:4px}.pr2 b{color:#191f28}.pr2 span{color:#8b95a1}.pr3{font-size:12.5px;color:#8b95a1;margin-top:3px}.pr3 em{font-style:normal;color:#e8742a}
 .vh{font-size:22px;line-height:1.4;letter-spacing:-.5px;margin:6px 0 4px;color:#191f28}.vh em{font-style:normal;color:#d22030}
+.crit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crit label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:#333d4b}.crit label i{font-style:normal;font-weight:400;color:#8b95a1}.crit label{min-width:0}.crit input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #e5e8eb;border-radius:10px;min-width:0;width:100%;box-sizing:border-box}
 .mmore{display:block;width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:700;color:#4e5968;background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:14px;cursor:pointer}.mmore span{font-weight:400;color:#8b95a1;font-size:13px;margin-left:6px}.mday{margin-top:14px}.mdh{font-size:13px;font-weight:700;color:#4e5968;padding:0 2px 6px}.mdh span{font-weight:400;color:#8b95a1;margin-left:4px}.mrow{background:#fff;padding:12px 14px;border-bottom:1px solid #f2f4f6}.mday .mrow:first-of-type{border-radius:14px 14px 0 0}.mday .mrow:last-child{border-radius:0 0 14px 14px;border-bottom:0}.mday .mrow:only-of-type{border-radius:14px}.mrow[data-src]{cursor:pointer}.mrow[data-src]:active{background:#f9fafb}.mr1{display:flex;gap:8px;align-items:baseline;min-width:0}.mr1 b{font-size:15px;color:#191f28;flex:none}.mr1 span{font-size:14px;color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mr2{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:13px}.mr2 em{font-style:normal;color:#d22030;font-weight:600}.mr2 i{font-style:normal;color:#8b95a1}
 .day{border-top:1px solid var(--grid);padding:10px 0 4px;display:grid;grid-template-columns:120px 1fr;gap:10px}.day .dlabel{font-size:13px;padding-top:6px}.day>div:not(.dlabel){grid-column:2}
 .mcard{border:1px solid var(--grid);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:13px}.mcard[data-src]{cursor:pointer}.mcard[data-src]:hover{background:#fafaf8}.mcard .mk{margin-top:5px;line-height:1.9}
@@ -460,7 +461,7 @@ const isEarly=st=>EARLY.includes(st);
 function splitWords(p){ const e=[], r=[]; p.sentences.forEach(s=>(isEarly(stageOf(p,s.meeting))?e:r).push(s));
   const W={e:wordItems(e),r:wordItems(r)}; // 결과 쪽에는 회의에 나온 숫자(지표)도 넣음: 기준 통과 = 해결, 미달 = 위험
   const mm={}; (p.meetings||[]).filter(m=>!isEarly(m.stage)&&m.data).forEach(m=>{ const seen=new Set(); m.data.numbers.filter(n=>!n.target&&n.value!=null).forEach(n=>{ const g=GATE.find(x=>x[1]===n.metric||(x[0]==='ROAS7'&&n.metric==='ROAS D7')||(x[0]==='ROAS30'&&n.metric==='ROAS D30')); if(seen.has(n.metric)) return; seen.add(n.metric);
-      const o=mm[n.metric]=mm[n.metric]||{w:n.metric,n:0,r:0,f:0,q:0,why:[]}; o.n++; if(g){ (g[3]>0?n.value>=g[2]:n.value<=g[2])?o.f++:o.r++; } }); });
+      const o=mm[n.metric]=mm[n.metric]||{w:n.metric,n:0,r:0,f:0,q:0,why:[]}; o.n++; if(g&&g[2]!=null){ (g[3]>0?n.value>=g[2]:n.value<=g[2])?o.f++:o.r++; } }); });
   Object.values(mm).forEach(o=>{ const ex=W.r.find(x=>x.w===o.w); if(ex){ ex.n+=o.n; ex.r+=o.r; ex.f+=o.f; } else W.r.push(o); });
   W.r=W.r.map(o=>({...o,sig:o.r>o.f?'위험':o.f>0?'해결':o.q>0?'확인 중':'중립'})).sort((a,b)=>b.n-a.n);
   return {W,e,r}; }
@@ -477,7 +478,7 @@ function ideaAnalysis(p){ const {W,e}=splitWords(p), H=P.filter(x=>!x.user&&!x.o
   const verdict=!cs.some(c=>c.pass)&&cs.length?['아이디어 단계에서 이미 어려웠음','no']:conds.length>=3?['시작 전부터 위험을 여러 개 안고 출발','no']:conds.length?['시작 전에 위험 신호가 일부 있었음','mid']:['시작 전에는 큰 위험이 보이지 않음','ok'];
   return {W:W.e,L,verdict,conds}; }
 function resultAnalysis(p,idea){ const {W,r}=splitWords(p); const m=p.metrics, L=[];
-  const rows=GATE.filter(g=>m[g[0]]!=null).map(g=>({name:g[1],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],v:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4])})); if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ok:m.LTV>=m.CPI,v:(m.LTV/m.CPI).toFixed(2)+'배'});
+  const rows=GATE.filter(g=>m[g[0]]!=null&&g[2]!=null).map(g=>({name:g[1],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],v:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4])})); if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ok:m.LTV>=m.CPI,v:(m.LTV/m.CPI).toFixed(2)+'배'});
   const fails=rows.filter(x=>!x.ok);
   if(!r.length&&!rows.length){ L.push('아직 결과 단계 회의가 없어요 — 테스트 회의를 넣으면 채워져요'); return {W:W.r,L,verdict:['아직 결과 없음','mid'],bridge:[]}; }
   L.push(rows.length?(fails.length?`기준 미달 <b>${fails.map(x=>`${esc(x.name)} ${x.v}`).join(' · ')}</b> / 통과 ${rows.filter(x=>x.ok).map(x=>esc(x.name)).join(' · ')||'없음'}`:`회의에 나온 게이트 숫자 ${rows.length}개가 <b>모두 기준 통과</b>`):'결과 회의는 있지만 게이트 숫자가 아직 없어요');
@@ -510,7 +511,21 @@ function splitHTML(p,idPrefix){ const I=ideaAnalysis(p), R=resultAnalysis(p,I); 
 
 /* ── 프로젝트 리포트 (브리핑 형식): 입력된 회의록에서 자동으로 만들어짐 ── */
 let RPID='';
-const GATE=[['IPM','IPM',35,1,''],['CPI','CPI',0.8,-1,'$'],['D1','D1',35,1,'%'],['D7','D7',10,1,'%'],['플레이타임','플레이타임',12,1,'분'],['ROAS7','ROAS D7',20,1,'%'],['ROAS30','ROAS D30',100,1,'%']];
+const CRIT_K=[['CPI','$','이하'],['IPM','','이상'],['D1','%','이상'],['D7','%','이상'],['플레이타임','분','이상'],['ROAS D7','%','이상'],['ROAS D30','%','이상'],['CPI 상승','%','이하']];
+/* 공개 기준: 퍼블리셔가 공개한 CPI 테스트 기준 + 공개 벤치마크로 판단한 값. 슈퍼센트 내부 기준은 공개되지 않아 쓰지 않음 */
+const PUB={hc:{name:'하이퍼캐주얼',v:{CPI:0.4,D1:35,D7:10,플레이타임:10},why:{CPI:'Homa가 공개한 하이퍼캐주얼 CPI 테스트 기준 ($0.40 미만)',D1:'Homa 공개 기준 35% 초과 · Supersonic 38%',D7:'판단값 — GameAnalytics 상위 25%가 7~8%, 한 퍼블리셔가 공개한 수정 목표가 13%라 그 사이로 정함',플레이타임:'Azur Games 공개 글 — 첫날 10분 이상이면 좋음'}},
+ hy:{name:'하이브리드캐주얼',v:{CPI:1.0,D1:40,D7:12},why:{CPI:'Homa가 공개한 하이브리드캐주얼 CPI 테스트 기준 ($1.0 미만)',D1:'판단값 — GameAnalytics 상위 10% 게임의 D1이 약 40%',D7:'판단값 — 공개된 하이브리드 가이드 범위(12~20%)의 아래 끝'}}};
+const PUB_SRC='Homa 지식베이스(CPI 테스트 결과 읽는 법) · Supersonic 블로그 · Azur Games 블로그 · GameAnalytics 2025 모바일 벤치마크';
+const PRESET=Object.fromEntries(Object.entries(PUB).map(([k,o])=>[k,[o.name,o.v]]));
+const CRIT_LS='mt10_crit';
+function loadCrit(){ try{ const o=JSON.parse(localStorage.getItem(CRIT_LS)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function saveCrit(o){ try{ localStorage.setItem(CRIT_LS,JSON.stringify(o)); }catch(e){} }
+let TEAM=loadCrit();
+function critKey(k,day){ return k==='ROAS'?'ROAS D'+(day&&+day>=30?30:7):k; }
+function critOf(k,day){ const ck=critKey(k,day); if(TEAM[ck]!=null&&TEAM[ck]!=='') return {v:+TEAM[ck],src:'우리 팀 기준'};
+  const pk=ST.preset==='none'?'':(ST.preset||presetAuto(ST.text)), pb=PUB[pk]; if(pb&&pb.v[ck]!=null) return {v:pb.v[ck],src:'공개 기준 · '+pb.name}; return null; }
+const GATE0=[['IPM','IPM',1,''],['CPI','CPI',-1,'$'],['D1','D1',1,'%'],['D7','D7',1,'%'],['플레이타임','플레이타임',1,'분'],['ROAS7','ROAS D7',1,'%'],['ROAS30','ROAS D30',1,'%']];
+let GATE=[]; function buildGate(){ GATE=GATE0.map(([a,b,d,u])=>[a,b,TEAM[b]!=null?+TEAM[b]:PUB.hy.v[b]!=null?PUB.hy.v[b]:null,d,u]); } buildGate();
 const josa=(w,a,b)=>{ const c=w.charCodeAt(w.length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
 const clean=t=>t.replace(/^D\d+-\d+ \[[^\]]+\] /,'').replace(/ · \[PD 확인.*$/,'');
 function ratioBars(rows,w=520){ const rh=26, pad={l:96,r:54,t:8,b:22}, h=pad.t+pad.b+rows.length*rh, mx=Math.max(2,...rows.map(r=>r.ratio))*1.05, X=v=>pad.l+(w-pad.l-pad.r)*Math.min(v,mx)/mx;
@@ -530,7 +545,7 @@ function wordBars(items,w=520){ const it=items.slice(0,12), rh=24, pad={l:108,r:
 function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $('#view').innerHTML='<div class="muted">프로젝트가 없어요</div>'; return; } RPID=p.id;
   const nm=p.name.replace('Project ',''), bad=outBad(p), es=earlySignals(p), hit=es.filter(x=>x.status==='실제 원인이 됨'), fixed=p.sentences.filter(s=>s.signal==='해결'), risks=p.sentences.filter(s=>s.signal==='위험'), a=agenda(p)||{open:[],promises:[],closed:[],risky:[]};
   const m=p.metrics, hitC=[...new Set(hit.flatMap(x=>x.hitCause))], first=hit.slice().sort((x,y)=>x.s.meeting-y.s.meeting)[0];
-  const rows=GATE.filter(g=>m[g[0]]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
+  const rows=GATE.filter(g=>m[g[0]]!=null&&g[2]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), words=wordItems(p.sentences), topR=words.filter(o=>o.sig==='위험')[0];
   const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
@@ -581,7 +596,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
 /* ═════════ 단순판: ① 프로젝트별로 뭐가 잘못됐나 ② 모든 프로젝트에서 함께 배운 점 ═════════ */
 const CAUSE_METRIC={'장기 목표 부족':['D7'],'콘텐츠 소진':['D7','플레이타임'],'마케팅 소재-게임 불일치':['D1'],'첫 재미 지연':['D1'],'조작·난이도':['D1'],'게임 속 광고 피로':['D7'],'마케팅 소재 확장 한계':['LTV','CPI'],'수익화 동선 약함':['LTV','CPI'],
   '인앱 수익 약함':['ARPDAU','ROAS30'],'출시 후 콘텐츠 소진':['ROAS30'],'마케팅 소재 피로(CPI 상승)':['CPI','ROAS7'],'확장 시 효율 하락':['ROAS30'],'테마 매력 약함':['IPM','CPI'],'유사작 과다':['IPM','CPI']};
-function metChip(p,k){ const v=p.metrics[k]; if(v==null) return ''; const g=GATE.find(x=>x[0]===k), u=UNIT[k]||['',0]; const ok=k==='LTV'?(p.metrics.CPI!=null?v>=p.metrics.CPI:null):g?(g[3]>0?v>=g[2]:v<=g[2]):null;
+function metChip(p,k){ const v=p.metrics[k]; if(v==null) return ''; const g=GATE.find(x=>x[0]===k), u=UNIT[k]||['',0]; const ok=k==='LTV'?(p.metrics.CPI!=null?v>=p.metrics.CPI:null):g&&g[2]!=null?(g[3]>0?v>=g[2]:v<=g[2]):null;
   return `<span class="bchg ${ok==null?'ok':ok?'ok':'no'}">${MNAME[k]||k} ${u[1]?u[0]+v:v+u[0]}${ok==null?'':ok?' 통과':' 미달'}</span>`; }
 const UNIT={CPI:['$',1],IPM:['',0],D1:['%',0],D7:['%',0],플레이타임:['분',0],LTV:['$',1],ARPDAU:['$',1],ROAS7:['%',0],ROAS30:['%',0]}, MNAME={LTV:'예상 LTV',ROAS7:'ROAS D7',ROAS30:'ROAS D30'};
 const CAUSE_TERMS={'장기 목표 부족':['도감','장기 목표','다 키운','할 게','수집','시즌'],'콘텐츠 소진':['콘텐츠','분량','매장','레벨','소진'],'출시 후 콘텐츠 소진':['콘텐츠','분량','D30','업데이트'],'마케팅 소재-게임 불일치':['첫 판','첫판','늦게','스테이지','해금','튜토리얼'],'첫 재미 지연':['첫 재미'],'조작·난이도':['조작','조준','난이도','정밀'],
@@ -649,7 +664,7 @@ function listView(){ const ps0=P.slice().sort((a,b)=>(b.meetings.length?b.meetin
 /* ── ① 프로젝트 리포트 ── */
 function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').innerHTML='<div class="muted">프로젝트가 없어요. 오른쪽 위 ＋ 회의 입력으로 시작하세요.</div>'; return; } RPID=p.id;
   const nm=p.name.replace('Project ',''), bad=outBad(p), pr=problems(p), es=earlySignals(p), a=agenda(p)||{open:[],promises:[],risky:[],closed:[]}, m=p.metrics;
-  const rows=GATE.filter(g=>m[g[0]]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
+  const rows=GATE.filter(g=>m[g[0]]!=null&&g[2]!=null).map(g=>({name:g[1],ratio:g[3]>0?m[g[0]]/g[2]:g[2]/m[g[0]],ok:g[3]>0?m[g[0]]>=g[2]:m[g[0]]<=g[2],disp:(g[4]==='$'?'$'+m[g[0]]:m[g[0]]+g[4]),bar:(g[4]==='$'?'$'+g[2]:g[2]+g[4])+(g[3]>0?' 이상':' 이하')}));
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), ea=pr.filter(x=>x.early), SP=splitHTML(p,'rp');
   const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
@@ -956,9 +971,9 @@ const MET=[{k:'CPI',re:/CPI(?!\s*테스트)[^\d$\n+%]{0,8}\$?\s*([\d.]+)(?![\d.]
  {k:'LTV',re:/LTV[^\d$\n]{0,8}\$?\s*([\d.]+)/gi,u:'$',dir:1,g:null},{k:'CPI 상승',re:/CPI[^\n]{0,20}?(?:\+|상승|올라|오름|증가)\s*([\d.]+)\s*%|CPI[^\n]{0,20}?([\d.]+)\s*%\s*(?:상승|올라|오름|증가)/gi,u:'%',dir:-1,g:null},
  {k:'D14',re:/D14[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:null},
  {k:'콘텐츠 일수',re:/콘텐츠[^\n]{0,12}?([\d.]+)\s*일/gi,u:'일',dir:1,g:null}];
-const PRESET={hc:['하이퍼캐주얼',{CPI:0.4,IPM:50,D1:35,D7:8,플레이타임:8}],hy:['하이브리드캐주얼',{CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12}],pz:['퍼즐·정렬',{CPI:1.2,IPM:10,D1:38,D7:15,플레이타임:20}]};
-function presetAuto(t){ if(/하이퍼|프로토 ?[ABC1-3](\b|\()|프로토 \d종/.test(t)) return 'hc'; if(/하이브리드|RPG|메타|원정|방치|시즌 ?패스|배틀 ?패스/.test(t)) return 'hy'; return /(퍼즐|정렬|소팅|워드)[^\n]{0,4}(게임|장르)|장르[^\n]{0,8}(퍼즐|정렬|소팅|워드)/.test(t)?'pz':'hy'; }
-function defOf(k){ const pk=ST.preset||presetAuto(ST.text), pr=PRESET[pk]; return pr&&pr[1][k]!=null?pr[1][k]:DEF[k]; }
+
+function presetAuto(t){ if(/하이퍼|프로토 ?[ABC1-3](\b|\()|프로토 \d종/.test(t)) return 'hc'; if(/하이브리드|RPG|메타|원정|방치|시즌 ?패스|배틀 ?패스/.test(t)) return 'hy'; return ''; return /(퍼즐|정렬|소팅|워드)[^\n]{0,4}(게임|장르)|장르[^\n]{0,8}(퍼즐|정렬|소팅|워드)/.test(t)?'pz':'hy'; }
+function defOf(k,day){ const c=critOf(k,day); return c?c.v:null; }
 const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 상승':20,'콘텐츠 일수':7};
 /* 숫자 읽기 규칙
    - %p·포인트 변화는 값이 아님 · D1/D7 바로 뒤에 ROAS·LTV가 붙으면 리텐션 아님
@@ -1033,19 +1048,19 @@ function numCheck(text){ const M=readMetrics(text), rows=[], warn=[], pv=pjPrev(
   Object.keys(M).forEach(k=>{ const q=PM[k]; if(!q) return; if(M[k].tgt==null&&q.tgt!=null){ M[k].tgt=q.tgt; M[k].tkind=q.tkind; M[k].tgts=q.tgts; M[k].tprev=true; } if(q.val!=null) M[k].prev=q.val; });
   (CORE[ST.stage]||[]).forEach(k=>{ if(!M[k]) M[k]={m:MET.find(m=>m.k===k),val:null,tgt:null,cand:[],miss:true}; });
   Object.keys(ST.val).forEach(k=>{ if(M[k]&&ST.val[k]!=null){ M[k].read=M[k].val; M[k].val=ST.val[k]; M[k].edited=true; } });
-  Object.values(M).forEach(o=>{ const k=o.m.k, th=ST.th[k]!=null?ST.th[k]:o.tgt!=null?o.tgt:defOf(k), src=ST.th[k]!=null?'직접 바꾼 기준':o.tgt!=null?(o.tprev?'앞 단계 메모의 기준':o.tbench?'메모에 적힌 벤치':'메모에 적힌 기준'):PRESET[ST.preset||presetAuto(ST.text)][0]+' 예시';
+  Object.values(M).forEach(o=>{ const k=o.m.k, C0=ST.th[k]==null&&o.tgt==null?critOf(k,o.day):null, th=ST.th[k]!=null?ST.th[k]:o.tgt!=null?o.tgt:C0?C0.v:null, src=ST.th[k]!=null?'직접 바꾼 기준':o.tgt!=null?(o.tprev?'앞 단계 메모의 기준':o.tbench?'메모에 적힌 벤치':'메모에 적힌 기준'):C0?C0.src:'기준 없음 · 판정 안 함';
     const dayGap=o.day&&o.tday&&o.day!==o.tday&&ST.th[k]==null; if(dayGap) o.note=`D${o.day} 값과 D${o.tday} 기준이라 비교 안 함`;
     const tk=(o.tgts||[]).find(t=>t.kind==='kill'), tg=(o.tgts||[]).find(t=>t.kind==='go'), both=ST.th[k]==null&&tk&&tg&&tk.v!==tg.v;
     if(both){ const th2=tg.v, ok2=o.val==null?null:(o.m.dir>0?o.val>=th2:o.val<=th2), killHit=o.val==null?false:(o.m.dir>0?o.val<tk.v:o.val>tk.v); rows.push({k,o,th:th2,src:`메모의 진행 기준 · 킬 기준 ${o.m.u==='$'?'$'+tk.v:tk.v+(o.m.u||'')}`,ok:ok2,past:pastAt(k),kind:ok2===false&&killHit?'kill':'go',killTh:tk.v,between:ok2===false&&!killHit,tand:o.tand}); return; }
     const ok=dayGap||th==null||o.val==null?null:(o.m.dir>0?o.val>=th:o.val<=th), past=pastAt(k); rows.push({k,o,th,src:src+(o.tkind==='kill'&&ST.th[k]==null?' (킬)':o.tkind==='go'&&ST.th[k]==null?' (진행)':''),ok,past,kind:ST.th[k]==null?o.tkind:null,tand:o.tand}); });
   const g=k=>M[k]&&M[k].val!=null?M[k].val:null;
-  if(M.IPM&&M.IPM.per&&M.IPM.per.length>=2){ const v=M.IPM.per.slice().sort((a,b)=>b-a), rest=Math.round(v.slice(1).reduce((a,b)=>a+b,0)/(v.length-1)*10)/10, th=ST.th.IPM??(M.IPM.tgt??defOf('IPM')); if(v[0]>=rest*1.4) warn.push(`IPM이 가장 높은 소재(${v[0]})를 빼면 남은 소재 평균은 ${rest}예요${rest<th?` — 기준 ${th}보다 낮아요. 소재 하나에 기대고 있어요`:''}.`); }
+  if(M.IPM&&M.IPM.per&&M.IPM.per.length>=2){ const v=M.IPM.per.slice().sort((a,b)=>b-a), rest=Math.round(v.slice(1).reduce((a,b)=>a+b,0)/(v.length-1)*10)/10, th=ST.th.IPM??(M.IPM.tgt??defOf('IPM')); if(v[0]>=rest*1.4) warn.push(`IPM이 가장 높은 소재(${v[0]})를 빼면 남은 소재 평균은 ${rest}예요${th!=null&&rest<th?` — 기준 ${th}보다 낮아요. 소재 하나에 기대고 있어요`:''}.`); }
   { const sc=text.match(/(소재|광고)[^\n]{0,30}(장면|컷|훅)[^\n]{0,30}(첫 ?판|게임|실제)[^\n]{0,12}(안 ?나|없|빠져)|페이크(?! ?스토어)|실제 ?게임에 ?없는 ?장면/); if(sc) warn.push('메모에 “광고 장면이 실제 게임에 안 나온다”는 내용이 있어요. 지난 프로젝트들이 자주 멈춘 이유예요(광고를 보고 온 사람이 첫 판에서 실망). 첫 판 30초 안에 그 장면을 넣을지 먼저 정하세요.'); }
   if(g('콘텐츠 일수')!=null&&g('콘텐츠 일수')<7) warn.push(`콘텐츠가 ${g('콘텐츠 일수')}일이면 바닥나요. 7일째(D7)에 할 게 없는데 D7 목표를 잡았다면 먼저 콘텐츠·메타를 늘려야 해요.`);
   { const pr=rows.find(r=>r.k==='플레이타임'); if(pr&&pr.ok===false) warn.push(`첫날 플레이타임 ${pr.o.val}분 — 기준 ${pr.th}분보다 짧아요. 레벨 수 × 한 판 시간으로 하루 분량이 몇 분인지, 실패 직후 그만두는 비율이 얼마인지 먼저 계산해 보세요.`); }
   if(g('LTV')!=null&&g('CPI')!=null&&g('LTV')<g('CPI')) warn.push(`예상 LTV $${g('LTV')}가 CPI $${g('CPI')}보다 낮아요 (${(g('LTV')/g('CPI')).toFixed(2)}배). 예산을 키울수록 손해예요.`);
   if(g('D1')!=null&&g('D7')!=null&&g('D7')/g('D1')<0.25) warn.push(`D1 ${g('D1')}% 대비 D7 ${g('D7')}% (다음 날 온 사람 중 ${Math.round(g('D7')/g('D1')*100)}%만 7일째까지 남아요) — ${(rows.find(r=>r.k==='D1')||{}).ok===false?'D1부터 기준 아래예요. 첫 판을 먼저 고치고, 7일째 할 일은 그다음 순서로 적어 두세요.':'첫인상은 됐는데 남지 않아요. 7일째 할 일을 먼저 보세요.'}`);
-  if(g('CPI 상승')!=null&&g('CPI 상승')>(ST.th['CPI 상승']??DEF['CPI 상승'])) warn.push(`예산을 키우자 CPI가 ${g('CPI 상승')}% 올랐어요 (허용 ${ST.th['CPI 상승']??DEF['CPI 상승']}%). 소재가 하나에 기대고 있는지 보세요.`);
+  const cLim=ST.th['CPI 상승']??(M['CPI 상승']&&M['CPI 상승'].tgt!=null?M['CPI 상승'].tgt:defOf('CPI 상승')); if(g('CPI 상승')!=null&&cLim!=null&&g('CPI 상승')>cLim) warn.push(`예산을 키우자 CPI가 ${g('CPI 상승')}% 올랐어요 (허용 ${cLim}%). 소재가 하나에 기대고 있는지 보세요.`);
   const adc=text.match(/(보상형|광고)[^\n]{0,40}?(단축|스킵|부스트|가속|부활)[^\n]{0,30}?(\d{2})\s*%|(\d{2})\s*%[^\n]{0,20}(단축|스킵|부스트|가속)/);
   if(adc){ const v=+(adc[3]||adc[4]); if(v>=50) warn.push(`보상형 광고 시청의 ${v}%가 한 자리(${adc[2]||adc[5]})에 몰려 있어요. 그 경제(대기 시간·재화)를 손보면 광고 수익도 같이 흔들리니, 바꾸기 전에 광고 수익 변화를 먼저 계산하세요.`); }
   const ev=text.match(/이벤트[^\n]{0,15}참여[^\n]{0,25}?D7\s*([\d.]+)\s*%[^\n]{0,30}?([\d.]+)\s*%/);
@@ -1225,18 +1240,32 @@ function easyLog(g){ if(!g.fun.length&&!g.nf) return ''; const half=g.fun.filter
   return out.length?`<div class="teasy"><i>쉽게 말하면</i>${out.join('. ')}.</div>`:''; }
 /* 숫자를 한눈에 — 한 줄에 이름 · 큰 값 · 기준과의 차이 */
 function installsOf(t){ const tl=String(t).split('\n').find(l=>/(총|전체|합계|total)[^\n]{0,6}(설치|인스톨|installs?)|(설치|인스톨)[^\n]{0,4}(총|전체|합계)/i.test(l)&&/\d/.test(l)); const m=String(tl||t).match(/(?:설치|인스톨|installs?)\s*(?:수)?\s*[:：]?\s*([\d,]+)\s*(?:건|명|회)?|([\d,]+)\s*(?:건|명)\s*(?:설치|인스톨)/i); const v=m?+(m[1]||m[2]).replace(/,/g,''):null; return v&&v>=20?v:null; }
+function critCard(){ const cur=ST.preset==='none'?'none':(ST.preset||presetAuto(ST.text)||'none'), pb=PUB[cur], has=Object.values(TEAM).some(v=>v!==''&&v!=null);
+  return `<details class="tpd" ${ST.critOpen?'open':''} id="critD"><summary>성공 기준 — ${has?'우리 팀 기준 사용 중':pb?'공개 기준('+esc(pb.name)+') 사용 중':'기준 없음 (판정 안 함)'}</summary><div class="tcard">
+   <div class="small" style="margin-bottom:8px">순서: <b>메모에 적은 기준</b> → <b>우리 팀 기준</b> → <b>공개 기준</b>. 셋 다 없으면 판정하지 않아요.</div>
+   <div class="tlab" style="margin-top:0">우리 팀 기준 <span>(이 브라우저에 저장돼요)</span></div>
+   <div class="crit">${CRIT_K.map(([k,u,d])=>`<label><span>${esc(k)} <i>${d}</i></span><input data-crit="${esc(k)}" inputmode="decimal" value="${TEAM[k]??''}" placeholder="${pb&&pb.v[k]!=null?'공개 '+(u==='$'?'$':'')+pb.v[k]+(u==='$'?'':u):'비우면 판정 안 함'}"></label>`).join('')}</div>
+   <div class="tpst" style="margin-top:10px"><button id="critSave">저장하고 다시 판정</button>${has?'<button id="critClr">팀 기준 지우기</button>':''}</div>
+   <div class="tlab">팀 기준이 비어 있을 때 쓸 공개 기준</div>
+   <div class="tpst" style="margin-top:4px">${Object.entries(PUB).map(([k,o])=>`<button class="${cur===k?'on':''}" data-preset="${k}">${esc(o.name)}</button>`).join('')}<button class="${cur==='none'?'on':''}" data-preset="none">쓰지 않음</button></div>
+   ${pb?`<div class="small" style="margin-top:8px">${Object.entries(pb.v).map(([k,v])=>`<div style="margin:3px 0"><b>${esc(k)} ${k==='CPI'?'$'+v+' 이하':v+(k==='플레이타임'?'분':'%')+' 이상'}</b> · <span class="muted">${esc(pb.why[k])}</span></div>`).join('')}<div class="muted" style="margin-top:4px">여기 없는 지표(IPM·ROAS 등)는 공개된 숫자를 못 찾아서 판정하지 않아요. 슈퍼센트 내부 기준은 공개되지 않아 쓰지 않았어요.</div><div class="muted" style="margin-top:4px">출처: ${PUB_SRC}</div></div>`:'<div class="small muted" style="margin-top:8px">공개 기준을 쓰지 않아요. 메모나 팀 기준이 없는 지표는 판정하지 않아요.</div>'}
+  </div></details>`; }
+function bindCrit(){ const d=$('#critD'); if(!d) return; d.ontoggle=()=>{ ST.critOpen=d.open; };
+  const sv=$('#critSave'); if(sv) sv.onclick=()=>{ const o={}; document.querySelectorAll('[data-crit]').forEach(i=>{ const v=i.value.trim().replace(/[$%,분]/g,''); if(v!==''&&!isNaN(+v)) o[i.dataset.crit]=+v; }); TEAM=o; saveCrit(o); buildGate(); ST.critOpen=true; const y=scrollY; ST.res=stCheck(ctxText(),ST.ex); stView(); scrollTo(0,y); };
+  const cl=$('#critClr'); if(cl) cl.onclick=()=>{ TEAM={}; saveCrit({}); buildGate(); ST.critOpen=true; const y=scrollY; ST.res=stCheck(ctxText(),ST.ex); stView(); scrollTo(0,y); }; }
 function numList(nc){ const ok=nc.rows.filter(r=>r.ok===true).length, bad=nc.rows.filter(r=>r.ok===false).length, miss=nc.miss.length, inst=installsOf(ST.text);
   const u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''], f=(r,v)=>v==null?'-':u(r)[0]+v+u(r)[1];
   const row=r=>{ const v=r.o.val, th=r.th; let d='', cls='cmid', bar='';
     if(v!=null&&th){ const low=/CPI/.test(r.k)&&!/상승/.test(r.k)||r.o.m&&r.o.m.dir<0; const pp=r.o.m&&r.o.m.u==='%', pct=pp?Math.round(Math.abs(v-th)*10)/10+'%p':Math.round(Math.abs(v-th)/th*100)+'%'; d=r.between?`진행 기준보다 ${pct} ${low?'높아요':'낮아요'}<br>킬 기준엔 안 닿음 · 회색 구간`:r.ok?(Math.abs(v-th)>1e-9?`기준보다 ${pct} ${low?'낮아요':'높아요'}`:'기준과 같아요'):`기준보다 ${pct} ${low?'높아요':'낮아요'}`; cls=r.ok?'cgood':r.between?'cmid':'cbad';
       const mx=Math.max(v,th,r.past?r.past.med:0)*1.25||1; bar=`<div class="tgauge"><i style="width:${Math.min(100,v/mx*100)}%" class="${r.ok?'g':'b'}"></i><s style="left:${th/mx*100}%" title="기준"></s>${r.past?`<u style="left:${Math.min(100,r.past.med/mx*100)}%" title="지난 중간값"></u>`:''}</div>`; }
     else if(v==null) d='메모에서 못 찾았어요';
+    else if(th==null) d='기준이 없어 판정 안 함';
     let ci='';
     if(inst&&v!=null&&/^D\d+$/.test(r.k)&&r.o.m&&r.o.m.u==='%'){ const p=v/100, e=Math.round(1.96*Math.sqrt(p*(1-p)/inst)*1000)/10; ci=`<small class="cmid" style="font-size:13px">흔들림 ±${e}%p (설치 ${inst.toLocaleString()}건 기준)${th&&Math.abs(v-th)<=e?' · 기준과의 차이가 흔들림 범위 안이에요':''}</small>`; }
     const ez=easyNum(r.k,v), dv=r.o.prev!=null&&v!=null&&r.o.prev!==v?Math.round((v-r.o.prev)*100)/100:null;
     const src=r.o.edited?'':r.o.note?r.o.note:r.o.line&&r.o.line!=='소재별 표'?`읽은 곳: “${r.o.line}”`:'';
-    return `<div class="trow"><div class="trl"><b>${esc(r.k)}${r.o.day?` <span style="font-weight:500">(D${esc(r.o.day)})</span>`:''}</b>${ez?`<small style="color:#4e5968">${ez}</small>`:''}<small>기준 ${f(r,th)} · ${esc(r.src)}${r.past?` · 지난 중간값 ${f(r,r.past.med)}`:''}</small>${dv!=null?`<small style="color:#3182f6">앞 단계 ${f(r,r.o.prev)} → 지금 ${f(r,v)} (${dv>0?'+':''}${dv}${r.o.m&&r.o.m.u==='%'?'%p':r.o.m&&r.o.m.u==='$'?'$':''})</small>`:''}${src?`<small class="nogl" style="color:#8b95a1">${esc(src)}</small>`:''}</div><div class="trr"><b>${f(r,v)}</b><small class="${cls}">${d}</small></div>${ci?`<div style="grid-column:1/-1">${ci}</div>`:''}${bar}</div>`; };
-  return `<div class="ttiles"><div><small>기준 넘음</small><b class="cgood">${ok}</b></div><div><small>기준 아래</small><b class="${bad?'cbad':''}">${bad}</b></div><div><small>못 읽음</small><b class="${miss?'cmid':''}">${miss}</b></div></div>
+    return `<div class="trow"><div class="trl"><b>${esc(r.k)}${r.o.day?` <span style="font-weight:500">(D${esc(r.o.day)})</span>`:''}</b>${ez?`<small style="color:#4e5968">${ez}</small>`:''}<small>${th==null?esc(r.src):`기준 ${f(r,th)} · ${esc(r.src)}`}${r.past?` · 지난 중간값 ${f(r,r.past.med)}`:''}</small>${dv!=null?`<small style="color:#3182f6">앞 단계 ${f(r,r.o.prev)} → 지금 ${f(r,v)} (${dv>0?'+':''}${dv}${r.o.m&&r.o.m.u==='%'?'%p':r.o.m&&r.o.m.u==='$'?'$':''})</small>`:''}${src?`<small class="nogl" style="color:#8b95a1">${esc(src)}</small>`:''}</div><div class="trr"><b>${f(r,v)}</b><small class="${cls}">${d}</small></div>${ci?`<div style="grid-column:1/-1">${ci}</div>`:''}${bar}</div>`; };
+  return `<div class="ttiles"><div><small>기준 넘음</small><b class="cgood">${ok}</b></div><div><small>기준 아래</small><b class="${bad?'cbad':''}">${bad}</b></div><div><small>못 읽음</small><b class="${miss?'cmid':''}">${miss}</b></div>${nc.rows.some(r=>r.o.val!=null&&r.th==null)?`<div><small>기준 없음</small><b>${nc.rows.filter(r=>r.o.val!=null&&r.th==null).length}</b></div>`:''}</div>
    <div class="tcard tlist">${nc.rows.map(row).join('')}<div class="small muted" style="margin-top:10px">막대: 파란 칸 = 이번 값 · 검은 선 = 기준 · 회색 선 = 지난 프로젝트 중간값</div>${!inst&&nc.rows.some(r=>/^D\d+$/.test(r.k)&&r.o.val!=null)?'<div class="small muted" style="margin-top:4px">설치 수(예: “설치 800건”)를 같이 적어 주시면 D1·D7이 얼마나 흔들릴 수 있는지(확신도)도 보여 드려요.</div>':''}</div>`; }
 /* 용어 옆에 괄호로 뜻 붙이기 — 화면마다 처음 한 번만 */
 const TERMS=[['CPI','설치 1건당 광고비'],['IPM','광고 1,000번 노출당 설치 수'],['CTR','광고 클릭률'],['D1','설치 다음 날 다시 들어온 사람 비율'],['D7','설치 7일째 다시 들어온 사람 비율'],['D14','설치 14일째 다시 들어온 사람 비율'],['D30','설치 30일째 다시 들어온 사람 비율'],['ROAS','쓴 광고비 대비 번 돈'],['LTV','한 명이 벌어 줄 예상 수익'],['MVP','핵심만 넣은 첫 버전'],['UA','광고로 사용자 모으기'],['BM','돈 버는 방식'],['IAA','게임 속 광고 수익'],['IAP','인앱 결제'],
@@ -1273,9 +1302,8 @@ function stageResult(){ const nc=numCheck(ST.text), gs=genresOf(ST.text), st=STO
   return `<div class="tsec">숫자 점검 <span class="small muted" style="font-weight:400">메모에서 읽은 숫자예요. 틀리게 읽었거나 비어 있으면 칸에 직접 고쳐 넣으세요</span></div>
    ${nc.rows.length?`${numList(nc)}<details class="tpd" ${nc.miss.length?'open':''}><summary>값·기준 직접 고치기</summary><div class="tcard"><table class="t ntab"><tr><th>지표</th><th>이번 결과</th><th>기준</th><th></th></tr>${nc.rows.map(r=>`<tr><td><b>${esc(r.k)}</b>${r.past?`<div class="small muted">지난 ${r.past.n}개 중간값 ${fmt(r.o,r.past.med)}</div>`:''}</td><td><input class="thin" data-val="${esc(r.k)}" value="${r.o.val??''}" placeholder="못 읽음" inputmode="decimal"><div class="small muted">${r.o.note?esc(r.o.note):r.o.edited?'직접 고친 값':r.o.val==null?(r.o.cand.length?'참고·버린 값만 있음':'메모에 없음'):r.o.cand.length>1?`후보 ${r.o.cand.map(c=>c.v+(c.drop?'(버린 안)':c.ref?'(참고)':'')).join(', ')}`:'메모에서 읽음'}</div></td>
      <td><input class="thin" data-th="${esc(r.k)}" value="${r.th??''}" inputmode="decimal"><div class="small muted">${esc(r.src)}</div></td><td>${r.ok==null?'':r.ok?(r.past&&r.o.val!=null&&!/CPI/.test(r.k)&&r.o.val<r.past.med*0.5?`<span class="tpill mid">통과 · 지난 중간값의 ${Math.round(r.o.val/r.past.med*100)}%</span>`:'<span class="tpill ok">통과</span>'):'<span class="tpill no">기준 아래</span>'}</td></tr>`).join('')}</table>
-     <div class="tpst">기준 세트 ${Object.entries(PRESET).map(([k,v])=>`<button class="${(ST.preset||presetAuto(ST.text))===k?'on':''}" data-preset="${k}">${esc(v[0])}</button>`).join('')}</div>
-     <div class="small muted" style="margin-top:6px">기준 세트는 장르·형태별 출발 예시예요 (회사 공식 기준 아님). 메모에 기준을 적었으면 그 값을 먼저 써요. 셀 기준으로 바꾸면 바로 다시 판정해요.</div></div></details>`
-    :`<div class="tcard"><div class="twhy" style="margin:0">메모에서 숫자를 찾지 못했어요. “CPI $0.62, D1 38%, D7 9.1% (기준 10%)”처럼 적어 주세요.</div></div>`}
+     </div></details>${critCard()}`
+    :`${critCard()}<div class="tcard"><div class="twhy" style="margin:0">메모에서 숫자를 찾지 못했어요. “CPI $0.62, D1 38%, D7 9.1% (기준 10%)”처럼 적어 주세요.</div></div>`}
    ${glossHtml()}
    ${nc.warn.length?`<div class="tsec">숫자에서 같이 볼 것</div>${nc.warn.map(w=>`<div class="tcard twarn">${esc(w)}</div>`).join('')}`:''}
    ${logCard()}
@@ -1345,6 +1373,8 @@ function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.f
   let kill=bad.filter(r=>r.kind==='kill'); if(andK&&kill.length<killRows.filter(r=>r.ok!=null).length) kill=[];
   const goMiss=bad.filter(r=>r.kind==='go'), gray=!kill.length&&(killRows.length>0&&bad.length>0||bad.some(r=>r.between));
   if(!nc.rows.length) return '';
+  const noTh=nc.rows.filter(r=>r.o.val!=null&&r.th==null);
+  if(!ok.length&&!bad.length&&noTh.length) return `<div class="tins"><div class="tl">핵심 인사이트</div><div class="tb">기준이 없어서 판정하지 않았어요</div><div class="tr"><b>쉽게 말하면</b><span>메모에 목표 숫자가 없고, 팀 기준도 아직 없어요. 아래 ‘성공 기준’에 팀 기준을 넣거나 메모에 “D1 목표 40%”처럼 적으면 그 기준으로 봐요.</span></div></div>`;
   if(!ok.length&&!bad.length) return `<div class="tins"><div class="tl">핵심 인사이트</div><div class="tb">숫자를 아직 못 읽었어요</div><div class="tr"><b>먼저 할 일</b><span>아래 표에 CPI·D1·D7·플레이타임을 직접 넣으면 바로 판정해요. “D1 31%”처럼 지표 이름 바로 뒤에 숫자를 적으면 잘 읽어요.</span></div></div>`;
   const gap=r=>{ const v=+r.o.val, t=+r.th; if(!(v>0&&t>0)) return 0; return /CPI/.test(r.k)?(v-t)/t:(t-v)/t; };
   const FUN=['CPI','IPM','D1','플레이타임','D7','ROAS'], fi=r=>{ const i=FUN.indexOf(r.k); return i<0?9:i; }, worst=(kill.length?kill:bad).slice().sort((a,b)=>/^D\d/.test(a.k)&&/^D\d/.test(b.k)?fi(a)-fi(b):gap(b)-gap(a))[0], u=r=>r.o.m&&r.o.m.u==='$'?['$','']:['',r.o.m?r.o.m.u:''];
@@ -1353,7 +1383,7 @@ function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.f
     :gray?`<span class="vno">회색 구간</span>이에요 — 킬 기준엔 닿지 않았지만 기준 아래가 ${bad.length}개예요. 여기서 무엇을 할지(재테스트 몇 번, 무엇을 고쳐서) 먼저 정해 두면 좋겠어요`
     :bad.length>=2?`기준 아래가 <span class="vno">${bad.length}개</span> — 한 번 더 다듬고 가면 좋겠어요`
     :bad.length===1?`<span class="vno">${esc(bad[0].k)}</span> 하나만 기준 아래예요 — 그 지표 하나에 집중해 보면 돼요`
-    :`<span class="vok">기준을 모두 넘었어요</span> — 이제 다음 단계 목표를 정해 볼까요?`;
+    :noTh.length?`<span class="vok">기준이 있는 ${ok.length}개는 넘었어요</span> — ${noTh.map(r=>esc(r.k)).join('·')}는 기준이 없어 판정하지 않았어요`:`<span class="vok">기준을 모두 넘었어요</span> — 이제 다음 단계 목표를 정해 볼까요?`;
   const act=worst?(ACT[worst.k.replace(/\s.*$/,'')]||ACT[Object.keys(ACT).find(k=>worst.k.includes(k))]||'이 지표를 올릴 방법 1개를 정하기'):`다음 단계(${({cpi:'폴리싱',pol:'스케일업',scale:'출시 뒤 운영'})[ST.stage]||'다음 단계'}) 목표 숫자와 판정자 정하기`;
   return `<div class="tins"><div class="tl">핵심 인사이트 · 이 숫자가 말하는 것</div>
     ${(v=>{ const i=v.indexOf(' — '); return i<0?`<div class="tb">${v}</div>`:`<div class="tb">${v.slice(0,i)}</div><div class="tr"><b>쉽게 말하면</b><span>${v.slice(i+3)}</span></div>`; })(verdict)}
@@ -1428,7 +1458,7 @@ function stView(){
     document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{ ST.done.push(b.dataset.done); stView(); });
     document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{ ST.done=ST.done.filter(x=>x!==b.dataset.undo); stView(); });
     const ae=$('#adEv'); if(ae) ae.onchange=()=>{ ST.adEv=ae.value; const y=scrollY; stView(); window.scrollTo({top:y}); };
-    document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ ST.preset=b.dataset.preset; const y=scrollY; stView(); window.scrollTo({top:y}); });
+    document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ ST.preset=b.dataset.preset; ST.critOpen=true; const y=scrollY; ST.res=stCheck(ctxText(),ST.ex); stView(); window.scrollTo({top:y}); }); bindCrit();
     document.querySelectorAll('[data-val]').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); ST.val[i.dataset.val]=isNaN(v)?null:v; const y=scrollY; stView(); window.scrollTo({top:y}); });
     document.querySelectorAll('[data-th]').forEach(i=>i.onchange=()=>{ const v=parseFloat(i.value); ST.th[i.dataset.th]=isNaN(v)?null:v; const y=scrollY; stView(); window.scrollTo({top:y}); });
     const keepY=f=>{ const y=scrollY; f(); stView(); window.scrollTo({top:y}); };
@@ -2125,7 +2155,7 @@ function dataView(){ const ups=loadUP(); if(INP.pid.startsWith('B_')&&!ups.find(
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">프로젝트 <select id="dP" style="${st}"><option value="">프로젝트를 고르세요</option>${ups.filter(u=>!u.base).map(u=>`<option value="${u.id}" ${u.id===INP.pid?'selected':''}>${esc(u.name)} (내가 만든)</option>`).join('')}${ORIGP.filter(p=>p.real).map(p=>`<option value="B_${p.id}" ${'B_'+p.id===INP.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
     날짜 <input id="dDate" type="date" value="${today}" style="${st}"> 단계 <select id="dStage" style="${st}">${['테스트','소프트런칭','출시','라이브','개발','기획','아이디어'].map(s=>`<option>${s}</option>`).join('')}</select> <span class="small muted">기록 번호 #${String(nextNo).padStart(2,'0')}</span></div>
    <div class="grid2"><div><h4 style="font-size:14px;margin-bottom:6px">직접 적기 <span class="small muted" style="font-weight:400">아는 칸만</span></h4>
-     <div class="dgrid">${DFIELDS.map(([k,u])=>{ const g=GATE.find(x=>x[1]===k); return `<label><span>${esc(k)}${u?` (${u})`:''}</span><input data-df="${esc(k)}" inputmode="decimal" placeholder="${g?'기준 '+g[2]+(g[3]>0?'↑':'↓'):''}"></label>`; }).join('')}</div></div>
+     <div class="dgrid">${DFIELDS.map(([k,u])=>{ const g=GATE.find(x=>x[1]===k); return `<label><span>${esc(k)}${u?` (${u})`:''}</span><input data-df="${esc(k)}" inputmode="decimal" placeholder="${g&&g[2]!=null?'기준 '+g[2]+(g[3]>0?'↑':'↓'):''}"></label>`; }).join('')}</div></div>
     <div><h4 style="font-size:14px;margin-bottom:6px">붙여넣기 <span class="small muted" style="font-weight:400">한 줄에 "지표, 값"</span></h4>
      <textarea id="dCsv" placeholder="D1, 41\nD7, 12\nCPI, 0.45\nROAS D7, 31" style="width:100%;min-height:150px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--ring);border-radius:10px"></textarea>
      <div style="margin-top:6px"><button class="btnx ghost" id="dFill">붙여넣은 값 칸에 채우기</button> <button class="btnx" id="dSave">저장</button></div><div id="dMsg" class="small" style="margin-top:8px"></div></div></div></div>`;
@@ -2138,7 +2168,7 @@ function dataView(){ const ups=loadUP(); if(INP.pid.startsWith('B_')&&!ups.find(
     const md=dataMd(nextNo,$('#dDate').value,$('#dStage').value,vals,'숫자만 직접 입력 (회의 없음)'), r=parseFormat(md); if(r.errs.length){ msg('<span style="color:#a32525">'+esc(r.errs.join(' / '))+'</span>'); return; }
     const ups2=loadUP(), u=ups2.find(x=>x.id===INP.pid); u.meetings=u.meetings.concat([{no:nextNo,raw:Object.entries(vals).map(([k,v])=>`${k}, ${v}`).join('\n'),refined:md,kind:'숫자 데이터',source:'숫자 데이터 입력',savedAt:new Date().toISOString()}]); saveUP(ups2); refreshUserProjects();
     const pj=P.find(x=>x.id===(u.base||u.id)), ck=(pj.ruleChecks||[]).filter(c=>c.checked_at===nextNo);
-    dataView(); $('#dMsg').innerHTML=`<span class="badge b-fix">저장됨</span> ${esc(pj.name)} #${String(nextNo).padStart(2,'0')} · ${Object.keys(vals).map(k=>{ const g=GATE.find(x=>x[1]===k); const ok=g?(g[3]>0?vals[k]>=g[2]:vals[k]<=g[2]):null; return `<span class="bchg ${ok===false?'no':'ok'}">${esc(k)} ${vals[k]}${ok==null?'':ok?' 통과':' 미달'}</span>`; }).join(' ')}
+    dataView(); $('#dMsg').innerHTML=`<span class="badge b-fix">저장됨</span> ${esc(pj.name)} #${String(nextNo).padStart(2,'0')} · ${Object.keys(vals).map(k=>{ const g=GATE.find(x=>x[1]===k); const ok=g&&g[2]!=null?(g[3]>0?vals[k]>=g[2]:vals[k]<=g[2]):null; return `<span class="bchg ${ok===false?'no':'ok'}">${esc(k)} ${vals[k]}${ok==null?'':ok?' 통과':' 미달'}</span>`; }).join(' ')}
       ${ck.length?`<div style="margin-top:6px"><b>이 숫자로 확인된 예전 약속</b>${ck.map(c=>`<div>· <span class="badge ${c.result==='충족'?'b-stop':'b-neu'}">${c.result}</span> #${String(c.rule_meeting).padStart(2,'0')} ${esc(c.rule)}</div>`).join('')}</div>`:''}
       <div style="margin-top:6px"><span class="link" id="dRp"><b>이 프로젝트 리포트 보기</b></span></div>`; $('#dRp').onclick=()=>openProject(pj.id); }; }
 
