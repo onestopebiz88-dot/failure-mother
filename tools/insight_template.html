@@ -814,7 +814,7 @@ function clauses(lines){ return lines.flatMap(l=>stripSp(l).split(/[,;·]|(?<=[.
 const PEND_RE=/^[^:：\n]{1,24}[:：]\s*(아직\s*)?(미정|모름|모르겠|TBD|정하지|안 ?정함)/, TENT_RE=/생각 ?중|고민 ?중|검토 ?중|정도\s*$|애매/;
 function topicScan(re,lines){ const pend=new Set(clauses(lines.filter(l=>re.test(l)&&PEND_RE.test(stripSp(l).trim()))).concat(clauses(lines).filter(c=>TENT_RE.test(c)))), cs=clauses(lines), m=cs.filter(c=>re.test(c)); const isN=c=>NEG_RE.test(c)||pend.has(c); return {yes:m.filter(c=>!isN(c)),neg:m.filter(isN)}; }
 const T_SCALE=/스케일 ?(업|테스트|확인|아웃)|예산[^\n]{0,6}(2배|두 ?배|증액|올리|늘리|키우|3배)|(2배|두 ?배) ?예산|증액|물량 ?(테스트|늘)|ROAS|확장 테스트|볼륨 ?테스트/;
-const T_META=/메타|도감|컬렉션|수집|시즌(?! ?패스)|장기 ?목표|D7|D14|D30|꾸미기|배틀 ?패스|이벤트|7일|일주일|콘텐츠 ?(분량|소진|며칠|바닥)|기지|성장 루프/;
+const T_META=/메타|오래 ?(하게|즐길|할 ?거리)|영구 ?강화|데일리|매일 ?미션|도감|컬렉션|수집|시즌(?! ?패스)|장기 ?목표|D7|D14|D30|꾸미기|배틀 ?패스|이벤트|7일|일주일|콘텐츠 ?(분량|소진|며칠|바닥)|기지|성장 루프/;
 const T_FAKE=/가짜 ?스토어|페이크|스토어 페이지 ?기준|실제 ?(빌드|설치|게임)[^\n]{0,8}(다시|재|측정|비교)|프로토 나와(봐)?야/;
 const T_PASS=/통과|기준.{0,8}(넘|충족)|넘었|다 넘/;
 function creativeCounts(lines){ const out=[]; clauses(lines).forEach(c=>{ const re=/(소재|광고 ?소재|광고 ?영상|숏폼|영상|크리에이티브|컨셉)[^\n]{0,10}?(\d+|한|하나|두|둘|세|셋|네|넷|다섯|여섯) ?(개|종|편|가지|버전)/g; let m; while((m=re.exec(c))){ const n=/^\d+$/.test(m[2])?+m[2]:KNUM[m[2]]; if(n&&n<20) out.push({n,c}); } if(/하나씩만|컨셉당 ?(소재|광고)? ?(하나|1개|한 ?개)/.test(c)) out.push({n:1,c}); }); return out; }
@@ -1342,7 +1342,7 @@ function mvpScope(t){ const cl=clauses(String(t).split('\n')), durL=String(t).sp
     <div class="trow"><div class="trl"><b>뺀 것</b><small>${out.length?out.map(esc).join(' · '):'없음'}</small></div></div></div>
     ${tips.length?`<ul class="tul" style="margin:8px 0 0">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="twhy" style="margin:8px 0 0">기간·넣는 것·뺀 것·손맛 확인이 다 적혀 있어요.</div>'}</div>`; }
 function pendList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/미정|TBD|아직 ?모름/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,80)).slice(0,5); }
-function worryList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/^[-*•]?\s*(걱정|리스크|우려|위험|고민|불안)\s*[:：]|걱정(이|됨|돼|임)|(일 ?수|것 ?같|듯)[^\n]{0,6}(걱정|우려)/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,100)).slice(0,3); }
+function worryList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/^[-*•]?\s*(걱정|리스크|우려|위험|고민|불안)\s*\d*\s*[:：]|걱정(이|됨|돼|임)|(일 ?수|것 ?같|듯)[^\n]{0,6}(걱정|우려)/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,100)).slice(0,4); }
 function worryCard(){ const xs=worryList(ST.text); return xs.length?`<div class="tcard"><b>메모에 직접 적은 걱정 ${xs.length}개</b> — 팀이 이미 본 위험이에요. 다음 빌드에서 무엇으로 확인할까요?<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function pendCard(){ const xs=pendList(ST.text); return xs.length?`<div class="tcard twarn"><b>메모에 ‘미정’으로 적은 것 ${xs.length}개</b> — 회의에서 이것부터 정하면 좋겠어요<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:ST.done.includes({재미:'fun',돈:'money',오래:'meta',광고:'one'}[h[0]])||topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
