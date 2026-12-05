@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>회의 전 10분</title>
+<title>다음 판</title>
 <style>
 .viz-root{color-scheme:light;--surface-1:#ffffff;--page:#f6f6f4;--text-primary:#191919;--text-secondary:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
  --s-pass:#257de0;--s-stop:#f47230;--good:#0aac23;--critical:#dc3c3d;--ring:rgba(11,11,11,.10);--accent:#e8562a;--soft:#fde9e1;--chip:#f1f0ec}
@@ -244,7 +244,7 @@ nav.tabs button.cta.cta2{background:#fff;color:var(--accent);box-shadow:inset 0 
 <body class="viz-root">
 <div class="top">
   <div class="bar">
-    <div class="brand" title="지난 실패가 남긴 질문으로 단계 회의를 준비하는 도구"><div class="logo" style="font-size:12px">10′</div><b>회의 전 10분</b></div>
+    <div class="brand" title="지난 프로젝트 기록으로 다음 게임을 점검하는 도구"><div class="logo" style="font-size:11px">다음</div><b>다음 판</b></div>
     <nav class="tabs" id="tabs"><button data-t="st" class="on">① 새 프로젝트 점검</button><button data-t="cm">② 배운 점</button><button data-t="pj">③ 지난 기록</button><button data-t="src">회의 일지</button>
       <span class="grow"></span>
       <div class="menu"><button class="mbtn" id="moreBtn" type="button">만든 과정 ▾</button><div class="mlist"><button data-t="pp">원문 → 정제 → 키워드<span>참고용 · 회의 하나가 데이터가 되는 과정</span></button><button data-t="int">연동<span>슬랙·노션에서 가져오기 · 내보내기</span></button></div></div>
@@ -574,7 +574,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
   $('#view').innerHTML=`<div class="brief">
    <div class="bhero"><div class="small" style="margin-bottom:10px"><span class="link" id="rpBack" style="color:#c9d6e6">← 지난 프로젝트 기록</span></div>
     <span class="btag">프로젝트 리포트 | ${esc(p.genre)}</span>
-    <div class="bmeta">회의 전 10분 · ${esc(p.meetings[0]?p.meetings[0].date:p.start)} – ${esc(p.meetings.length?p.meetings[p.meetings.length-1].date:'')} · 회의록 ${p.meetings.length}개에서 자동 생성</div>
+    <div class="bmeta">다음 판 · ${esc(p.meetings[0]?p.meetings[0].date:p.start)} – ${esc(p.meetings.length?p.meetings[p.meetings.length-1].date:'')} · 회의록 ${p.meetings.length}개에서 자동 생성</div>
     <h1>${H1}</h1><p>${lead}</p>
     <div class="bchips"><span>${p.user?'직접 입력':p.real?'정제 안 된 회의록에서 변환':'가상 데이터'}</span>${Object.entries(kinds).map(([k,v])=>`<span>${esc(k)} ${v}</span>`).join('')}<span>핵심 기능: ${esc(p.core||'-')}</span></div></div>
    <div class="bkpis">${kp.join('')}</div>
