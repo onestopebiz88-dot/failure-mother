@@ -751,6 +751,9 @@ function patternStats(){ const N=P.length, bad=P.filter(outBad);
   const tE=roles.reduce((a,x)=>a+x.e,0), tA=roles.reduce((a,x)=>a+x.e+x.l,0), avgE=tA?tE/tA:0; roles.forEach(x=>x.lateR=x.e/(x.e+x.l)<avgE*0.8);
   return {N,bad,roles,noPlan,ce,fo,def,avgE}; }
 /* ── 양쪽 비교: 그랬던 회의 / 안 그랬던 회의 (한쪽만 보면 오해하므로 항상 둘 다) ── */
+const IAP_RE=/인앱|IAP|상점|패키지|결제|과금|가챠|뽑기|패스|구독|월정액|스타터 ?팩|광고 ?제거/i, DEFER_SEC=/^\s*#*\s*[(\[]?\s*(빠짐|뺀 ?것|제외|보류|나중|이후|안 ?함|하지 않|후순위|다음 ?단계)/, DEFER_W=/나중|보류|추후|미룸|미뤄|미정|전까지|보고 ?판단|이후에|후순위|TBD/;
+/* 인앱을 미뤘다는 줄: 줄 안에 미룸 낱말이 있거나, '빠짐(나중)' 같은 머리 아래에 있으면 */
+function iapDeferred(ls){ let sec=false; const out=[]; ls.forEach(l=>{ const t=String(l).trim(); if(!t) return; const bullet=/^[-*•·]|^\d+[.)]/.test(t); if(!bullet) sec=DEFER_SEC.test(t); if(IAP_RE.test(t)&&(DEFER_W.test(t)||(bullet&&sec))) out.push(t.replace(/^[-*•·]\s*/,'')); }); return out; }
 const MONEY_RE=/인앱|IAP|IAA|상점|패키지|결제|ARPDAU|LTV|수익화|스타터 ?팩|광고 ?제거|노애즈|보상형|리워드|\bRV\b|인터스티셜|\b인터\b|전면|배너|구독|월정액|패스|과금|BM|광고(는|를|가)? ?(어디|위치|자리|슬롯|넣)|가짜 ?광고|광고 ?(더미|1회|한 ?번)|(되찾기|부활|이어하기)[^\n]{0,10}광고/i;
 const sayMoney=l=>MONEY_RE.test(stripSp(l));
 function ipmWinners(p){ const v=p.meetings.filter(m=>isEarly(m.stage)).flatMap(m=>(m.data&&m.data.numbers||[]).filter(x=>x.metric==='IPM'&&x.value>0).map(x=>x.value)); if(v.length<2) return null; const mx=Math.max(...v); return v.filter(x=>x>=mx*0.8).length; }
@@ -830,7 +833,7 @@ const F2=[
  {id:'fake',L:'L3',name:'"가짜 광고·스토어 기준이라 실제는 다를 수 있다"는 말이 나옴',q:'실제 빌드로 다시 잴 때 CPI가 얼마까지 오르면 멈출 건가?',test:true,
   ev:ls=>{ const t=topicScan(T_FAKE,ls); return {hit:t.yes.length>0,ev:t.yes}; }},
  {id:'money',L:'L2',name:'돈 버는 방식(광고 위치·인앱)을 정하지 않음',q:'광고 위치와 인앱 상품은 몇 번째 빌드에 넣고, 어떤 숫자로 확인하나?',
-  ev:ls=>{ const t=topicScan(MONEY_RE,ls); return {hit:!t.yes.length,ev:t.yes,neg:t.neg}; }},
+  ev:ls=>{ const t=topicScan(MONEY_RE,ls), d=iapDeferred(ls); const inD=c=>d.some(x=>x.includes(String(c).trim().slice(0,12))); if(d.length&&!t.yes.some(c=>IAP_RE.test(c)&&!inD(c))) return {hit:true,ev:t.yes.filter(c=>!inD(c)),neg:[...new Set(d.filter(x=>/인앱|IAP|상점|패키지|결제|과금|가챠|뽑기/i.test(x)).concat(d))].slice(0,2)}; return {hit:!t.yes.length,ev:t.yes,neg:t.neg}; }},
  {id:'scale',L:'L1',name:'예산을 키울 때(스케일업) 이야기가 없음',q:'예산을 몇 배로 키우면 CPI가 어디까지 올라도 되나? 누가 언제 확인하나?',
   ev:ls=>{ const t=topicScan(T_SCALE,ls); return {hit:!t.yes.length,ev:t.yes,neg:t.neg}; }},
  {id:'meta',L:'L4',name:'다 키운 뒤 할 일(장기 목표·메타) 이야기가 없음',q:'다 키운 뒤 7일째에 플레이어가 할 일은 무엇인가?',
@@ -977,13 +980,21 @@ function autoQs(){ const bad=P.filter(outBad), cnt={}; bad.forEach(p=>p.causes.f
     const terms=CAUSE_TERMS[c]||[c], id='c_'+[...c].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7).toString(36);
     return {id,auto:true,cause:c,L:null,name:`'${c}'(으)로 멈춘 프로젝트가 반복됨`,q:cq.q,d:cq.d,
       ev:ls=>{ const yes=ls.filter(l=>terms.some(t=>l.includes(t))&&!NEG_RE.test(l)); return {hit:!yes.length,ev:yes}; }}; }); }
-function qbRebuild(){ for(let i=F2.length-1;i>=0;i--) if(F2[i].auto) F2.splice(i,1);
+/* 이야기는 나왔지만 오래 답이 없던 걱정: 회의 입력 기록의 열린 질문 중 이 원인 낱말이 있고 3회의 이상 안 닫힌 것 */
+const QB_AG=new Map(), LINGER=3;
+function qbAg(p){ if(!QB_AG.has(p.id)){ let a=null; try{ a=p.real&&p.meetings&&p.meetings.length&&p.meetings[0].data?agenda(p):null; }catch(e){} QB_AG.set(p.id,a); } return QB_AG.get(p.id); }
+function qbLingerQs(p,c){ const a=qbAg(p); if(!a) return []; const terms=CAUSE_TERMS[c]||[c]; return a.open.concat(a.closed,a.risky).filter(q=>(q.closedBy?q.closedBy.m-q.meeting:q.age)>=LINGER&&terms.some(t=>String(q.text).includes(t))); }
+const qbLinger=(p,c)=>qbLingerQs(p,c).length>0;
+/* 지금 열린 질문이 지난 실패 원인과 같은 주제인지 */
+function pastCauseOf(text,selfId){ const cnt={}; P.filter(outBad).filter(p=>p.id!==selfId).forEach(p=>p.causes.forEach(c=>{ if(c!=='기타'&&(CAUSE_TERMS[c]||[c]).some(t=>String(text).includes(t))) cnt[c]=(cnt[c]||0)+1; })); return Object.entries(cnt).filter(x=>x[1]>=QMIN).sort((a,b)=>b[1]-a[1])[0]||null; }
+function qbRebuild(){ QB_AG.clear(); for(let i=F2.length-1;i>=0;i--) if(F2[i].auto) F2.splice(i,1);
   autoQs().forEach(q=>{ F2.push(q); EXP[q.id]=q.d; ['idea','mvp'].forEach(k=>{ if(!STF[k].includes(q.id)) STF[k].push(q.id); }); });
   const bad=P.filter(outBad), fin=byStart(P.filter(p=>!p.ongoing)), recent=fin.slice(-5), maxStop=Math.max(1,...bad.map(p=>+p.stop||1));
   QB_STAT={}; QB_GRAD=new Set();
   F2.concat([FUN.f]).forEach(f=>{ const cs=qbCauses(f), occ=bad.filter(p=>p.causes.some(c=>cs.includes(c)));
     const blank=f.ev?bad.filter(p=>f2Hit(f,fpLines(p))):[];
     const missed=occ.filter(p=>!p.causes.filter(c=>cs.includes(c)).some(c=>qbEarly(p,c)));
+    const late=occ.filter(p=>!missed.includes(p)&&p.causes.filter(c=>cs.includes(c)).some(c=>qbLinger(p,c)));
     const rec=recent.filter(p=>outBad(p)&&p.causes.some(c=>cs.includes(c)));
     const sev=occ.length?occ.reduce((a,p)=>a+(+p.stop||1),0)/occ.length/maxStop:0;
     /* 답했을 때 vs 비웠을 때: 끝난 프로젝트를 첫 회의에서 이 칸을 채웠는지로 나눠, 관련 원인으로 멈춘 비율 */
@@ -991,12 +1002,13 @@ function qbRebuild(){ for(let i=F2.length-1;i>=0;i--) if(F2[i].auto) F2.splice(i
     const failBy=ps=>cs.length?ps.filter(p=>outBad(p)&&p.causes.some(c=>cs.includes(c))).length:ps.filter(outBad).length;
     const recBlank=f.ev?recent.filter(p=>f2Hit(f,fpLines(p))).length:null;
     const n=cs.length?occ.length:blank.length;
-    const score=n*(1+(occ.length?missed.length/occ.length:0))*(1+rec.length/Math.max(1,recent.length))*(0.5+sev);
-    QB_STAT[f.id]={n,occ:occ.length,missed:missed.length,rec:rec.length,nrec:recent.length,sev,score:Math.round(score*10)/10,ans:ans.length,ansF:failBy(ans),emp:emp.length,empF:failBy(emp),recBlank};
+    const score=n*(1+(occ.length?(missed.length+late.length)/occ.length:0))*(1+rec.length/Math.max(1,recent.length))*(0.5+sev);
+    QB_STAT[f.id]={n,occ:occ.length,missed:missed.length,late:late.length,rec:rec.length,nrec:recent.length,sev,score:Math.round(score*10)/10,ans:ans.length,ansF:failBy(ans),emp:emp.length,empF:failBy(emp),recBlank};
     /* 졸업: 최근 끝난 5개 중 4개 이상이 첫 회의에서 이 칸을 채웠고, 그중 관련 원인으로 멈춘 곳이 없으면 */
-    if(f.ev&&!f.test&&recent.length>=5&&recBlank<=1&&!rec.length) QB_GRAD.add(f.id); }); }
+    const ansWorse=ans.length&&failBy(ans)>0&&(!emp.length||failBy(ans)/ans.length>=failBy(emp)/emp.length); /* 채워도 그 이유로 멈췄다면 질문이 효과가 없다는 뜻 — 졸업 아님 */
+    if(f.ev&&!f.test&&recent.length>=5&&recBlank<=1&&!rec.length&&!ansWorse) QB_GRAD.add(f.id); }); }
 function qbWhy(id){ const s=QB_STAT[id]; if(!s) return ''; const pc=(a,b)=>b?Math.round(a/b*100):0;
-  return s.occ?`이 이유로 멈춘 프로젝트 ${s.occ}개 · 그중 ${s.missed}개는 초기 회의에서 이야기가 없었어요 · 최근 끝난 ${s.nrec}개 중 ${s.rec}개`:`첫 회의에서 이 칸을 비운 프로젝트 ${s.n}개`; }
+  return s.occ?`이 이유로 멈춘 프로젝트 ${s.occ}개 · 그중 ${s.missed}개는 초기 회의에서 이야기가 없었어요${s.late?` · ${s.late}개는 이야기는 나왔지만 ${LINGER}회의 넘게 답이 없었어요`:''} · 최근 끝난 ${s.nrec}개 중 ${s.rec}개`:`첫 회의에서 이 칸을 비운 프로젝트 ${s.n}개`; }
 /* 지난번 본 질문 목록과 비교해 바뀐 것 알려 주기 */
 const QB_LS='mt10_qbsnap';
 function qbSnap(){ return {at:new Date().toISOString().slice(0,10),np:P.length,nm:P.reduce((a,p)=>a+p.meetings.length,0),ids:F2.map(f=>f.id),top:qbOrder().slice(0,5).map(f=>f.id),grad:[...QB_GRAD]}; }
@@ -2067,7 +2079,7 @@ function agenda(p){ if(!p.real) return null; const ms=p.meetings, last=ms.length
 function agendaHTML(p){ const a=agenda(p); if(!a) return ''; const pend=a.promises.filter(c=>!c.done), done=a.promises.filter(c=>c.done);
   return `<div class="agenda"><h4 style="margin:0 0 6px">${a.ended?'끝난 프로젝트 — 약속과 질문이 어떻게 처리됐나':'다음 회의에서 볼 것'} <span class="small muted">· 회의록에서 자동으로 뽑음</span></h4>
    <div class="small"><b>조건이 충족된 약속</b> ${a.promises.length}개${a.ended?'':' — 할 일을 결정으로 남겼는지 확인'}</div>${pend.concat(done).map(c=>`<div class="post" style="padding:4px 0"><span class="badge ${c.done?'b-fix':'b-stop'}">${c.done?`조치함 ${esc(c.done.id)}`:(a.ended?'조치 기록 없음':'조치 확인 필요')}</span> #${String(c.rule_meeting).padStart(2,'0')} 약속 → <b>${esc(c.action)}</b> <span class="small muted">#${String(c.checked_at).padStart(2,'0')}에서 충족 · ${esc(c.detail)}${c.target?' · '+esc(c.target):''}</span></div>`).join('')||'<div class="small muted">없음</div>'}
-   <div class="small" style="margin-top:8px"><b>${a.ended?'끝날 때까지 답이 없던 질문':'아직 답 없는 질문'}</b> ${a.open.length}개 <span class="muted">(같은 칸 값이 정해지거나 같은 주제의 결정이 나오면 자동으로 닫힘)</span></div>${a.open.sort((x,y)=>y.age-x.age).map(q=>`<div class="post" style="padding:4px 0"><span class="badge ${a.ended||q.age>=2?'b-risk':'b-neu'}">${a.ended?'답 없이 끝남':q.age>=2?`${q.age}회의째 미해결`:'확인 중'}</span> #${String(q.meeting).padStart(2,'0')} ${esc(q.text)} ${q.slot?`<span class="small muted">${esc(slotName(q.slot))}</span>`:''}</div>`).join('')||'<div class="small muted">없음</div>'}
+   <div class="small" style="margin-top:8px"><b>${a.ended?'끝날 때까지 답이 없던 질문':'아직 답 없는 질문'}</b> ${a.open.length}개 <span class="muted">(같은 칸 값이 정해지거나 같은 주제의 결정이 나오면 자동으로 닫힘)</span></div>${a.open.sort((x,y)=>y.age-x.age).map(q=>`<div class="post" style="padding:4px 0"><span class="badge ${a.ended||q.age>=2?'b-risk':'b-neu'}">${a.ended?'답 없이 끝남':q.age>=2?`${q.age}회의째 미해결`:'확인 중'}</span> #${String(q.meeting).padStart(2,'0')} ${esc(q.text)} ${q.slot?`<span class="small muted">${esc(slotName(q.slot))}</span>`:''}${(pc=>!a.ended&&q.age>=2&&pc?`<div class="small" style="color:#c0392b;margin-top:2px">지난 프로젝트 ${pc[1]}개가 ‘${esc(pc[0])}’ 때문에 멈췄어요. 이 질문은 다음 회의에서 먼저 닫아 주세요.</div>`:'')(pastCauseOf(q.text,p.id))}</div>`).join('')||'<div class="small muted">없음</div>'}
    ${a.risky.length?`<div class="small" style="margin-top:8px"><b>답은 났지만 위험 조건에 걸리는 값으로 정한 질문</b> ${a.risky.length}개</div>${a.risky.map(q=>`<div class="post" style="padding:4px 0"><span class="badge b-risk">⚠ ${esc(slotName(q.slot))} = ${esc(q.closedBy.v)}</span> #${String(q.meeting).padStart(2,'0')} ${esc(q.text)} <span class="small muted">→ ${esc(q.closedBy.src)}</span></div>`).join('')}`:''}
    ${a.closed.length?`<div class="small muted" style="margin-top:6px">답이 난 질문 ${a.closed.length}개: ${a.closed.slice(0,5).map(q=>`#${String(q.meeting).padStart(2,'0')} → ${esc(q.closedBy.src)}`).join(' · ')}${a.closed.length>5?' …':''}</div>`:''}</div>`; }
 document.addEventListener('click',e=>{ const tr=e.target.closest&&e.target.closest('[data-cond]'); if(tr) openCond(tr.dataset.cond); });
