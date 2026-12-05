@@ -965,9 +965,9 @@ function evLine(x){ if(x.byFill) return '빈칸에 적은 답을 봤어요';
   return '메모에 아직 이 내용이 없어요'; }
 
 /* ── 단계별 숫자 점검 (CPI 테스트 결과 이후) ── */
-const MET=[{k:'CPI',re:/CPI(?!\s*테스트)[^\d$\n+%]{0,8}\$?\s*([\d.]+)(?![\d.]*\s*(?:%|차|회|번|주|개|명|일))(?![\d.]*\/\d)(?![\d.]*,\d)/gi,u:'$',dir:-1,g:'CPI'},{k:'IPM',re:/IPM[^\d\n]{0,6}([\d.]+)/gi,u:'',dir:1,g:'IPM'},
- {k:'D1',re:/D1(?!\d)[^\d\n]{0,6}([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*(?:%|퍼센트|퍼|프로)/gi,u:'%',dir:1,g:'D1'},{k:'D7',re:/D7(?!\d)[^\d\n]{0,6}([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*(?:%|퍼센트|퍼|프로)/gi,u:'%',dir:1,g:'D7'},
- {k:'플레이타임',re:/(?:플레이 ?타임|플탐)(?:[^\d\n]|D0|d0){0,14}?([\d.]+)\s*분/gi,u:'분',dir:1,g:'플레이타임'},{k:'ROAS',re:/(?!)/g,u:'%',dir:1,g:'ROAS30'},
+const MET=[{k:'CPI',re:/(?<=CPI[^\n]{0,40})(?:블렌디드|blended)[^\d$\n]{0,6}\$?\s*([\d.]+)|CPI(?!\s*테스트)[^\d$\n+%]{0,14}\$?\s*([\d.]+)(?![\d.]*\s*(?:%|차|회|번|주|개|명|일))(?![\d.]*\/\d)(?![\d.]*,\d)/gi,u:'$',dir:-1,g:'CPI'},{k:'IPM',re:/IPM[^\d\n]{0,6}([\d.]+)/gi,u:'',dir:1,g:'IPM'},
+ {k:'D1',re:/D1(?!\d)[^\d\n]{0,6}(?<![Dd])([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*(?:%|퍼센트|퍼|프로|(?=\s*(?:\/|,|$|정도|이상|이하|\s)(?![\d.]*\s*(?:일|명|회|번|개|주|분|\$))))/gim,u:'%',dir:1,g:'D1'},{k:'D7',re:/D7(?!\d)[^\d\n]{0,6}(?<![Dd])([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*(?:%|퍼센트|퍼|프로|(?=\s*(?:\/|,|$|정도|이상|이하|\s)(?![\d.]*\s*(?:일|명|회|번|개|주|분|\$))))/gim,u:'%',dir:1,g:'D7'},
+ {k:'플레이타임',re:/(?:플레이 ?타임|플탐)(?:[^\d\n]|[Dd]\d{1,2}){0,14}?([\d.]+)\s*분|(?:하루|일 ?평균)\s*(?:평균\s*)?(?:약\s*)?([\d.]+)\s*분/gi,u:'분',dir:1,g:'플레이타임'},{k:'ROAS',re:/(?!)/g,u:'%',dir:1,g:'ROAS30'},
  {k:'LTV',re:/LTV[^\d$\n]{0,8}\$?\s*([\d.]+)/gi,u:'$',dir:1,g:null},{k:'CPI 상승',re:/CPI[^\n]{0,20}?(?:\+|상승|올라|오름|증가)\s*([\d.]+)\s*%|CPI[^\n]{0,20}?([\d.]+)\s*%\s*(?:상승|올라|오름|증가)/gi,u:'%',dir:-1,g:null},
  {k:'D14',re:/D14[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:null},
  {k:'콘텐츠 일수',re:/콘텐츠[^\n]{0,12}?([\d.]+)\s*일/gi,u:'일',dir:1,g:null}];
@@ -995,16 +995,17 @@ function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초
     const li=lineAt(x.index), line=L[li], col=x.index-start[li], end=col+x[0].length;
     const before=line.slice(Math.max(0,col-16),col).split(/[,.;·(]|\s\/\s/).pop(), after=line.slice(end,end+12);
     if(/^\s*(%?\s*p\b|%?p|포인트|pt)/i.test(after)) continue;
-    if(/^(D1|D7)$/.test(m.k)&&(/ROAS|LTV|ARPU|매출/i.test(x[0])||/(ROAS|LTV)[^\d\n]{0,4}$/i.test(line.slice(0,col))||/^\s*[-*•]?\s*ROAS\s*[:：]/i.test(line))) continue;
+    if(/^(D1|D7)$/.test(m.k)&&(/ROAS|LTV|ARPU|매출/i.test(x[0])||/(ROAS|LTV)[^\d\n]{0,4}$/i.test(line.slice(0,col))||/^\s*[-*•]?\s*[^:：\n]{0,12}ROAS[^:：\n\d]{0,30}[:：]/i.test(line))) continue;
     if(ST.stage==='cpi'&&NEXT_RE.test(line)) continue;
     const cmp=line.slice(end,end+16).match(/^[%분일\s]*\(?\s*([<>≤≥])\s*\$?(\d[\d.]*)/);
     if(cmp){ add(m,v,3,line,false); add(m,parseFloat(cmp[2]),0,line,true); continue; }
-    const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp))&&!/대비|대조/.test(pre.slice(tp,tp+6));
+    const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp).replace(/^(목표|기준)\s*\([^)]{0,12}\)/,''))&&!/대비|대조/.test(pre.slice(tp,tp+6));
     const kp=Math.max(...['킬 기준','킬기준','중단 기준','통과 기준','통과선','기준선','허들'].map(w=>pre.lastIndexOf(w))), isKill=kp>=0&&!/[.;→]\s|[.;→]$/.test(pre.slice(kp));
     const lab=line.match(/^\s*[-*•]?\s*(킬|중단|드롭|접기|진행|통과|Go|Kill)[^:：\n]{0,8}[:：]/i), isT=!!lab||isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(?:\(\s*[+-]?\d[\d.]*\s*%?\s*\))?(?:를|을|이|가)?\s*(멈춤|멈추|넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표|밑이면|밑으로|밑돌면|아래로|(?:이상|이하|초과|미만)(?=\s*(?:$|[+,/·)]|또는|그리고|and|or)))/.test(after);
     const lineNP=line.replace(/\([^)]*\)/g,''), clause=pre.split(/[,;]|\)\s/).pop(), refHere=/\([^)]*$/.test(pre)&&/(벤치|참고|이전|지난|과거|전작|평균|전\s*$)/.test(pre.slice(pre.lastIndexOf('(')))||/(벤치|참고|이전|지난|과거|전작|장르 ?평균)/.test(clause)||/^\s*[%분]?\s*\([^)]*\b전\)/.test(line.slice(end));
     const fake=PER_RE.test(line)&&/페이크|가짜 ?(장면|소재)|실제 ?게임에 ?없|게임에 없는|낚시/.test(line); if(fake){ (out._fake=out._fake||new Set()).add(line.trim().slice(0,30)); continue; }
     let w=DROP_RE.test(lineNP)?-9:(refHere||REF_RE.test(lineNP)||REFH_RE.test(head[li]))?-2:SUM_RE.test(lineNP)?2:PER_RE.test(line)?-1:0;
+    if(m.k==='CPI'&&/블렌디드|blended/i.test(x[0])) w=Math.max(w,3);
     const arr=!isT&&line.slice(end).match(/^\s*[%분]?\s*(?:\([^)]*\))?\s*(?:→|->|=>)\s*\$?\s*([\d.]+)(?!\s*[%분$]?\s*(?:미만|이하|이상|초과|기준|컷))/);
     if(arr&&w>-9){ add(m,v,-2,line,false,null); add(m,parseFloat(arr[1]),w+1,line,false,null); const o=out[m.k]; o.arrow=[v,parseFloat(arr[1])]; continue; }
     const day=m.k==='ROAS'?((line.slice(0,col).match(/D(\d+)\s*$/)||[])[1]||null):null;
@@ -1023,13 +1024,13 @@ function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초
     if(!sumRow) Object.values(per).forEach(({m,v,w})=>{ const ws=w.reduce((a,b)=>a+b,0), rd=/CPI|LTV/.test(m.k)?100:10, b=Math.round((ws>0&&ic>=0?(m.k==='IPM'?ws/v.reduce((a,x,i)=>a+w[i]/x,0):v.reduce((a,x,i)=>a+x*w[i],0)/ws):v.reduce((a,x)=>a+x,0)/v.length)*rd)/rd; add(m,b,-1,'소재별 표',false); const o=out[m.k]; o.cand[o.cand.length-1].tbl=ic>=0?'설치 수로 가중 평균':'단순 평균'; o.per=v.slice(); });
     i=j; }
   /* ROAS: 날짜(D7·D30…)별로 따로 읽음 */
-  { const mR=MET.find(m=>m.k==='ROAS'); L.forEach(line=>{ if(!/ROAS/i.test(line)) return; const list=/^\s*[-*•]?\s*ROAS\s*[:：]/i.test(line), lineNP=line.replace(/\([^)]*\)/g,''), w0=DROP_RE.test(lineNP)?-9:REF_RE.test(lineNP)?-2:0; let lastDay=null, seen=false;
-    const re=/(?:D(\d+)\s*(ROAS)?\s*[:：]?\s*(?:예상|예측)?\s*)?\$?([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*%/gi; let x;
+  { const mR=MET.find(m=>m.k==='ROAS'); L.forEach(line=>{ if(!/ROAS/i.test(line)) return; const list=/^\s*[-*•]?\s*[^:：\n]{0,12}ROAS[^:：\n\d]{0,30}[:：]/i.test(line), lineNP=line.replace(/\([^)]*\)/g,''), w0=DROP_RE.test(lineNP)?-9:REF_RE.test(lineNP)?-2:0; let lastDay=null, seen=false;
+    const re=/(?:D(\d+)\s*(ROAS)?\s*[:：]?\s*(?:예상|예측)?\s*(?:약\s*)?)?\$?([\d.]+)(?:\s*[~∼–]\s*[\d.]+)?\s*%/gi; let x;
     while((x=re.exec(line))){ const pre=line.slice(0,x.index), v=parseFloat(x[3]); if(isNaN(v)) continue; const inPar=/\([^)]*$/.test(pre), par=inPar?pre.slice(pre.lastIndexOf('(')):'';
       const near=/ROAS[^\d\n]{0,10}$/i.test(pre)||!!x[2], dd=x[1]||null;
       if(/손익|BEP/i.test(pre.slice(-10))) continue;
       if(inPar&&seen&&/목표|기준|컷/.test(par)){ add(mR,v,0,line,true,dd||lastDay,'go'); continue; }
-      if(near||(list&&dd)){ add(mR,v,w0,line,false,dd); lastDay=dd; seen=true; } } }); }
+      if(near||(list&&dd)){ add(mR,v,/예측|예상/.test(x[0])?Math.min(w0,-2):w0,line,false,dd); lastDay=dd; seen=true; } } }); }
   if(out.CPI&&out.CPI.arrow&&!(out['CPI 상승']&&out['CPI 상승'].cand.length)){ const [a,b]=out.CPI.arrow; if(a>0&&b>a&&/예산|스케일|증액|2배/.test(text)) add(MET.find(m=>m.k==='CPI 상승'),Math.round((b/a-1)*100),0,'CPI '+a+' → '+b,false); }
   const fakeN=out._fake?out._fake.size:0; delete out._fake;
   Object.keys(out).forEach(k=>{ const o=out[k]; let ok=o.cand.filter(c=>c.w>-2);
@@ -1326,20 +1327,23 @@ function releasedHit(t){ const names=RELEASED.flatMap(r=>r[0].split(' · ').map(
 function releasedCard(t){ const h=releasedHit(t); if(!h.length) return '';
   return `<div class="tcard twarn"><b>회사가 이미 낸 게임과 겹칠 수 있어요</b>${h.map(x=>`<div class="small" style="margin-top:6px">“${esc(x.m)}” → <b>${esc(x.r[0])}</b> <span class="muted">(${esc(x.r[1])})</span></div>`).join('')}<div class="small muted" style="margin-top:6px">스토어·보도에 공개된 출시·소프트런칭작 기준이에요. 같은 메커닉을 테마만 바꿔 내는 것도 전략이지만, 새 컨셉이라면 무엇이 다른지 한 줄로 적어 두세요.</div></div>`; }
 /* MVP 범위: 메모에서 기간·넣는 것·뺀 것을 읽어 한 장으로 */
-function mvpScope(t){ const cl=clauses(String(t).split('\n')), dur=(t.match(/(\d+)\s*(주|週|weeks?)/i)||[])[1], days=(t.match(/(\d+)\s*일\s*(안|만에|짜리|동안)/)||[])[1];
+function mvpScope(t){ const cl=clauses(String(t).split('\n')), durL=String(t).split('\n').find(l=>/^\s*[-*•]?\s*(기간|일정)\s*[:：]/.test(l))||'', src=durL||t, mo=(src.match(/(\d+)\s*(달|개월)/)||[])[1], wk=(src.match(/(\d+)\s*(주|週|weeks?)/i)||[])[1], dy=(src.match(/(\d+)(?:\s*[~∼-]\s*(\d+))?\s*일(?!\s*(차|째))/)||[]);
+  const dur=mo?String(+mo*4):wk, days=!mo&&!wk?(dy[2]||dy[1]):null, durTxt=mo?`약 ${mo}달`:null;
   const LL=String(t).split('\n').map(l=>stripSp(l).trim()), lab=re=>LL.filter(l=>re.test(l)).flatMap(l=>l.replace(re,'').split(/[,，、·]|\s\/\s/)).map(x=>x.replace(/[.。]\s*$/,'').trim()).filter(x=>x.length>1);
   const incL=lab(/^[-*•]?\s*(넣는 ?것|넣을 ?것|포함|들어가는 ?것|만들 ?것)\s*[:：]\s*/), outL=lab(/^[-*•]?\s*(뺄 ?것|뺀 ?것|빼는 ?것|제외|안 ?넣는 ?것|안 ?만드는 ?것|나중에)\s*[:：]\s*/);
   const outRe=/나중에|뺌|빼고|빼기|제외|다음 ?(버전|단계)|보류|후순위|이번엔 ?안|MVP ?밖/, inc0=cl.filter(c=>/\d+\s*(개|종|스테이지|레벨|판|명|단계|곳|맵|챕터)/.test(c)&&!outRe.test(c)&&!/(주|일)\s*$/.test(c)&&!/미정|테스트|확인/.test(c)).slice(0,6), out0=cl.filter(c=>outRe.test(c)&&!/미정/.test(c)).slice(0,4), inc=incL.length?incL.slice(0,8):inc0, out=outL.length?outL.slice(0,8):out0;
   if(!dur&&!days&&!inc.length&&!out.length) return `<div class="tsec">MVP 범위</div><div class="tcard"><div class="twhy" style="margin:0">메모에서 범위를 찾지 못했어요. “2주 · 스테이지 1개 · 무기 3개 · 도감은 나중에”처럼 기간·넣는 것·뺄 것을 한 줄씩 적어 주세요.</div></div>`;
-  const tips=[]; if(!dur&&!days) tips.push('기간이 없어요. 몇 주 안에 만들지 적어 두면 범위가 맞는지 판단할 수 있어요.'); else if(+dur>4) tips.push(`${dur}주는 MVP로 긴 편이에요. 손맛만 먼저 확인할 2주짜리 범위를 따로 떼어 볼 수 있을까요?`);
+  const tips=[]; if(!dur&&!days) tips.push('기간이 없어요. 몇 주 안에 만들지 적어 두면 범위가 맞는지 판단할 수 있어요.'); else if(+dur>4) tips.push(`${durTxt?durTxt+'이에요':dur+'주예요'}. 공개 자료에 나온 하이퍼캐주얼 MVP는 2~3주인 경우가 많아요. 손맛만 먼저 볼 더 짧은 범위를 떼어 볼까요?`);
   if(!out.length) tips.push('뺀 것이 없어요. MVP는 무엇을 넣을지보다 무엇을 뺄지가 먼저예요. 이번에 안 넣는 것을 한 줄 적어 두세요.');
-  if(!/(사람|명|사내|테스트|관찰)[^\n]{0,20}(한 ?판|손맛|재미|1분|60초)|플레이 ?테스트|사내 ?테스트|\d+\s*명[^\n]{0,10}(테스트|관찰)/.test(t)) tips.push('이 범위로 손맛을 누구에게 어떻게 확인할지(예: 사내 5명, 첫 60초)가 아직 없어요.');
+  if(!/(사람|명|사내|테스트|관찰)[^\n]{0,20}(한 ?판|손맛|재미|1분|60초)|플레이 ?테스트|플테|사내 ?테스트|지인|폰(을)? ?(주고|건네)|설문|인터뷰|재미 ?확인\s*[:：]|\d+\s*(~\s*\d+\s*)?명\+?[^\n]{0,24}(테스트|관찰|하는지|켜는지|판)/.test(t)) tips.push('이 범위로 손맛을 누구에게 어떻게 확인할지(예: 사내 5명, 첫 60초)가 아직 없어요.');
   return `<div class="tsec">MVP 범위 — 메모에서 읽은 것</div><div class="tcard"><div class="tlist">
-    <div class="trow"><div class="trl"><b>기간</b></div><div class="trr"><b>${dur?dur+'주':days?days+'일':'-'}</b></div></div>
+    <div class="trow"><div class="trl"><b>기간</b></div><div class="trr"><b>${durTxt||(dur?dur+'주':days?days+'일':'-')}</b></div></div>
     <div class="trow"><div class="trl"><b>넣는 것</b><small>${inc.length?inc.map(c=>esc(c.replace(/^(MVP ?)?범위\s*[:：]\s*/,''))).join(' · '):'숫자가 붙은 항목(예: 스테이지 1개)을 찾지 못했어요'}</small></div></div>
     <div class="trow"><div class="trl"><b>뺀 것</b><small>${out.length?out.map(esc).join(' · '):'없음'}</small></div></div></div>
     ${tips.length?`<ul class="tul" style="margin:8px 0 0">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="twhy" style="margin:8px 0 0">기간·넣는 것·뺀 것·손맛 확인이 다 적혀 있어요.</div>'}</div>`; }
 function pendList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/미정|TBD|아직 ?모름/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,80)).slice(0,5); }
+function worryList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/^[-*•]?\s*(걱정|리스크|우려|위험|고민|불안)\s*[:：]|걱정(이|됨|돼|임)|(일 ?수|것 ?같|듯)[^\n]{0,6}(걱정|우려)/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,100)).slice(0,3); }
+function worryCard(){ const xs=worryList(ST.text); return xs.length?`<div class="tcard"><b>메모에 직접 적은 걱정 ${xs.length}개</b> — 팀이 이미 본 위험이에요. 다음 빌드에서 무엇으로 확인할까요?<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function pendCard(){ const xs=pendList(ST.text); return xs.length?`<div class="tcard twarn"><b>메모에 ‘미정’으로 적은 것 ${xs.length}개</b> — 회의에서 이것부터 정하면 좋겠어요<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:ST.done.includes({재미:'fun',돈:'money',오래:'meta',광고:'one'}[h[0]])||topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
@@ -1382,7 +1386,7 @@ function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.f
   const verdict=kill.length?`<span class="vno">메모에 적은 킬 기준에 닿았어요</span> — 방향을 바꿀지(피벗) 정리할지, 함께 이야기해 볼 때예요`
     :gray?`<span class="vno">회색 구간</span>이에요 — 킬 기준엔 닿지 않았지만 기준 아래가 ${bad.length}개예요. 여기서 무엇을 할지(재테스트 몇 번, 무엇을 고쳐서) 먼저 정해 두면 좋겠어요`
     :bad.length>=2?`기준 아래가 <span class="vno">${bad.length}개</span> — 한 번 더 다듬고 가면 좋겠어요`
-    :bad.length===1?`<span class="vno">${esc(bad[0].k)}</span> 하나만 기준 아래예요 — 그 지표 하나에 집중해 보면 돼요`
+    :bad.length===1?`<span class="vno">${esc(bad[0].k)}</span> 하나만 기준 아래예요 — ${noTh.length||nc.miss.length?`기준이 있는 지표 중에서만이에요. ${noTh.concat(nc.miss.map(k=>({k}))).map(r=>esc(r.k)).join('·')}는 기준이 없거나 못 읽어서 판정하지 않았어요`:'그 지표 하나에 집중해 보면 돼요'}`
     :noTh.length?`<span class="vok">기준이 있는 ${ok.length}개는 넘었어요</span> — ${noTh.map(r=>esc(r.k)).join('·')}는 기준이 없어 판정하지 않았어요`:`<span class="vok">기준을 모두 넘었어요</span> — 이제 다음 단계 목표를 정해 볼까요?`;
   const act=worst?(ACT[worst.k.replace(/\s.*$/,'')]||ACT[Object.keys(ACT).find(k=>worst.k.includes(k))]||'이 지표를 올릴 방법 1개를 정하기'):`다음 단계(${({cpi:'폴리싱',pol:'스케일업',scale:'출시 뒤 운영'})[ST.stage]||'다음 단계'}) 목표 숫자와 판정자 정하기`;
   return `<div class="tins"><div class="tl">핵심 인사이트 · 이 숫자가 말하는 것</div>
@@ -1399,14 +1403,14 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>같이 정해 볼까요?`:(pendList(ST.text).length?`메모에 ‘미정’이<br><em>${pendList(ST.text).length}개</em> 남아 있어요`:doneX.length?'남은 질문이<br>없어요':'자주 비던 칸은<br>다 적혀 있어요')}</h1>
    <p class="tsub">${xs.length?'지난 프로젝트들이 자주 비워 둔 칸 중, 이 메모에서 찾지 못한 것이에요.':pendList(ST.text).length?'자주 비던 칸은 메모에 있거나 이미 정했다고 표시했어요. 대신 메모에 ‘미정’이라고 적은 것부터 회의에서 정해 보세요.':(doneX.length?'‘이미 정했어요’로 넘긴 것도 포함이에요. ':'')+'좋은 아이디어라는 뜻은 아니에요. 지난 프로젝트들이 자주 비워 둔 칸(손맛 확인·돈 버는 방식·7일째 할 일 등)이 메모에 있는지만 봤어요.'}</p>
-   ${xs.length?'':pendCard()}
+   ${xs.length?'':pendCard()}${xs.length?'':worryCard()}
    ${insightIdea(xs)}
    ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
      <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
      <div class="tev">메모에서 본 것: ${evLine(o.x)}</div>
      <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 모든 아이디어에 먼저 묻는 질문이에요':o.n===o.nb?`지난 프로젝트 ${o.nb}개 <b>모두</b> 비워 뒀던 칸이에요 ${tag(o.h)}`:`지난 프로젝트 ${o.nb}개 중 <b>${o.n}개</b>가 비워 뒀어요 ${tag(o.h)}`}</div>
      <button class="tok" data-done="${o.x.f.id}">이미 정했어요</button></div>`).join('')}
-   ${xs.length?pendCard():''}
+   ${xs.length?pendCard()+worryCard():''}
    ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b><ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} </li>`).join('')}</ul></div>`:''; })()}
    ${ST.role&&ROLE_Q2[ST.role]&&!(ROLE_A2[ST.role]&&clauses(ctxText().split('\n')).some(c=>ROLE_A2[ST.role].test(c)&&!NEG_RE.test(c)))?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
    ${doneX.length?`<div class="small muted" style="margin:8px 2px">이미 정했다고 표시한 것: ${doneX.map(x=>`${esc(x.f.name)} <span class="link" data-undo="${x.f.id}">되돌리기</span>`).join(' · ')}</div>`:''}
