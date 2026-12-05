@@ -82,6 +82,7 @@ table.t th{color:var(--text-secondary);font-size:12px;background:#fafaf8}
 .prow-list{background:#fff;border-radius:16px;overflow:hidden}.prow{padding:14px 16px;border-bottom:1px solid #f2f4f6;cursor:pointer}.prow:last-child{border-bottom:0}.prow:active{background:#f9fafb}.pr1{display:flex;justify-content:space-between;align-items:center;gap:8px}.pr1 b{font-size:16px;color:#191f28}.pst{flex:none;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:#f2f4f6;color:#6b7684}.pst.bad{background:#fff0f0;color:#d22030}.pst.on{background:#e8f3ff;color:#1b64da}.pr2{font-size:14px;color:#4e5968;margin-top:4px}.pr2 b{color:#191f28}.pr2 span{color:#8b95a1}.pr3{font-size:12.5px;color:#8b95a1;margin-top:3px}.pr3 em{font-style:normal;color:#e8742a}
 .vh{font-size:22px;line-height:1.4;letter-spacing:-.5px;margin:6px 0 4px;color:#191f28}.vh em{font-style:normal;color:#d22030}
 .crit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crit label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;color:#333d4b}.crit label i{font-style:normal;font-weight:400;color:#8b95a1}.crit label{min-width:0}.crit input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid #e5e8eb;border-radius:10px;min-width:0;width:100%;box-sizing:border-box}
+.wtrack b em{font-style:normal;color:#e8742a}.wrow{border-top:1px solid #f2f4f6;padding:10px 0}.wrow .wq{font-size:14px;font-weight:600;color:#191f28;margin-top:2px}.wrow.ok .wq,.wrow.na .wq{color:#8b95a1;text-decoration:line-through}.wbtn{display:flex;gap:6px;margin-top:6px}.wbtn button{font:inherit;font-size:12.5px;border:1px solid #e5e8eb;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer}.wbtn button.on{background:#3182f6;color:#fff;border-color:#3182f6}
 .mmore{display:block;width:100%;margin-top:14px;font:inherit;font-size:15px;font-weight:700;color:#4e5968;background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:14px;cursor:pointer}.mmore span{font-weight:400;color:#8b95a1;font-size:13px;margin-left:6px}.mday{margin-top:14px}.mdh{font-size:13px;font-weight:700;color:#4e5968;padding:0 2px 6px}.mdh span{font-weight:400;color:#8b95a1;margin-left:4px}.mrow{background:#fff;padding:12px 14px;border-bottom:1px solid #f2f4f6}.mday .mrow:first-of-type{border-radius:14px 14px 0 0}.mday .mrow:last-child{border-radius:0 0 14px 14px;border-bottom:0}.mday .mrow:only-of-type{border-radius:14px}.mrow[data-src]{cursor:pointer}.mrow[data-src]:active{background:#f9fafb}.mr1{display:flex;gap:8px;align-items:baseline;min-width:0}.mr1 b{font-size:15px;color:#191f28;flex:none}.mr1 span{font-size:14px;color:#6b7684;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.mr2{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:13px}.mr2 em{font-style:normal;color:#d22030;font-weight:600}.mr2 i{font-style:normal;color:#8b95a1}
 .day{border-top:1px solid var(--grid);padding:10px 0 4px;display:grid;grid-template-columns:120px 1fr;gap:10px}.day .dlabel{font-size:13px;padding-top:6px}.day>div:not(.dlabel){grid-column:2}
 .mcard{border:1px solid var(--grid);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:13px}.mcard[data-src]{cursor:pointer}.mcard[data-src]:hover{background:#fafaf8}.mcard .mk{margin-top:5px;line-height:1.9}
@@ -1343,7 +1344,28 @@ function mvpScope(t){ const cl=clauses(String(t).split('\n')), durL=String(t).sp
     ${tips.length?`<ul class="tul" style="margin:8px 0 0">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="twhy" style="margin:8px 0 0">기간·넣는 것·뺀 것·손맛 확인이 다 적혀 있어요.</div>'}</div>`; }
 function pendList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/미정|TBD|아직 ?모름/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,80)).slice(0,5); }
 function worryList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/^[-*•]?\s*(걱정|리스크|우려|위험|고민|불안)\s*\d*\s*[:：]|걱정(이|됨|돼|임)|(일 ?수|것 ?같|듯)[^\n]{0,6}(걱정|우려)/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,100)).slice(0,4); }
-function worryCard(){ const xs=worryList(ST.text); return xs.length?`<div class="tcard"><b>메모에 직접 적은 걱정 ${xs.length}개</b> — 팀이 이미 본 위험이에요. 다음 빌드에서 무엇으로 확인할까요?<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
+/* 걱정 → 확인할 숫자·방법 예시 (도구가 붙이는 예시, 팀이 고르면 됨) */
+const W_HINT=[[/비슷|레드 ?오션|차별|경쟁|다를 ?게|먹고 ?있|자리 ?있/,'차별점이 보이는 광고 컷과 안 보이는 컷을 같이 돌려 CTR·IPM 비교'],
+ [/어렵|가볍|복잡|난이도|헷갈|이해|깊이/,'처음 보는 사람 5명이 막히는 곳, 레벨별 이탈·클리어율'],
+ [/랜덤|물리|이상하|운빨|억울|튕기/,'플레이테스트에서 “게임이 이상하다”는 말이 몇 번 나오는지'],
+ [/리텐션|D7|오래|금방 ?막히|질리|끝없이|밸런스/,'D1·D7, 며칠째에 할 게 바닥나는지'],
+ [/결제|납득|이어하기|수익|ARPDAU|회수|광고 ?빈도|광고가 ?많/,'결제 전환·이어하기 구매율, 광고 본 뒤 이탈, 광고비 회수(ROAS)'],
+ [/일정|빠듯|시간|인원|레벨 ?제작|만들어 ?낼/,'이번 빌드에서 뺄 것 한 줄']];
+const wHint=w=>(W_HINT.find(([re])=>re.test(w))||[])[1];
+const wKey=w=>String(w).replace(/\s+/g,'').slice(0,40);
+function wFind(w,t){ const tk=[...new Set((String(w).replace(/^[^:：]{0,8}[:：]/,'').match(/[가-힣A-Za-z0-9]{2,}/g)||[]).map(x=>x.replace(/(으로|에서|한테|은|는|이|가|을|를|에|의|도|로|랑)$/,'')).filter(x=>x.length>=2&&!/^(걱정|리스크|우려|있음|같음|너무|정도|일단|아직|사람|게임|이번|우리|확인|프로토|있을|것같|모르겠|좋아하는|할지)$/.test(x)))];
+  let best=null, bs=0; String(t).split('\n').forEach(l=>{ if(worryList(l).length) return; const sc=tk.filter(x=>l.includes(x)).length; if(sc>bs){ bs=sc; best=l.trim(); } }); return bs>=2?best:null; }
+function worryCard(){ const xs=worryList(ST.text); if(!xs.length) return ''; const on=PJ&&PJ.on;
+  return `<div class="tcard"><b>메모에 직접 적은 걱정 ${xs.length}개</b> — 팀이 이미 본 위험이에요. 다음 빌드에서 무엇으로 확인할까요?<ul class="tul" style="margin:6px 0 0">${xs.map(x=>{ const h=wHint(x); return `<li>${esc(x)}${h?`<div class="small muted">확인 예: ${esc(h)}</div>`:''}</li>`; }).join('')}</ul>
+   <div class="small ${on?'muted':''}" style="margin-top:6px">${on?'다음 단계 메모를 넣으면 이 걱정이 확인됐는지 다시 물어요.':'‘프로젝트 이어 쓰기’를 켜 두면 다음 단계에서 이 걱정이 확인됐는지 다시 물어요.'}</div></div>`; }
+function trackCard(){ const si=STG.findIndex(s=>s[0]===ST.stage), ws=pjPrev().filter(x=>STG.findIndex(s=>s[0]===x.k)<si).flatMap(x=>worryList(x.t).map(w=>({w,n:x.n}))); if(!ws.length) return '';
+  const S=(PJ&&PJ.wst)||{}, open=ws.filter(o=>!['ok','na'].includes(S[wKey(o.w)]));
+  const row=o=>{ const k=wKey(o.w), st=S[k], hit=wFind(o.w,ST.text), h=wHint(o.w);
+    return `<div class="wrow ${st||''}"><div class="small muted">${esc(o.n)} 단계에서 적은 걱정</div><div class="wq">${esc(o.w)}</div>
+     <div class="small" style="margin-top:4px">${st==='ok'?'✓ 확인됐다고 표시했어요':st==='na'?'해당 없음으로 표시했어요':hit?`이번 메모의 관련 줄: <span class="nogl">“${esc(hit.slice(0,80))}”</span> — 이걸로 확인된 건가요?`:`이번 메모에는 관련 내용이 없어요.${h?` 확인 예: ${esc(h)}`:''}`}</div>
+     <div class="wbtn">${[['ok','확인됨'],['no','아직'],['na','해당 없음']].map(([v,l])=>`<button data-wst="${esc(k)}|${v}" class="${st===v?'on':''}">${l}</button>`).join('')}</div></div>`; };
+  return `<div class="tcard wtrack"><div class="tkick" style="margin:0 0 4px">걱정 추적</div><b>${open.length?`앞 단계 걱정 ${ws.length}개 중 <em>${open.length}개</em>가 아직 확인 전이에요`:`앞 단계 걱정 ${ws.length}개를 모두 정리했어요`}</b>
+   <div class="small muted" style="margin:2px 0 6px">걱정을 적어 두고 확인 없이 지나가면, 그 걱정이 그대로 멈춘 이유가 되는 경우가 많아요. 이번 회의에서 하나씩 정리해요.</div>${ws.map(row).join('')}</div>`; }
 function pendCard(){ const xs=pendList(ST.text); return xs.length?`<div class="tcard twarn"><b>메모에 ‘미정’으로 적은 것 ${xs.length}개</b> — 회의에서 이것부터 정하면 좋겠어요<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:ST.done.includes({재미:'fun',돈:'money',오래:'meta',광고:'one'}[h[0]])||topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
@@ -1399,6 +1421,7 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
   return `<div class="tw">
    <button class="tback" id="stBack">← 다시 입력하기</button>
    ${pjPrev().length?`<div class="tcard tnote" style="margin-top:6px">앞 단계 메모 ${pjPrev().length}개(${pjPrev().map(x=>esc(x.n)).join(' · ')})를 이어서 봤어요. 거기서 답한 질문은 다시 묻지 않아요.</div>`:''}
+   ${trackCard()}
    <div class="tkick nogl">‘${esc(ideaTitle(ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>같이 정해 볼까요?`:(pendList(ST.text).length?`메모에 ‘미정’이<br><em>${pendList(ST.text).length}개</em> 남아 있어요`:doneX.length?'남은 질문이<br>없어요':'자주 비던 칸은<br>다 적혀 있어요')}</h1>
@@ -1460,6 +1483,7 @@ function stView(){
   if(ST.res){ $('#stBack').onclick=()=>{ ST.res=null; stView(); };
     const ad=$('#stAdd'); if(ad) ad.onclick=()=>{ const ls0=ST.res.lines, miss=HAVE.filter(h=>!topicScan(h[2],ls0).yes.length); ST.text=ST.text.replace(/\s+$/,'')+'\n'+miss.map(h=>h[1]+': ').join('\n'); ST.res=null; stView(); const ta=$('#stIn'); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); };
     document.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>{ ST.done.push(b.dataset.done); stView(); });
+    document.querySelectorAll('[data-wst]').forEach(b=>b.onclick=()=>{ const d=b.dataset.wst, i=d.lastIndexOf('|'), k=d.slice(0,i), v=d.slice(i+1); if(!PJ) return; PJ.wst=PJ.wst||{}; if(PJ.wst[k]===v) delete PJ.wst[k]; else PJ.wst[k]=v; pjSave(); const y=scrollY; stView(); scrollTo(0,y); });
     document.querySelectorAll('[data-undo]').forEach(b=>b.onclick=()=>{ ST.done=ST.done.filter(x=>x!==b.dataset.undo); stView(); });
     const ae=$('#adEv'); if(ae) ae.onchange=()=>{ ST.adEv=ae.value; const y=scrollY; stView(); window.scrollTo({top:y}); };
     document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{ ST.preset=b.dataset.preset; ST.critOpen=true; const y=scrollY; ST.res=stCheck(ctxText(),ST.ex); stView(); window.scrollTo({top:y}); }); bindCrit();
