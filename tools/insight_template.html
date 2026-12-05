@@ -967,7 +967,7 @@ const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분'); const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
   L.forEach((l,i)=>{ start.push(pos); pos+=l.length+1; if(/^\s*#{1,6}\s/.test(l)) h=l; head.push(h); });
   const lineAt=idx=>{ let i=0; while(i+1<start.length&&start[i+1]<=idx) i++; return i; };
-  const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(kind) (o.tgts=o.tgts||[]).push({v,kind,day}); if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:line.trim().slice(0,90),full:line}); };
+  let snip=null; const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(kind) (o.tgts=o.tgts||[]).push({v,kind,day}); if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:snip||line.trim().slice(0,90),full:line}); };
   MET.forEach(m=>{ m.re.lastIndex=0; let x; while((x=m.re.exec(text))){ const v=parseFloat(x[1]||x[2]); if(isNaN(v)) continue;
     const li=lineAt(x.index), line=L[li], col=x.index-start[li], end=col+x[0].length;
     const before=line.slice(Math.max(0,col-16),col).split(/[,.;·(]|\s\/\s/).pop(), after=line.slice(end,end+12);
@@ -990,7 +990,7 @@ function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초
     const bm=!isT&&line.slice(end).match(/^\s*[%분]?\s*\(\s*(벤치마크|벤치|목표|기준)\s*[:：]?\s*\$?([\d.]+)/);
     if(bm){ const o=(out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}); if(/벤치/.test(bm[1])) o.bench=o.bench??parseFloat(bm[2]); else add(m,parseFloat(bm[2]),0,line,true,null,'go'); }
     if(isT&&rng){ const o=(out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}); o.trange=[v,parseFloat(rng[1])]; }
-    add(m,isT?vT:v,w,line,isT,day,kind); if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)(?![\d.]*\s*(회|번|개|명|차|주|단계|레벨))/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
+    snip=(col>14?'…':'')+line.slice(Math.max(0,col-14),end+24).trim()+(end+24<line.length?'…':''); add(m,isT?vT:v,w,line,isT,day,kind); snip=null; if(!isT){ const mt=line.slice(end,end+24).match(/^[^\n]{0,6}?(기준|목표|컷|허들|허용)[^\d\n]{0,4}\$?(\d[\d.]*)(?![\d.]*\s*(회|번|개|명|차|주|단계|레벨))/), mt2=line.slice(end,end+20).match(/^[^\d\n]{0,4}(\d[\d.]*)\s*[%분$]?\s*(기준|목표)/); const mt3=line.slice(end,end+24).match(/^[^\n\d]{0,4}→\s*\$?(\d[\d.]*)\s*[%분$]?\s*(미만|이하|이상|초과|기준|컷)/); if(mt3){ const o3=out[m.k]; if(o3) o3.tgt=parseFloat(mt3[1]); else add(m,parseFloat(mt3[1]),0,line,true); } else if(mt) add(m,parseFloat(mt[2]),0,line,true); else if(mt2) add(m,parseFloat(mt2[1]),0,line,true); } } });
   /* 마크다운 표: 머리줄의 지표 열 + 합계 행 */
   for(let i=0;i<L.length;i++){ if(!/^\s*\|/.test(L[i])||!/^\s*\|[\s:|-]+\|\s*$/.test(L[i+1]||'')) continue;
     const hd=L[i].split('|').map(c=>c.trim()); let j=i+2;
@@ -1303,7 +1303,7 @@ function mvpScope(t){ const cl=clauses(String(t).split('\n')), dur=(t.match(/(\d
     <div class="trow"><div class="trl"><b>넣는 것</b><small>${inc.length?inc.map(c=>esc(c.replace(/^(MVP ?)?범위\s*[:：]\s*/,''))).join(' · '):'숫자가 붙은 항목(예: 스테이지 1개)을 찾지 못했어요'}</small></div></div>
     <div class="trow"><div class="trl"><b>뺀 것</b><small>${out.length?out.map(esc).join(' · '):'없음'}</small></div></div></div>
     ${tips.length?`<ul class="tul" style="margin:8px 0 0">${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<div class="twhy" style="margin:8px 0 0">기간·넣는 것·뺀 것·손맛 확인이 다 적혀 있어요.</div>'}</div>`; }
-function pendList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/미정|TBD|정하지 ?않|안 ?정함|아직 ?모름/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,80)).slice(0,5); }
+function pendList(t){ return String(t).split('\n').map(l=>stripSp(l).trim()).filter(l=>/미정|TBD|아직 ?모름/.test(l)).map(l=>l.replace(/^[-*•]\s*/,'').slice(0,80)).slice(0,5); }
 function pendCard(){ const xs=pendList(ST.text); return xs.length?`<div class="tcard twarn"><b>메모에 ‘미정’으로 적은 것 ${xs.length}개</b> — 회의에서 이것부터 정하면 좋겠어요<ul class="tul" style="margin:6px 0 0">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''; }
 function ideaCards(r){ const t=ST.text, sims=simIdea(t,r.excl), gs=genresOf(posText(stripNames(t))), have=HAVE.map(h=>({h,ok:ST.done.includes({재미:'fun',돈:'money',오래:'meta',광고:'one'}[h[0]])||topicScan(h[2],r.lines).yes.length>0||new RegExp('^'+h[1].replace(/[()]/g,'.')+'\\s*[:：]\\s*\\S{2,}','m').test(t)})), miss=have.filter(x=>!x.ok), short=t.trim().length<80;
   const lesOf=p=>[...new Set(p.causes.map(c=>(lessonOf(c)||{}).title).filter(Boolean))].map(x=>typeof pos==='function'?pos(x):x);
@@ -1361,13 +1361,14 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    ${late?(nc=>{ const bad2=nc.rows.filter(x=>x.ok===false).length; return `<h1 class="th1">${nc.miss.length&&!bad2?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:`숫자로 보면<br><em>${bad2}개</em>가 기준 아래예요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>같이 정해 볼까요?`:(pendList(ST.text).length?`메모에 ‘미정’이<br><em>${pendList(ST.text).length}개</em> 남아 있어요`:doneX.length?'남은 질문이<br>없어요':'자주 비던 칸은<br>다 적혀 있어요')}</h1>
    <p class="tsub">${xs.length?'지난 프로젝트들이 자주 비워 둔 칸 중, 이 메모에서 찾지 못한 것이에요.':pendList(ST.text).length?'자주 비던 칸은 메모에 있거나 이미 정했다고 표시했어요. 대신 메모에 ‘미정’이라고 적은 것부터 회의에서 정해 보세요.':(doneX.length?'‘이미 정했어요’로 넘긴 것도 포함이에요. ':'')+'좋은 아이디어라는 뜻은 아니에요. 지난 프로젝트들이 자주 비워 둔 칸(손맛 확인·돈 버는 방식·7일째 할 일 등)이 메모에 있는지만 봤어요.'}</p>
-   ${pendCard()}
+   ${xs.length?'':pendCard()}
    ${insightIdea(xs)}
    ${xs.map((o,i)=>`<div class="tcard"><div class="tnum">${i+1}</div><div class="tq">${esc(o.x.f.q)}</div>
      <div class="tdo2"><b>이렇게 해 보세요</b>${esc(EXP[o.x.f.id]||'')}</div>
      <div class="tev">메모에서 본 것: ${evLine(o.x)}</div>
      <div class="twhy">${o.x.basic?'<span class="tpill mid">기본 질문</span> 모든 아이디어에 먼저 묻는 질문이에요':o.n===o.nb?`지난 프로젝트 ${o.nb}개 <b>모두</b> 비워 뒀던 칸이에요 ${tag(o.h)}`:`지난 프로젝트 ${o.nb}개 중 <b>${o.n}개</b>가 비워 뒀어요 ${tag(o.h)}`}</div>
      <button class="tok" data-done="${o.x.f.id}">이미 정했어요</button></div>`).join('')}
+   ${xs.length?pendCard():''}
    ${(()=>{ const lt=todoItems(r,true); return lt.length?`<div class="tcard tnote"><b>다음 단계에서 정할 것</b><ul class="tul" style="margin-bottom:0">${lt.map(o=>`<li>${esc(o.x.f.q)} </li>`).join('')}</ul></div>`:''; })()}
    ${ST.role&&ROLE_Q2[ST.role]&&!(ROLE_A2[ST.role]&&clauses(ctxText().split('\n')).some(c=>ROLE_A2[ST.role].test(c)&&!NEG_RE.test(c)))?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">${esc(ROLES2.find(x=>x[0]===ST.role)[1])} 관점에서 하나 더</div><div class="tq" style="margin:0">${esc(ROLE_Q2[ST.role])}</div></div>`:''}
    ${doneX.length?`<div class="small muted" style="margin:8px 2px">이미 정했다고 표시한 것: ${doneX.map(x=>`${esc(x.f.name)} <span class="link" data-undo="${x.f.id}">되돌리기</span>`).join(' · ')}</div>`:''}
