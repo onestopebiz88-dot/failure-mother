@@ -532,9 +532,9 @@ function saveCrit(o){ try{ localStorage.setItem(CRIT_LS,JSON.stringify(o)); }cat
 let TEAM=loadCrit();
 function critKey(k,day){ return k==='ROAS'?'ROAS D'+(day&&+day>=30?30:7):k; }
 function critOf(k,day){ const ck=critKey(k,day); if(TEAM[ck]!=null&&TEAM[ck]!=='') return {v:+TEAM[ck],src:'우리 팀 기준'};
-  const pk=ST.preset==='none'?'':(ST.preset||presetAuto(ST.text)||'hy'), pb=PUB[pk]; if(pb&&pb.v[ck]!=null) return {v:pb.v[ck],src:'공개 기준 · '+pb.name}; return null; }
+  const pk=ST.preset==='none'?'':(ST.preset||presetAuto(ST.text)), pb=PUB[pk]; if(pb&&pb.v[ck]!=null) return {v:pb.v[ck],src:'공개 기준 · '+pb.name}; return null; }
 const GATE0=[['IPM','IPM',1,''],['CPI','CPI',-1,'$'],['D1','D1',1,'%'],['D7','D7',1,'%'],['플레이타임','플레이타임',1,'분'],['ROAS7','ROAS D7',1,'%'],['ROAS30','ROAS D30',1,'%']];
-function gateOf(p){ if(!p||!p.user) return GATE; const k=upKind(p); return GATE0.map(([a,b,d,u])=>[a,b,TEAM[b]!=null&&TEAM[b]!==''?+TEAM[b]:PUB[k].v[b]!=null?PUB[k].v[b]:null,d,u]); }
+function gateOf(p){ if(!p) return GATE; const k=upKind(p); return GATE0.map(([a,b,d,u])=>[a,b,TEAM[b]!=null&&TEAM[b]!==''?+TEAM[b]:PUB[k].v[b]!=null?PUB[k].v[b]:null,d,u]); }
 let GATE=[]; function buildGate(){ GATE=GATE0.map(([a,b,d,u])=>[a,b,TEAM[b]!=null?+TEAM[b]:PUB.hy.v[b]!=null?PUB.hy.v[b]:null,d,u]); } buildGate();
 const roJ=w=>{ const c=String(w).charCodeAt(String(w).length-1), j=c>=0xAC00&&c<=0xD7A3?(c-0xAC00)%28:0; return j&&j!==8?'으로':'로'; };
 const josa=(w,a,b)=>{ const c=w.charCodeAt(w.length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
@@ -560,8 +560,8 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), words=wordItems(p.sentences), topR=words.filter(o=>o.sig==='위험')[0];
   const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
-  const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>지금까지 위험 신호 ${risks.length}건</em>${fixed.length?`, 고친 것 ${fixed.length}건`:''}`:bad?(!p.meetings.length?`${esc(nm)}, <em>${stopPh}에서 멈춤</em> — 회의 기록이 없어 초기 회의와 비교할 수 없어요`:hit.length?`${esc(nm)}, <em>${stopPh} 이유</em>와 같은 주제가 초기 회의에 나왔어요`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의 기록에서 찾지 못했어요`):`${esc(nm)}, <em>출시 후 흑자</em>`;
-  const lead=[`${esc(p.start)}부터 회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`, bad?`기준 미달 원인은 ${p.causes.slice(0,3).map(esc).join(', ')||'기록 없음'}.`:p.ongoing?`지금은 ${esc(p.meetings.length?p.meetings[p.meetings.length-1].stage:'')} 단계예요.`:'게이트 숫자를 모두 넘겨 출시했고 회수까지 확인했어요.', fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>`${esc(r.name)} ${r.disp}`).join(', ')}.`:(rows.length?'회의에 나온 게이트 숫자는 모두 기준을 넘었어요.':''), hit.length?`${hitC.map(esc).join(', ')} 이야기는 ${esc(first.s.date)} ${esc(stageOf(p,first.s.meeting))} 회의에서 처음 나왔어요.`:''].filter(Boolean).join(' ');
+  const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>지금까지 위험 신호 ${risks.length}건</em>${fixed.length?`, 고친 것 ${fixed.length}건`:''}`:bad?(!p.meetings.length?`${esc(nm)}, <em>${esc(p.stopName)} 단계에서 멈춤</em> — 회의 기록이 없어 초기 회의와 비교할 수 없어요`:hit.length?`${esc(nm)}, <em>${stopPh} 이유</em>와 같은 주제가 초기 회의에 나왔어요`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의 기록에서 찾지 못했어요`):`${esc(nm)}, <em>출시 후 흑자</em>`;
+  const lead=[`${esc(p.start)}부터 회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`, bad?`기준 미달 원인은 ${p.causes.slice(0,3).map(esc).join(', ')||'기록 없음'}.`:p.ongoing?(p.meetings.length?`지금은 ${esc(p.meetings[p.meetings.length-1].stage)} 단계예요.`:'아직 회의 기록이 없어요.'):'게이트 숫자를 모두 넘겨 출시했고 회수까지 확인했어요.', fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>`${esc(r.name)} ${r.disp}`).join(', ')}.`:(rows.length?'회의에 나온 게이트 숫자는 모두 기준을 넘었어요.':''), hit.length?`${hitC.map(esc).join(', ')} 이야기는 ${esc(first.s.date)} ${esc(stageOf(p,first.s.meeting))} 회의에서 처음 나왔어요.`:''].filter(Boolean).join(' ');
   const kinds={}; p.meetings.forEach(x=>{ if(x.kind) kinds[x.kind]=(kinds[x.kind]||0)+1; });
   const kp=[]; const K=(l,v,u,s,hot)=>kp.push(`<div class="bk"><div class="l">${l}</div><div class="v ${hot?'hot':''}">${v}<span>${u}</span></div><div class="s">${s}</div></div>`);
   rows.slice().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)).slice(0,4).forEach(r=>K(esc(r.name),r.name==='LTV ÷ CPI'?r.ratio.toFixed(2):r.disp.replace(/[%$분]/g,''),r.name==='LTV ÷ CPI'?'배':(r.disp.match(/[%분]/)||[r.disp.startsWith('$')?'$':''])[0],`기준 ${r.bar} · ${r.ok?'통과':'<b>미달</b>'}`,!r.ok));
@@ -581,7 +581,7 @@ function rpView(){ const p=P.find(x=>x.id===RPID)||P.find(x=>x.real); if(!p){ $(
    <div class="bkpis">${kp.join('')}</div>
    <div class="bnote">큰 숫자는 회의록 '숫자' 줄에 마지막으로 나온 값 · 기준은 사내 게이트 가정(IPM 35 · CPI $0.80 · D1 35% · D7 10% · 플레이타임 12분 · LTV ≥ CPI) · 결론 문장은 AI가 쓴 글이 아니라 결과·원인·숫자를 틀에 넣은 것</div>
 
-   ${sec('01',rows.length?(fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>esc(r.name)).join('·')}`:'회의에 나온 게이트 숫자는 모두 기준을 넘었다'):'아직 게이트 숫자가 없다',rows.length?'막대는 기준 대비 배수예요. 점선(1.0배)을 넘으면 통과, 못 넘으면 주황색. CPI는 낮을수록 좋아서 기준 ÷ 값으로 그렸어요.':'아이디어·기획 단계라 테스트 숫자가 회의록에 아직 없어요. 테스트 회의를 넣으면 이 칸이 채워져요.')}
+   ${sec('01',rows.length?(fails.length?`기준에 못 미친 숫자는 ${fails.map(r=>esc(r.name)).join('·')}`:(outBad(p)?'지금 기준으로는 숫자가 모두 기준을 넘어요 (멈춤은 기록할 때의 판단)':'회의에 나온 게이트 숫자는 모두 기준을 넘었어요')):'아직 게이트 숫자가 없다',rows.length?'막대는 기준 대비 배수예요. 점선(1.0배)을 넘으면 통과, 못 넘으면 주황색. CPI는 낮을수록 좋아서 기준 ÷ 값으로 그렸어요.':'아이디어·기획 단계라 테스트 숫자가 회의록에 아직 없어요. 테스트 회의를 넣으면 이 칸이 채워져요.')}
    ${rows.length?`<div class="grid2"><div class="card"><h3>기준 대비 배수</h3><div class="sub">1.0배 = 기준 · 점선 왼쪽이면 미달</div>${ratioBars(rows)}</div>
     <div class="card"><h3>숫자와 기준</h3><div class="sub">회의록에서 읽은 값</div><table class="t"><tr><th>지표</th><th>값</th><th>기준</th><th>판정</th></tr>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.disp}</td><td class="muted">${r.bar}</td><td><span class="bchg ${r.ok?'ok':'no'}">${r.ratio.toFixed(2)}배 ${r.ok?'통과':'미달'}</span></td></tr>`).join('')}</table></div></div>`:''}
 
@@ -679,8 +679,8 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
   if(m.LTV!=null&&m.CPI!=null) rows.push({name:'LTV ÷ CPI',ratio:m.LTV/m.CPI,ok:m.LTV>=m.CPI,disp:`$${m.LTV} ÷ $${m.CPI}`,bar:'1.0배 이상'});
   const fails=rows.filter(r=>!r.ok), ea=pr.filter(x=>x.early), SP=splitHTML(p,'rp');
   const stopPh=p.stop<5?`${esc(p.stopName)} 단계 기준을 못 넘은`:'출시 후 매출이 꺾인';
-  const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>다른 프로젝트에서 문제가 됐던 결정 ${p.flags.length}개</em>`:bad?(!p.meetings.length?`${esc(nm)}, <em>${stopPh}에서 멈춤</em> — 회의 기록이 없어 초기 회의와 비교할 수 없어요`:ea.length?`${esc(nm)}, <em>${stopPh} 이유</em>와 같은 주제가 초기 회의에 나왔어요`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의 기록에서 찾지 못했어요`):`${esc(nm)}, <em>출시 후 흑자</em>`;
-  const lead=[`회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`,bad?`잘못된 것은 ${p.causes.length}가지: ${p.causes.map(esc).join(', ')}.`:p.ongoing?`지금은 ${esc(p.meetings.length?p.meetings[p.meetings.length-1].stage:'')} 단계예요.`:'회의에 나온 게이트 숫자를 모두 넘겨 출시했어요.',bad&&pr.length?`그중 ${ea.length}가지는 아이디어·기획 회의에서 이미 나온 이야기예요.`:''].filter(Boolean).join(' ');
+  const H1=p.ongoing?`${esc(nm)}, 진행 중 — <em>다른 프로젝트에서 문제가 됐던 결정 ${p.flags.length}개</em>`:bad?(!p.meetings.length?`${esc(nm)}, <em>${esc(p.stopName)} 단계에서 멈춤</em> — 회의 기록이 없어 초기 회의와 비교할 수 없어요`:ea.length?`${esc(nm)}, <em>${stopPh} 이유</em>와 같은 주제가 초기 회의에 나왔어요`:`${esc(nm)}, <em>${stopPh} 이유</em>는 초기 회의 기록에서 찾지 못했어요`):`${esc(nm)}, <em>출시 후 흑자</em>`;
+  const lead=[`회의 ${p.meetings.length}번${p.ua?`, 약 ${p.weeks}주, UA비 ${money(p.ua)}`:''}.`,bad?`잘못된 것은 ${p.causes.length}가지: ${p.causes.map(esc).join(', ')}.`:p.ongoing?(p.meetings.length?`지금은 ${esc(p.meetings[p.meetings.length-1].stage)} 단계예요.`:'아직 회의 기록이 없어요.'):'회의에 나온 게이트 숫자를 모두 넘겨 출시했어요.',bad&&pr.length&&p.meetings.length?(ea.length?`그중 ${ea.length}가지는 아이디어·기획 회의에서 이미 나온 이야기예요.`:'아이디어·기획 회의 기록에서는 이 이유들이 보이지 않았어요.'):''].filter(Boolean).join(' ');
   const kp=[]; const K=(l,v,u,s,hot)=>kp.push(`<div class="bk"><div class="l">${l}</div><div class="v ${hot?'hot':''}">${v}<span>${u}</span></div><div class="s">${s}</div></div>`);
   K(bad?'잘못된 것':'문제가 됐던 결정',bad?pr.length:p.flags.length,bad?'가지':'개',bad?`초기 회의에 이미 나온 것 ${ea.length}가지`:(p.flags.map(c=>esc(D.conds[c])).slice(0,2).join(' · ')||'없음'),bad||p.flags.length>0);
   rows.slice().sort((x,y)=>(x.ok?1:0)-(y.ok?1:0)).slice(0,3).forEach(r=>K(esc(r.name),r.name==='LTV ÷ CPI'?r.ratio.toFixed(2):r.disp.replace(/[%$분]/g,''),r.name==='LTV ÷ CPI'?'배':(r.disp.match(/[%분]/)||[r.disp.startsWith('$')?'$':''])[0],`기준 ${r.bar} · ${r.ok?'통과':'<b>미달</b>'}`,!r.ok));
@@ -704,7 +704,7 @@ function rpView2(){ const p=P.find(x=>x.id===RPID)||P[0]; if(!p){ $('#view').inn
     :p.ongoing?(p.flags.map((c,i)=>{ const s=p.sentences.find(x=>x.conds.includes(c)&&x.signal==='위험'), oth=P.filter(o=>o.id!==p.id&&!o.ongoing&&o.flags.includes(c)), hitO=oth.filter(o=>o.causes.includes(D.condCause[c])); return `<div class="prob"><div class="pn">${i+1}</div><div><h3>${esc(D.conds[c])}</h3>${s?`<div class="pstep"><b>정한 회의</b> ${mref(s)} — ${qt(s)}</div>`:''}<div class="pstep"><b>같은 결정을 한 끝난 프로젝트</b> ${oth.length}개 중 <b>${hitO.length}개</b>가 '${esc(D.condCause[c])}'로 기준 미달${hitO.length?': '+hitO.map(o=>`<span class="link" data-pid="${o.id}">${esc(o.name.replace('Project ',''))}</span>`).join(' · '):''}</div></div></div>`; }).join('')||'<div class="bcall">지금까지 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 결정은 없어요.</div>')
     :`<div class="bcall">다른 프로젝트에서 문제가 된 결정 ${Object.keys(D.conds).length}개 중 <b>${safe.length}개는 하지 않았어요</b>: ${safe.slice(0,6).map(c=>esc(D.conds[c])).join(' · ')}${p.flags.length?` / 같은 결정: ${p.flags.map(c=>esc(D.conds[c])).join(' · ')}`:''}</div>`}
 
-   ${sec('02',rows.length?(fails.length?`결과 숫자 — 기준에 못 미친 것은 ${fails.map(r=>esc(r.name)).join('·')}`:'결과 숫자 — 모두 기준을 넘었다'):'결과 숫자 — 아직 없음',rows.length?'막대는 기준 대비 배수예요. 점선(1.0배)을 못 넘으면 주황색.':'테스트 회의를 넣으면 채워져요.')}
+   ${sec('02',rows.length?(fails.length?`결과 숫자 — 기준에 못 미친 것은 ${fails.map(r=>esc(r.name)).join('·')}`:(outBad(p)?'결과 숫자 — 지금 기준으로는 모두 넘어요 (멈춤은 기록할 때의 판단)':'결과 숫자 — 모두 기준을 넘었어요')):'결과 숫자 — 아직 없음',rows.length?'막대는 기준 대비 배수예요. 점선(1.0배)을 못 넘으면 주황색.':'테스트 회의를 넣으면 채워져요.')}
    ${rows.length?`<div class="grid2"><div class="card"><h3>기준 대비 배수</h3><div class="sub">1.0배 = 기준 · CPI처럼 낮을수록 좋은 지표는 기준÷값이라 1.0배를 넘으면 통과</div>${ratioBars(rows)}</div><div class="card"><h3>숫자와 기준</h3><div class="sub">${p.user?`결과 입력·회의록에 마지막으로 넣은 값 · 기준: ${TEAM.CPI||TEAM.D1?"팀 기준 우선, 없으면 ":""}공개 기준(${esc(PUB[upKind(p)].name)})`:"회의록에 마지막으로 나온 값"}</div><table class="t"><tr><th>지표</th><th>값</th><th>기준</th><th>판정</th></tr>${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${r.disp}</td><td class="muted">${r.bar}</td><td><span class="bchg ${r.ok?'ok':'no'}">${r.ratio.toFixed(2)}배 ${r.ok?'통과':'미달'}</span></td></tr>`).join('')}</table>${p.user?(()=>{ const gk=new Set(rows.map(r=>r.name)), xs=Object.entries(RES_K).map(([k,d])=>{ const mk=k==='D0PT'?'플레이타임':k, v=m[mk]; return v==null||gk.has(d[0])||gk.has(MNAME[mk]||mk)?null:`${esc(d[0])} ${esc(fmtU(k,v))}`; }).filter(Boolean); return xs.length?`<div class="small muted" style="margin-top:6px">기준 없이 넣은 값: ${[...new Set(xs)].join(' · ')}</div>`:''; })():''}</div></div>`:''}
 
    ${a.open.length||a.promises.length?sec('03',p.ongoing?'다음 회의에서 볼 것':'답 없이 끝난 질문과 약속',''):''}
@@ -1055,7 +1055,10 @@ const MET=[{k:'CPI',re:/(?<=CPI[^\n]{0,40})(?:블렌디드|blended)[^\d$\n]{0,6}
  {k:'D14',re:/D14[^\d\n]{0,6}([\d.]+)\s*%/gi,u:'%',dir:1,g:null},
  {k:'콘텐츠 일수',re:/콘텐츠[^\n]{0,12}?([\d.]+)\s*일/gi,u:'일',dir:1,g:null}];
 
-function presetAuto(t){ if(/하이퍼|프로토 ?[ABC1-3](\b|\()|프로토 \d종/.test(t)) return 'hc'; if(/하이브리드|RPG|메타|원정|방치|시즌 ?패스|배틀 ?패스/.test(t)) return 'hy'; return ''; return /(퍼즐|정렬|소팅|워드)[^\n]{0,4}(게임|장르)|장르[^\n]{0,8}(퍼즐|정렬|소팅|워드)/.test(t)?'pz':'hy'; }
+const HY_RE=/하이브리드|RPG|방치|전략|시뮬|시즌 ?패스|배틀 ?패스|원정/;
+function kindOfText(t){ t=String(t||''); if(/하이퍼/.test(t)) return 'hc'; return HY_RE.test(t)?'hy':'hc'; }
+function presetAuto(t){ return kindOfText(t); }
+function presetGuess(t){ t=String(t||''); return !/하이퍼|하이브리드/.test(t)&&!HY_RE.test(t)&&!(typeof GEN!=='undefined'&&GEN.some(g=>g[0].test(t))); }
 function defOf(k,day){ const c=critOf(k,day); return c?c.v:null; }
 const DEF={CPI:0.8,IPM:35,D1:35,D7:10,플레이타임:12,ROAS:100,LTV:null,'CPI 상승':20,'콘텐츠 일수':7};
 /* 숫자 읽기 규칙
@@ -1328,8 +1331,8 @@ function easyLog(g){ if(!g.fun.length&&!g.nf) return ''; const half=g.fun.filter
   return out.length?`<div class="teasy"><i>쉽게 말하면</i>${out.join('. ')}.</div>`:''; }
 /* 숫자를 한눈에 — 한 줄에 이름 · 큰 값 · 기준과의 차이 */
 function installsOf(t){ const tl=String(t).split('\n').find(l=>/(총|전체|합계|total)[^\n]{0,6}(설치|인스톨|installs?)|(설치|인스톨)[^\n]{0,4}(총|전체|합계)/i.test(l)&&/\d/.test(l)); const m=String(tl||t).match(/(?:설치|인스톨|installs?)\s*(?:수)?\s*[:：]?\s*([\d,]+)\s*(?:건|명|회)?|([\d,]+)\s*(?:건|명)\s*(?:설치|인스톨)/i); const v=m?+(m[1]||m[2]).replace(/,/g,''):null; return v&&v>=20?v:null; }
-function critCard(){ const cur=ST.preset==='none'?'none':(ST.preset||presetAuto(ST.text)||'hy'), pb=PUB[cur], has=Object.values(TEAM).some(v=>v!==''&&v!=null);
-  return `<details class="tpd" ${ST.critOpen?'open':''} id="critD"><summary>성공 기준 — ${has?'우리 팀 기준 사용 중':pb?'공개 기준('+esc(pb.name)+') 사용 중':'기준 없음 (판정 안 함)'}</summary><div class="tcard">
+function critCard(){ const cur=ST.preset==='none'?'none':(ST.preset||presetAuto(ST.text)), pb=PUB[cur], guess=!ST.preset&&presetGuess(ST.text), has=Object.values(TEAM).some(v=>v!==''&&v!=null);
+  return `<details class="tpd" ${ST.critOpen?'open':''} id="critD"><summary>성공 기준 — ${has?'우리 팀 기준 사용 중':pb?'공개 기준('+esc(pb.name)+(guess?' · 메모에서 장르를 못 찾아 기본값':'')+') 사용 중':'기준 없음 (판정 안 함)'}</summary><div class="tcard">
    <div class="small muted" style="margin-bottom:4px">${GATE_MAP_TXT}</div><div class="small" style="margin-bottom:8px">순서: <b>메모에 적은 기준</b> → <b>우리 팀 기준</b> → <b>공개 기준</b>. 셋 다 없으면 판정하지 않아요.</div>
    <div class="tlab" style="margin-top:0">우리 팀 기준 <span>(이 브라우저에 저장돼요)</span></div>
    <div class="crit">${CRIT_K.map(([k,u,d])=>`<label><span>${esc(k)} <i>${d}</i></span><input data-crit="${esc(k)}" inputmode="decimal" value="${TEAM[k]??''}" placeholder="${pb&&pb.v[k]!=null?'공개 '+(u==='$'?'$':'')+pb.v[k]+(u==='$'?'':u):'비우면 판정 안 함'}"></label>`).join('')}</div>
@@ -2576,10 +2579,12 @@ function templateFor(no,date,stage){ return `# #${String(no).padStart(2,'0')} �
 - 없음`; }
 
 /* 키 없이 규칙으로: 줄마다 숫자 / 열린 질문 / 결정 / 메모로 나눔. 결정은 사람이 확인하기 전이라 [임시] */
-function ruleRefine(raw,no,date,stage){ const N=String(no).padStart(2,'0'), ls=String(raw).split('\n').map(l=>l.replace(/^[\s\-*•·>#\d.)]+/,'').trim()).filter(l=>l.length>=2), dec=[], num=[], q=[], memo=[];
+function ruleRefine(raw,no,date,stage){ const N=String(no).padStart(2,'0'), ls=String(raw).split('\n').map(l=>l.replace(/^(\s*([-*•·>#]+|\d{1,2}[.)](?!\d)))+\s*/,'').trim()).filter(l=>l.length>=2), dec=[], num=[], q=[], memo=[];
   const MK=METRICS_OK.slice().sort((a,b)=>b.length-a.length);
-  ls.forEach(l=>{ const c=l.replace(/ · /g,', ').replace(/[{}]/g,'');
-    const ns=MK.map(k=>{ const m=c.match(new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:=은는이가]?\\s*(\\$?\\s*-?[\\d.]+\\s*(%|분|초|달러)?)')); return m?k+' = '+m[1].replace(/\s/g,''):null; }).filter(Boolean);
+  ls.forEach(l=>{ const c=l.replace(/ · /g,', ').replace(/[{}]/g,'').replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,x,y)=>(+x+ +y/60).toFixed(1)+'분');
+    const ns=MK.map(k=>{ const re=new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[:=은는이가]?\\s*(\\$?\\s*-?\\d[\\d,]*(?:\\.\\d+)?\\s*(%|분|초|달러)?)','g'), ms=[...c.matchAll(re)]; if(!ms.length) return null;
+      const pick=ms.find(m=>/(블렌디드|blended|전체|평균|합계)[^,\n]{0,8}$/i.test(c.slice(Math.max(0,m.index-14),m.index)))||(ms.length>1&&/(블렌디드|blended|전체)/i.test(c)?ms[ms.length-1]:ms[0]);
+      return k+' = '+pick[1].replace(/\s/g,''); }).filter(Boolean); if(ns.length&&/(블렌디드|blended|전체)/i.test(c)&&/소재/.test(c)) memo.push('소재별 값: '+c);
     if(ns.length){ ns.forEach(x=>{ if(!num.includes(x)) num.push(x); }); return; }
     if(/\?|미정|모르|확인 ?필요|어떻게 ?할|정해야|고민/.test(c)) q.push(/미정$|필요$/.test(c)?c:c.replace(/\s*\?+$/,'')+'?');
     else if(/정했|정함|확정|하기로|결정|가기로|로 ?간다|진행|합의/.test(c)) dec.push(`D${N}-${dec.length+1} [임시] ${c} · 이유: 메모에 이유 없음`);
@@ -2601,7 +2606,7 @@ const genreList=()=>[...new Set(['하이퍼캐주얼','하이브리드 캐주얼
 const GATE_PH={market:'CPI 테스트',first:'CPI 테스트',retention:'폴리싱',monetize:'폴리싱',scale:'스케일업'};
 const GATE_MAP_TXT='단계 이름: 시장성·첫인상 = CPI 테스트, 지속성·수익성 = 폴리싱, 확장성 = 스케일업';
 const RES_CRIT={D0PT:'플레이타임',ROAS7:'ROAS D7',ROAS30:'ROAS D30'};
-const upKind=up=>/하이브리드|RPG|방치|전략|시뮬/.test(up.genre+' '+(up.core||''))?'hy':'hc';
+const upKind=up=>kindOfText((up.genre||'')+' '+(up.core||''));
 function resCrit(k,up){ const ck=RES_CRIT[k]||k; if(TEAM[ck]!=null&&TEAM[ck]!=='') return {v:+TEAM[ck],src:'우리 팀 기준'}; const pb=PUB[upKind(up)]; if(pb&&pb.v[ck]!=null) return {v:pb.v[ck],src:'공개 기준 · '+pb.name}; return null; }
 function resJudge(k,v,up){ const c=resCrit(k,up); if(v==null||v===''||!c) return null; return RES_K[k][3]>0?+v>=c.v:+v<=c.v; }
 function resMetrics(up){ const o={}, ord=GATES.map(g=>g[0]); (up.results||[]).slice().sort((a,b)=>ord.indexOf(a.stage)-ord.indexOf(b.stage)||String(a.date).localeCompare(String(b.date))).forEach(r=>Object.entries(r.v||{}).forEach(([k,v])=>{ if(v!=null&&v!=='') o[k==='D0PT'?'플레이타임':k]=+v; })); return o; }
@@ -2652,6 +2657,7 @@ ${segHTML()}
     ${ups.length?`<select id="rvP" class="rvsel">${ups.map(u=>`<option value="${esc(u.id)}" ${u.id===RSV.pid?'selected':''}>${esc(String(u.name).replace(/^Project /,''))} · ${esc(u.genre)}</option>`).join('')}<option value="__new">+ 새 프로젝트</option></select>`:''}
     ${!ups.length||RSV.pid==='__new'?`<div class="rvnew"><input id="rvName" class="tin" placeholder="프로젝트 이름 (예: Project Cat Cafe)" value="${esc(RSV.newName)}"><select id="rvGenre" class="rvsel">${genreList().map(g=>`<option ${g===RSV.newGenre?'selected':''}>${esc(g)}</option>`).join('')}</select><button class="tbtn2" id="rvMake">프로젝트 만들기</button></div><div class="small muted">회의 입력에서 만든 프로젝트도 여기 나와요.</div>`:''}
     ${up?`<div class="small muted" style="margin-top:6px">상태: <b>${esc(({go:'진행 중',market:'시장성 기준 미달',first:'첫인상 기준 미달',retention:'지속성 기준 미달',monetize:'수익성 기준 미달',scale:'확장성 기준 미달',down:'출시 후 매출 하락',pass:'출시까지 통과'})[up.status||'go'])}</b> · 남긴 결과 ${done.length}건 · 회의 ${up.meetings.length}건</div>`:''}</div>
+   ${up?memberCard(up):''}
    ${up?`<div class="tcard"><div class="tkick" style="margin:0 0 6px">2. 어느 단계 결과인가요?</div>
     <div class="rvg">${GATES.map((g,i)=>`<button class="${g[0]===RSV.gate?'on':''}" data-rvg="${g[0]}"><b>${i+1}. ${g[1]}</b><small style="display:block;font-size:11px;color:#8b95a1">${GATE_PH[g[0]]}</small>${gState(g[0])==='ok'?' <span class="ok">✓ 통과</span>':gState(g[0])==='no'?' <span class="ng">✗ 미달</span>':g[0]===firstOpen?' <span class="nx">← 다음 차례</span>':''}</button>`).join('')}</div>
     <div class="small muted" style="margin-top:6px">${esc(G[2])}</div></div>
@@ -2678,7 +2684,7 @@ function resAfter(up,old){ const r=RSV.saved, js=Object.entries(r.v).map(([k,v])
    :nx?`<div class="tr"><b>다음</b><span>${esc(nx[1])} 단계 — ${esc(nx[2])}.</span></div><div class="rvst"><button class="tbtn2" data-rvg="${esc(nx[0])}">${esc(nx[1])} 결과 넣기 →</button></div>`:''}</div>`; }
 const segHTML=()=>`<div class="rvseg"><button class="${RSV.mode==='crit'?'on':''}" data-rvmode="crit"><b>📏 성공 기준</b><span>모든 프로젝트 공통 · 단계별 지표 기준</span></button><button class="${RSV.mode!=='crit'?'on':''}" data-rvmode="input"><b>📊 결과 입력</b><span>프로젝트별 · 지표로 남기기</span></button></div>`;
 function bindSeg(){ document.querySelectorAll('[data-rvmode]').forEach(b=>b.onclick=()=>{ RSV.mode=b.dataset.rvmode; RSV.saved=null; RSV.msg=''; resView(); scrollTo(0,0); }); }
-function bindResView(up,G){ bindSeg(); const p=$('#rvP'); if(p) p.onchange=e=>{ RSV={...RSV,pid:e.target.value,v:{},saved:null,msg:''}; resView(); };
+function bindResView(up,G){ bindSeg(); if(up) bindMember(up); const p=$('#rvP'); if(p) p.onchange=e=>{ RSV={...RSV,pid:e.target.value,v:{},saved:null,msg:''}; resView(); };
   const mk=$('#rvMake'); if(mk) mk.onclick=()=>{ if(!$('#rvName')) return; const n=($('#rvName').value||'').trim(); if(!n){ const e=$('#rvName'); e.placeholder='프로젝트 이름을 먼저 적어 주세요'; e.style.borderColor='#f04452'; e.focus(); return; } const ups=loadUP(), u={id:'U'+Date.now(),name:n.startsWith('Project')?n:'Project '+n,genre:$('#rvGenre').value,core:'',status:'go',meetings:[],results:[]}; ups.push(u); saveUP(ups); refreshUserProjects(); RSV={...RSV,pid:u.id,v:{},saved:null}; resView(); };
   const nm=$('#rvName'); if(nm) nm.oninput=e=>RSV.newName=e.target.value;
   document.querySelectorAll('[data-rvg]').forEach(b=>b.onclick=()=>{ RSV.gate=b.dataset.rvg; RSV.v={}; RSV.saved=null; RSV.msg=''; resView(); });
@@ -2692,6 +2698,92 @@ function bindResView(up,G){ bindSeg(); const p=$('#rvP'); if(p) p.onchange=e=>{ 
   document.querySelectorAll('[data-rvstop]').forEach(b=>b.onclick=()=>{ const ups=loadUP(), u=ups.find(x=>x.id===up.id); u.status=b.dataset.rvstop; saveUP(ups); refreshUserProjects(); resView(); const t=document.querySelector('.tins'); if(t) t.scrollIntoView({block:'center'}); });
   document.querySelectorAll('[data-rvc]').forEach(b=>b.onclick=()=>{ const ups=loadUP(), u=ups.find(x=>x.id===up.id), c=b.dataset.rvc; u.causes=(u.causes||[]).includes(c)?u.causes.filter(x=>x!==c):(u.causes||[]).concat([c]); saveUP(ups); refreshUserProjects(); const y=scrollY; resView(); scrollTo(0,y); });
   document.querySelectorAll('[data-rvdel]').forEach(el=>el.onclick=()=>{ if(!confirm('이 결과를 지울까요?')) return; const ups=loadUP(), u=ups.find(x=>x.id===up.id); u.results=(u.results||[]).filter(r=>r.id!==el.dataset.rvdel); saveUP(ups); refreshUserProjects(); RSV.saved=null; resView(); }); }
+// ---- 회의 대표 질문 (공개 자료 기반, 접속·새로고침마다 바뀜) ----
+const MQ_SRC={
+ u1:['Unity · Growing hyper-casual games','https://unity.com/resources/growing-hyper-casual-games'],
+ ss:['Supersonic · 프로토타입 테스트 핵심 KPI 3가지','https://supersonic.com/learn/blog/the-3-most-important-kpis-for-testing-your-hyper-casual-prototype/'],
+ ho:['Homa · 테스트 결과 읽는 법','https://support.homagames.com/knowledge/how-to-read-the-results-of-a-test'],
+ is:['ironSource · 프로토타입 시장성 테스트','https://is.com/community/academy/hyper-casual/how-to-run-marketability-tests-for-your-prototypes'],
+ du:['PocketGamer.biz · Ducky 하이퍼캐주얼 KPI','https://www.pocketgamer.biz/comment-and-opinion/76718/ducky-ivan-fedyanin-key-hypercasual-kpis/'],
+ uc:['Unity · 광고 소재 테스트 가이드','https://unity.com/resources/ad-creative-testing-guide'],
+ a16:['a16z · 모바일 게임 소프트런칭','https://a16z.com/mobile-game-soft-launch/'],
+ la:['Lancaric · Soft Launch Bible','https://lancaric.substack.com/p/the-soft-launch-bible-full-2025-blueprint'],
+ gg:['Game Growth Advisor · 소프트런칭 가이드','https://gamegrowthadvisor.com/blog/2025-12-16-mobile-soft-launch-complete-guide/'],
+ jd:['PocketGamer.biz · justDice 프로토타입 과정','https://www.pocketgamer.biz/justdices-mobile-game-prototyping-process'],
+ kk:['Game Developer · Keep or kill: 프로토타입에서 볼 3가지','https://gamedeveloper.com/design/keep-or-kill-3-design-features-to-test-during-prototyping'],
+ p4:['Game Developer · 성공까지 거치는 4가지 프로토타입','https://www.gamedeveloper.com/design/4-prototypes-that-will-help-you-survive-the-road-towards-a-successful-game'],
+ me:['이 앱의 회고 질문 (과거 기록 비교용)','']
+};
+const MQ_POOL={
+ idea:[
+  ['i1','핵심 재미를 광고 영상 한 장면으로 보여줄 수 있나요?','u1'],
+  ['i2','같은 아이디어로 서로 다른 광고 소재(크리에이티브)를 여러 개 만들 수 있나요?','uc'],
+  ['i3','같은 조작에 테마만 바꿔 시험해 볼 후보가 있나요?','ss'],
+  ['i4','처음 보는 사람이 설명 없이 핵심 루프(반복하는 놀이 흐름)를 이해할까요?','kk'],
+  ['i5','시키지 않아도 플레이어가 그 행동을 또 하고 싶어할까요?','kk'],
+  ['i6','레벨·스테이지 같은 콘텐츠를 계속 늘릴 여지가 있나요?','kk'],
+  ['i7','이번 시제품(프로토타입)으로 확인할 것은 딱 하나, 무엇인가요?','p4'],
+  ['i8','시장 테스트 전에 어떤 숫자가 나오면 계속하고, 어떤 숫자면 멈출지 적어 두었나요?','jd']],
+ proto:[
+  ['p1','시제품을 지인이 아니라 대상 플레이어에게 보여줬나요?','p4'],
+  ['p2','이 빌드는 한 가지 목적만 시험하나요, 여러 가지를 섞었나요?','p4'],
+  ['p3','광고에 쓸 장면이 실제 게임 화면에서 그대로 나오나요?','uc'],
+  ['p4','핵심 플레이 중심으로 광고 소재를 여러 버전 준비했나요?','u1'],
+  ['p5','진행 결정 회의 전에 CTR·IPM을 비교할 기준값이 있나요?','jd'],
+  ['p6','더 만들기 전에 시장성 테스트로 먼저 확인할 수 있는 건 없나요?','is'],
+  ['p7','첫 플레이에서 핵심 재미가 나오기까지 무엇을 거쳐야 하나요?','u1']],
+ test:[
+  ['t1','CPI(설치당 비용)만 보지 않고 IPM(광고 1,000회 노출당 설치 수)을 먼저 봤나요?','u1'],
+  ['t2','CPI 테스트 전에 CTR(광고 클릭률)로 소재를 먼저 걸렀나요?','du'],
+  ['t3','숫자 하나의 크기보다 소재별·회차별 흐름을 봤나요?','u1'],
+  ['t4','이긴 소재와 진 소재의 차이를 한 줄로 말할 수 있나요?','uc'],
+  ['t5','D1과 함께 첫날 플레이 시간도 봤나요?','ss'],
+  ['t6','이 결과가 어느 국가·광고 채널에서 나왔는지 적어 두었나요?','du'],
+  ['t7','판단하기에 설치 수(표본)가 충분했나요?','ho'],
+  ['t8','기준에 못 미치면 테마를 바꿀지, 접을지 미리 정했나요?','ss']],
+ soft:[
+  ['s1','광고로 들어온 유저를 빼고도 핵심 루프가 유저를 붙잡나요?','a16'],
+  ['s2','D1이 D7·D30으로 이어지나요, 첫날만 좋나요?','a16'],
+  ['s3','크래시·로딩 같은 기술 문제가 지표를 깎고 있지 않나요?','gg'],
+  ['s4','하루 세션 수와 첫날 플레이 시간을 함께 봤나요?','gg'],
+  ['s5','유저 한 명이 남기는 가치(LTV)가 설치 비용(CPI)을 넘을 가능성이 보이나요?','la'],
+  ['s6','ROAS를 테스트 판단과 확장 판단에서 각각 어느 기간으로 볼지 정했나요?','la'],
+  ['s7','설치 시기별 묶음(코호트) 여러 개에서 지표가 비슷하게 나오나요?','la'],
+  ['s8','처음 결제하는 유저는 어디서 막히나요?','gg']],
+ live:[
+  ['l1','광고비를 늘리기 전에 코호트별 지표가 안정적인지 확인했나요?','la'],
+  ['l2','같은 광고를 오래 돌려 성과가 떨어질 때 바꿀 새 소재가 준비됐나요?','uc'],
+  ['l3','콘텐츠를 더 넣으면 다시 돌아오는 유저가 있나요?','kk'],
+  ['l4','확장 판단을 짧은 기간 ROAS가 아니라 더 긴 기간 숫자로 하고 있나요?','la'],
+  ['l5','유료 유입을 빼면 리텐션이 얼마나 달라지나요?','a16'],
+  ['l6','크래시율이 출시 뒤 늘지 않았나요?','gg']],
+ end:[
+  ['e1','멈춘 판단은 어느 단계, 어떤 숫자에서 나왔나요?','ho'],
+  ['e2','초기 회의에서 열어 두고 끝까지 정하지 않은 질문이 있나요?','me'],
+  ['e3','다음 프로젝트로 가져갈 것 하나(테마·조작·소재)는 무엇인가요?','ss'],
+  ['e4','확인한 사실과 짐작을 나눠 적었나요?','me'],
+  ['e5','이긴 소재가 있었다면 왜 이겼는지 남겼나요?','uc']]
+};
+const MQ_STG={아이디어:'idea',기획:'idea',개발:'proto',테스트:'test',소프트런칭:'soft',출시:'live',라이브:'live',종료:'end'};
+const MQ_N=3, MQ_LS='fm_mq_last', MQ_LOG='fm_mq_log';
+let MQ={stage:null,ids:[]};
+function mqLogAdd(e){ let a=lsArr(MQ_LOG); a.push(Object.assign({at:new Date().toISOString()},e)); if(a.length>300) a=a.slice(-300); try{ localStorage.setItem(MQ_LOG,JSON.stringify(a)); }catch(_){} }
+function mqPick(stage,by){ const pool=MQ_POOL[MQ_STG[stage]||'idea']; let last=[]; try{ last=JSON.parse(localStorage.getItem(MQ_LS)||'{}')[stage]||[]; }catch(_){}
+  let cand=pool.filter(q=>!last.includes(q[0])); if(cand.length<MQ_N) cand=pool.filter(q=>!MQ.ids.includes(q[0])); if(cand.length<MQ_N) cand=pool.slice();
+  cand=cand.slice(); for(let i=cand.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cand[i],cand[j]]=[cand[j],cand[i]]; }
+  MQ={stage,ids:cand.slice(0,MQ_N).map(q=>q[0])};
+  try{ const o=JSON.parse(localStorage.getItem(MQ_LS)||'{}'); o[stage]=MQ.ids; localStorage.setItem(MQ_LS,JSON.stringify(o)); }catch(_){}
+  mqLogAdd({stage,ids:MQ.ids,by}); }
+function mqQ(id){ for(const k in MQ_POOL){ const q=MQ_POOL[k].find(x=>x[0]===id); if(q) return q; } return null; }
+function mqHtml(){ const qs=MQ.ids.map(mqQ).filter(Boolean); const log=lsArr(MQ_LOG); const ref=log.filter(x=>x.by==='refresh').length;
+  return `<div class="card" style="margin:10px 0 0;padding:10px 12px;background:var(--chip)"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><b style="font-size:13.5px">이 단계 회의에서 물어볼 질문 <span class="small muted" style="font-weight:400">· ${esc(MQ.stage)} · 접속할 때마다 바뀌어요</span></b><button class="btnx ghost" id="mqRe" style="font-size:12.5px;padding:3px 10px">↻ 다른 질문 보기</button></div>
+   <ol style="margin:6px 0 4px 18px;padding:0">${qs.map(q=>{ const s=MQ_SRC[q[2]]; return `<li style="margin:3px 0;font-size:13px">${esc(q[1])} <span class="small muted">— ${s[1]?`<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])} ↗</a>`:esc(s[0])}</span> <span class="link small" data-mqadd="${q[0]}">원문에 넣기</span></li>`; }).join('')}</ol>
+   <div class="small muted">공개 자료를 읽고 질문으로 바꾼 거예요. 숫자 기준은 넣지 않았어요 · 질문 기록 ${log.length}회(새로고침 ${ref}회) <span class="link" id="mqLogT">기록 보기</span> · 저장하면 이때 보인 질문도 회의와 함께 남아요</div>
+   <div id="mqLogV" style="display:none;max-height:160px;overflow:auto;margin-top:4px"><table class="t"><tr><th>시각</th><th>단계</th><th>어떻게</th><th>질문</th></tr>${log.slice(-20).reverse().map(x=>`<tr><td class="small">${esc(String(x.at||'').slice(0,16).replace('T',' '))}</td><td class="small">${esc(x.stage||'')}</td><td class="small">${({visit:'접속',refresh:'새로고침',stage:'단계 바꿈',save:'저장'})[x.by]||esc(x.by||'')}</td><td class="small">${esc((x.ids||[]).join(', '))}${x.meeting?` · ${esc(x.meeting)}`:''}</td></tr>`).join('')}</table></div></div>`; }
+function mqSync(by){ const el=$('#mqBox'), st=$('#inStage'); if(!el||!st) return; if(MQ.stage!==st.value||by==='refresh') mqPick(st.value,by||(MQ.stage?'stage':'visit')); el.innerHTML=mqHtml();
+  $('#mqRe').onclick=()=>mqSync('refresh');
+  $('#mqLogT').onclick=()=>{ const v=$('#mqLogV'); v.style.display=v.style.display==='none'?'block':'none'; };
+  document.querySelectorAll('[data-mqadd]').forEach(b=>b.onclick=()=>{ const q=mqQ(b.dataset.mqadd), r=$('#inRaw'); r.value=(r.value.trim()?r.value.replace(/\s*$/,'')+'\n':'')+'- 질문: '+q[1]; INP.raw=r.value; r.focus(); }); }
 function inView(){ if(INP.mode==='data') return dataView(); const ups=loadUP(); if(INP.pid.startsWith('B_')&&!ups.find(u=>u.id===INP.pid)){ const o=ORIGP.find(p=>'B_'+p.id===INP.pid); if(o){ ups.push({id:INP.pid,base:o.id,name:o.name,genre:o.genre,core:o.core,meetings:[]}); saveUP(ups); } }
   const up=ups.find(u=>u.id===INP.pid); const baseP=up&&up.base?ORIGP.find(p=>p.id===up.base):null; const nextNo=up?Math.max(0,...up.meetings.map(m=>m.no),...(baseP?baseP.meetings.map(m=>m.no):[]))+1:1; const today=new Date().toISOString().slice(0,10);
   const hasKey=!!getKey();
@@ -2711,6 +2803,7 @@ function inView(){ if(INP.mode==='data') return dataView(); const ups=loadUP(); 
      <div style="display:grid;grid-template-columns:90px 1fr 1fr 1fr;gap:6px"><input id="inNo" value="${nextNo}" title="회의 번호" style="font:inherit;padding:7px;border:1px solid var(--ring);border-radius:8px"><input id="inDate" type="date" value="${today}" style="font:inherit;padding:6px;border:1px solid var(--ring);border-radius:8px">
       <select id="inStage" style="font:inherit;padding:7px;min-width:8em;border:1px solid var(--ring);border-radius:8px">${['아이디어','기획','개발','테스트','소프트런칭','출시','라이브','종료'].map(s=>`<option>${s}</option>`).join('')}</select>
       <select id="inKind" style="font:inherit;padding:7px;border:1px solid var(--ring);border-radius:8px">${['메모','슬랙 복사','녹음 받아쓰기','회의록 문서','직접 입력'].map(s=>`<option>${s}</option>`).join('')}</select></div>
+     <div id="mqBox"></div>
      <h4 style="font-size:14px;margin-top:12px">① 원문 (정제 전)</h4>
      <div class="small muted" style="margin-bottom:4px">회의 메모·슬랙 대화·녹음 받아쓰기를 그대로 붙여넣거나 파일(.txt .md)을 올리세요 <label class="btnx ghost" style="cursor:pointer;display:inline-block;font-size:12.5px;padding:4px 10px;margin-left:4px">📄 파일 올리기<input type="file" id="inFile" accept=".txt,.md,.markdown,.csv" style="display:none"></label> <select id="inDemo" style="font:inherit;font-size:12px;padding:3px 6px;border:1px solid var(--ring);border-radius:6px"><option value="">예시 원문 고르기 (정제 안 된 회의)</option>${D.demo.map((d,i)=>`<option value="${i}" ${INP.demo===i?'selected':''}>${esc(d.label)}</option>`).join('')}</select></div>
      <textarea id="inRaw" style="width:100%;min-height:240px;font:inherit;font-size:13px;padding:8px;border:1px solid var(--ring);border-radius:10px">${esc(INP.raw)}</textarea>
@@ -2726,16 +2819,17 @@ function inView(){ if(INP.mode==='data') return dataView(); const ups=loadUP(); 
      <div style="display:flex;gap:6px;margin-top:6px"><button class="btnx" id="inParse">③ 뽑아 보기</button><button class="btnx" id="inSave" ${INP.parsed&&!INP.parsed.errs.length?'':'disabled'}>④ 저장</button></div>
     </div></div>
    <div id="inOut" style="margin-top:10px">${INP.parsed?parsedHTML(INP.parsed):''}</div>
-   <div class="src"><b>로직 출처</b> · Granola(사람이 적은 메모 → 템플릿대로 AI 정제) · incident.io(정해진 필드를 AI가 채우고 사람이 확인) · Gong(사람 확인 결과로 개선)</div></div>`;
+   </div>`;
   bindInput(); }
 function parsedHTML(r){ if(r.errs.length) return `<div class="post"><span class="badge b-risk">형식 오류 ${r.errs.length}건</span> 고친 뒤 다시 변환하세요</div>${r.errs.map(e=>`<div class="small" style="color:#a32525">· ${esc(e)}</div>`).join('')}`;
   const m=r.m; const rawN=(INP.raw||'').replace(/,/g,''); const miss=INP.raw?m.numbers.filter(n=>n.value!=null&&!rawN.includes(String(n.value))&&!rawN.includes(String(n.value).replace(/^0\./,'.'))&&!(n.value<1&&rawN.includes(String(Math.round(n.value*100))))):[];
-  return `${miss.length?`<div class="post"><span class="badge b-stop">원문 대조</span> 원문에서 같은 숫자를 못 찾은 값 ${miss.length}개 — 받아쓰기('오십')·단위 변환일 수 있으니 확인: ${miss.map(n=>`<b>${esc(n.metric)}${n.target?' ['+esc(n.target)+']':''} = ${esc(n.raw)}</b>`).join(' · ')}</div>`:INP.raw?'<div class="post"><span class="badge b-fix">원문 대조</span> 정제본의 숫자가 모두 원문에 있어요</div>':''}<div class="post"><span class="badge b-fix">형식 오류 0건</span> 결정 ${m.decisions.length} · 칸 ${m.slots.length} · 숫자 ${m.numbers.length} · 약속 ${m.rules.length} · 질문 ${m.questions.length} · 태그 ${m.tags.join(' ')}</div>
+  const lost=INP.raw?METRICS_OK.filter(k=>new RegExp(k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[^\\n\\d]{0,6}\\d').test(INP.raw)&&!m.numbers.some(n=>n.metric===k)):[];
+  return `${lost.length?`<div class="post"><span class="badge b-stop">원문 대조</span> 원문에는 있는데 정제본 숫자에 없는 지표 ${lost.length}개: <b>${lost.map(esc).join(' · ')}</b> — 숫자 칸에 넣을지 확인해 주세요</div>`:''}${miss.length?`<div class="post"><span class="badge b-stop">원문 대조</span> 원문에서 같은 숫자를 못 찾은 값 ${miss.length}개 — 받아쓰기('오십')·단위 변환일 수 있으니 확인: ${miss.map(n=>`<b>${esc(n.metric)}${n.target?' ['+esc(n.target)+']':''} = ${esc(n.raw)}</b>`).join(' · ')}</div>`:INP.raw&&!lost.length?'<div class="post"><span class="badge b-fix">원문 대조</span> 정제본의 숫자가 모두 원문에 있어요</div>':''}<div class="post"><span class="badge b-fix">형식 오류 0건</span> 결정 ${m.decisions.length} · 칸 ${m.slots.length} · 숫자 ${m.numbers.length} · 약속 ${m.rules.length} · 질문 ${m.questions.length} · 태그 ${m.tags.join(' ')}</div>
    ${r.warns.map(w=>`<div class="post"><span class="badge b-stop">PD 확인 필요</span> ${esc(w)}</div>`).join('')}${extractPanel(m)}<details style="margin-top:8px"><summary class="small"><b>변환된 데이터 표 전체</b></summary>${dataTables({data:{decisions:m.decisions,slots:m.slots,numbers:m.numbers,rules:m.rules,questions:m.questions}})}</details>`; }
-function bindInput(){ const gr=$('#goRes'); if(gr) gr.onclick=()=>{ RSV={...RSV,pid:INP.pid,v:{},saved:null}; gotoTab('rs'); }; const msg=t=>$('#inMsg').innerHTML=t; document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ INP.mode=b.dataset.mode; inView(); });
+function bindInput(){ mqSync(); $('#inStage').addEventListener('change',()=>mqSync()); const gr=$('#goRes'); if(gr) gr.onclick=()=>{ RSV={...RSV,pid:INP.pid,v:{},saved:null}; gotoTab('rs'); }; const msg=t=>$('#inMsg').innerHTML=t; document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ INP.mode=b.dataset.mode; inView(); });
   document.querySelectorAll('[data-inb]').forEach(el=>el.onclick=()=>{ const i=loadIN().findIndex(y=>y.id===el.dataset.inb), x=loadIN()[i]; const up=loadUP().find(u=>u.name===x.project);
     INP={pid:up?up.id:'',step:1,raw:x.raw_text||'',refined:'',parsed:null,inboxId:x.id,newName:x.project,newGenre:x.genre}; inView();
-    if(x.meeting_no) $('#inNo').value=x.meeting_no; if(x.date) $('#inDate').value=x.date; if(x.stage) $('#inStage').value=x.stage;
+    if(x.meeting_no) $('#inNo').value=x.meeting_no; if(x.date) $('#inDate').value=x.date; if(x.stage){ $('#inStage').value=x.stage; mqSync(); }
     $('#inKind').value={slack:'슬랙 복사',recording:'녹음 받아쓰기'}[x.source]||'회의록 문서';
     if(!up){ $('#inName').value=x.project||''; if(x.genre) $('#inGenre').value=x.genre; } msg('대기함의 원문을 불러왔어요. AI 정제 또는 직접 포맷으로 정리하세요.'); });
   document.querySelectorAll('[data-inbdel]').forEach(el=>el.onclick=()=>{ saveIN(loadIN().filter(y=>y.id!==el.dataset.inbdel)); inView(); });
@@ -2746,8 +2840,8 @@ function bindInput(){ const gr=$('#goRes'); if(gr) gr.onclick=()=>{ RSV={...RSV,
   document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>{ const u=loadUP().find(x=>x.id===INP.pid), m=u.meetings.find(x=>x.no===+el.dataset.edit); INP.raw=m.raw; INP.refined=m.refined; INP.parsed=null; inView(); $('#inNo').value=m.no; const pr=parseFormat(m.refined).m; if(pr){ $('#inDate').value=pr.date; $('#inStage').value=pr.stage; } });
   $('#inRaw').oninput=e=>INP.raw=e.target.value; $('#inRef').oninput=e=>{ INP.refined=e.target.value; };
   $('#inFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; INP.raw=await f.text(); $('#inRaw').value=INP.raw; $('#inKind').value=kindOf(INP.raw)==='메모'?'회의록 문서':kindOf(INP.raw); msg(`파일 "${esc(f.name)}"을 불러왔어요.`); };
-  $('#inDemo').onchange=e=>{ if(e.target.value==='') return; const d=D.demo[+e.target.value]; INP.demo=+e.target.value; INP.raw=d.raw; $('#inRaw').value=d.raw; $('#inKind').value=d.kind; $('#inStage').value=d.stage; $('#inDate').value=d.date; $('#inNo').value=d.no; if($('#inName')&&!$('#inName').value) $('#inName').value=d.project; msg(`예시 원문 "${esc(d.label)}"을 넣었어요. 이제 'AI로 포맷 정제'(API 키) 또는 '예시 정제 결과 넣기'를 누르세요.`); };
-  $('#inSampleRef').onclick=()=>{ const d=D.demo[INP.demo??0]; if(INP.demo==null){ INP.demo=0; INP.raw=d.raw; $('#inRaw').value=d.raw; $('#inKind').value=d.kind; $('#inStage').value=d.stage; $('#inDate').value=d.date; $('#inNo').value=d.no; if($('#inName')&&!$('#inName').value) $('#inName').value=d.project; }
+  $('#inDemo').onchange=e=>{ if(e.target.value==='') return; const d=D.demo[+e.target.value]; INP.demo=+e.target.value; INP.raw=d.raw; $('#inRaw').value=d.raw; $('#inKind').value=d.kind; $('#inStage').value=d.stage; mqSync(); $('#inDate').value=d.date; $('#inNo').value=d.no; if($('#inName')&&!$('#inName').value) $('#inName').value=d.project; msg(`예시 원문 "${esc(d.label)}"을 넣었어요. 이제 'AI로 포맷 정제'(API 키) 또는 '예시 정제 결과 넣기'를 누르세요.`); };
+  $('#inSampleRef').onclick=()=>{ const d=D.demo[INP.demo??0]; if(INP.demo==null){ INP.demo=0; INP.raw=d.raw; $('#inRaw').value=d.raw; $('#inKind').value=d.kind; $('#inStage').value=d.stage; mqSync(); $('#inDate').value=d.date; $('#inNo').value=d.no; if($('#inName')&&!$('#inName').value) $('#inName').value=d.project; }
     INP.refined=d.refined; $('#inRef').value=INP.refined; msg(`"${esc(d.label)}" 원문을 별도 AI가 미리 정제해 둔 결과를 넣었어요 (API 키가 있으면 이 단계가 버튼 한 번). 이제 '③ 뽑아 보기'를 누르세요.`); };
   $('#inRule').onclick=()=>{ INP.raw=$('#inRaw').value; if(!INP.raw.trim()){ msg('① 원문 칸에 회의 메모를 먼저 넣어 주세요.'); $('#inRaw').focus(); return; } INP.refined=ruleRefine(INP.raw,+$('#inNo').value,$('#inDate').value,$('#inStage').value); $('#inRef').value=INP.refined; msg('메모를 줄마다 결정·숫자·열린 질문·메모로 나눴어요. ② 칸에서 맞는지 고친 뒤 ③ 뽑아 보기를 누르세요. (AI 없이 규칙으로 나눠서, 결정은 ‘임시’로 넣었어요)'); $('#inRef').scrollIntoView({block:'center'}); };
   $('#inTpl').onclick=()=>{ INP.refined=templateFor(+$('#inNo').value,$('#inDate').value,$('#inStage').value); $('#inRef').value=INP.refined; };
@@ -2767,12 +2861,63 @@ function bindInput(){ const gr=$('#goRes'); if(gr) gr.onclick=()=>{ RSV={...RSV,
     if(!up){ const name=($('#inName').value||'').trim(); if(!name){ msg('<span style="color:#a32525">프로젝트 이름을 입력해 주세요.</span>'); return; }
       up={id:'U'+Date.now(),name:name.startsWith('Project')?name:'Project '+name,genre:$('#inGenre').value,core:$('#inCore').value.trim()||r.m.project['핵심기능']||'',status:'go',meetings:[]}; ups.push(up); INP.pid=up.id; }
     if(r.m.project['핵심기능']&&(!up.core||up.core==='-')) up.core=r.m.project['핵심기능'];
-    up.meetings=up.meetings.filter(m=>m.no!==r.m.no).concat([{no:r.m.no,raw:INP.raw,refined:INP.refined,kind:$('#inKind').value,source:`직접 입력 · ${$('#inKind').value}`,savedAt:new Date().toISOString()}]);
+    up.meetings=up.meetings.filter(m=>m.no!==r.m.no).concat([{no:r.m.no,raw:INP.raw,refined:INP.refined,kind:$('#inKind').value,source:`직접 입력 · ${$('#inKind').value}`,savedAt:new Date().toISOString(),shownQ:{stage:MQ.stage,ids:MQ.ids.slice()}}]);
+    mqLogAdd({stage:MQ.stage,ids:MQ.ids.slice(),by:'save',meeting:`${up.name} #${String(r.m.no).padStart(2,'0')}`});
     if(INP.inboxId) saveIN(loadIN().filter(y=>y.id!==INP.inboxId));
     saveUP(ups); refreshUserProjects(); INP={pid:up.id,step:1,raw:'',refined:'',parsed:null,demo:null}; inView();
     $('#inMsg').innerHTML=`<span class="badge b-fix">저장됨</span> ${esc(up.name)} #${String(r.m.no).padStart(2,'0')} — <span class="link" id="goRp"><b>이 프로젝트 리포트 보기</b></span> · <span class="link" id="goList">회의 일지에서 보기</span> · <span class="link" id="goKw">키워드 분석에 반영된 것 보기</span>`; setTimeout(()=>{ const e=$('#inMsg'); if(e) e.scrollIntoView({block:'center'}); },30);
     $('#goRp').onclick=()=>openProject(up.base||up.id); $('#goList').onclick=()=>gotoTab('src'); $('#goKw').onclick=()=>gotoTab('kw');
     const pj=P.find(x=>x.id===(up.base||up.id)); if(pj) $('#inMsg').insertAdjacentHTML('beforeend',agendaHTML(pj)); }; }
+/* ── 프로젝트 참가자 초대: 서버가 없어서 프로젝트 기록을 압축해 링크에 담고, 받은 쪽이 열면 합쳐요 ── */
+const ME_LS='fm_me', MROLES=['PD','기획','UA','BM','데이터','개발','크리에이티브','라이브옵스'];
+const loadMe=()=>{ try{ const o=JSON.parse(localStorage.getItem(ME_LS)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } };
+const saveMe=o=>{ try{ localStorage.setItem(ME_LS,JSON.stringify(o)); }catch(e){} };
+const b64u=u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u=t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; };
+async function packShare(obj){ const raw=new TextEncoder().encode(JSON.stringify(obj)); if(typeof CompressionStream==='undefined') return 'j'+b64u(raw);
+  const out=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer(); return 'z'+b64u(new Uint8Array(out)); }
+async function unpackShare(t){ const k=t[0], u=unb64u(t.slice(1)); let raw=u; if(k==='z'){ raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); } else if(k!=='j') throw new Error('형식이 달라요');
+  return JSON.parse(new TextDecoder().decode(raw)); }
+function memberCard(up){ const ms=Array.isArray(up.members)?up.members:[], me=loadMe();
+  return `<div class="tcard"><div class="tkick" style="margin:0 0 6px">참가자 ${ms.length?ms.length+'명':''}</div>
+   ${ms.length?`<div class="tpst" style="margin:0 0 8px">${ms.map(m=>`<span class="tpill ok" style="margin:0 6px 4px 0">${esc(m.name)} · ${esc(m.role||'')}</span>`).join('')}</div>`:'<div class="small muted" style="margin-bottom:8px">아직 참가자가 없어요. 초대 링크를 만들어 셀 구성원에게 보내 주세요.</div>'}
+   <div class="rvnew"><input id="mbName" class="tin" placeholder="내 이름 (링크에 ‘누가 보냈는지’로 들어가요)" value="${esc(me.name||'')}"><select id="mbRole" class="rvsel">${MROLES.map(r=>`<option ${r===(me.role||'PD')?'selected':''}>${r}</option>`).join('')}</select><button class="tbtn2" id="mbMake">초대 링크 만들기</button></div>
+   <div id="mbOut"></div>
+   <div class="small muted" style="margin-top:6px">서버가 없어서, 링크에 지금까지의 결과·회의 기록이 담겨요. 받은 사람이 열면 이 프로젝트가 그 사람 브라우저에도 생기고, 그 사람이 결과를 넣은 뒤 같은 방법으로 링크를 보내 주면 여기에 합쳐져요. 같은 링크로 ‘내 기록 보내기’도 돼요.</div></div>`; }
+function bindMember(up){ const b=$('#mbMake'); if(!b) return; b.onclick=async()=>{ const name=($('#mbName').value||'').trim(), role=$('#mbRole').value, out=$('#mbOut');
+  if(!name){ $('#mbName').style.borderColor='#e5484d'; $('#mbName').placeholder='이름을 먼저 적어 주세요'; return; }
+  saveMe({name,role}); const ups=loadUP(), u=ups.find(x=>x.id===up.id); if(!u) return; u.members=Array.isArray(u.members)?u.members:[];
+  if(!u.members.some(m=>m.name===name)) u.members.push({name,role,at:new Date().toISOString().slice(0,10)}); saveUP(ups);
+  const {base,...p}=u; let code; try{ code=await packShare({v:1,from:{name,role},at:new Date().toISOString().slice(0,16).replace('T',' '),p}); }catch(e){ out.innerHTML=`<div class="small vno">링크를 만들지 못했어요: ${esc(e.message)}</div>`; return; }
+  const url=location.href.split('#')[0]+'#join='+code, long=url.length>8000;
+  out.innerHTML=`<div class="small" style="margin-top:8px">링크를 복사해 보내 주세요${long?` <span class="vno">· 링크가 길어요(${url.length.toLocaleString()}자). 메신저에서 잘리면 ‘만든 과정 → 연동’의 JSON 내보내기로 보내 주세요</span>`:''}</div><div style="display:flex;gap:6px;margin-top:4px"><input id="mbUrl" class="tin" readonly value="${esc(url)}" style="flex:1;min-width:0"><button class="tbtn2" id="mbCopy">복사</button></div>`;
+  $('#mbCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(url); $('#mbCopy').textContent='복사했어요'; }catch(e){ $('#mbUrl').select(); document.execCommand&&document.execCommand('copy'); $('#mbCopy').textContent='복사했어요'; } };
+  resViewKeepOut(out.innerHTML); }; }
+function resViewKeepOut(html){ const y=scrollY; resView(); const o=$('#mbOut'); if(o){ o.innerHTML=html; const c=$('#mbCopy'), url=($('#mbUrl')||{}).value; if(c) c.onclick=async()=>{ try{ await navigator.clipboard.writeText(url); c.textContent='복사했어요'; }catch(e){ $('#mbUrl').select(); c.textContent='선택했어요 · Ctrl+C'; } }; } scrollTo(0,y); }
+function mergeShared(cur,inc){ const out={...cur}; const res=Array.isArray(cur.results)?cur.results.slice():[];
+  (Array.isArray(inc.results)?inc.results:[]).forEach(r=>{ if(r&&r.id&&!res.some(x=>x.id===r.id)) res.push(r); }); out.results=res;
+  const ms=Array.isArray(cur.meetings)?cur.meetings.slice():[]; let nmax=ms.reduce((a,m)=>Math.max(a,+m.no||0),0), addM=0;
+  (Array.isArray(inc.meetings)?inc.meetings:[]).forEach(m=>{ if(!m) return; const same=ms.find(x=>x.no===m.no); if(same&&(same.raw===m.raw&&same.refined===m.refined)) return; if(ms.some(x=>x.raw===m.raw&&x.refined===m.refined)) return; const r=String(m.refined||''); if(same){ nmax++; ms.push({...m,no:nmax,refined:r.replace(/#\s*#?\d+/,'# #'+String(nmax).padStart(2,'0'))}); } else { ms.push(m); nmax=Math.max(nmax,+m.no||0); } addM++; });
+  out.meetings=ms.sort((a,b)=>(+a.no||0)-(+b.no||0)); out.members=[...(Array.isArray(cur.members)?cur.members:[]),...(Array.isArray(inc.members)?inc.members:[]).filter(m=>m&&!(cur.members||[]).some(x=>x.name===m.name))];
+  out.causes=[...new Set([...(cur.causes||[]),...(inc.causes||[])])]; if((cur.status||'go')==='go'&&inc.status&&inc.status!=='go') out.status=inc.status;
+  return {out,addR:res.length-(cur.results||[]).length,addM}; }
+async function checkJoin(){ const h=location.hash; if(!h.startsWith('#join=')) return; let d; try{ d=await unpackShare(h.slice(6)); }catch(e){ d=null; }
+  const clear=()=>{ try{ history.replaceState(null,'',location.href.split('#')[0]); }catch(e){ location.hash=''; } };
+  if(!d||!d.p||typeof d.p!=='object'||!d.p.name){ $('#view').innerHTML=`<div class="tw"><div class="tcard"><b>초대 링크를 읽지 못했어요.</b><div class="small muted" style="margin-top:4px">링크가 중간에 잘렸을 수 있어요. 보낸 사람에게 다시 받아 주세요.</div></div></div>`; clear(); return; }
+  const p=d.p, ups=loadUP(), cur=ups.find(u=>u.id===p.id), me=loadMe(), nR=(p.results||[]).length, nM=(p.meetings||[]).length;
+  const pv=cur?mergeShared(cur,p):null;
+  $('#view').innerHTML=`<div class="tw"><div class="tkick nogl">${cur?'프로젝트 기록 받기':'프로젝트 초대'}</div><h1 class="th1"><em>${esc(d.from&&d.from.name||'누군가')}</em>님이<br>${esc(String(p.name).replace(/^Project /,''))}${cur?' 기록을 보냈어요':'에 초대했어요'}</h1>
+   <p class="tsub">${esc(p.genre||'')} · 결과 ${nR}건 · 회의 기록 ${nM}개 · 참가자 ${(p.members||[]).length}명${d.at?` · ${esc(d.at)}에 만든 링크`:''}</p>
+   ${cur?`<div class="tcard twarn"><b>이미 이 브라우저에 있는 프로젝트예요.</b> 참가하면 새 결과 ${pv.addR}건, 새 회의 기록 ${pv.addM}개를 합쳐요. 이미 있는 기록은 바꾸지 않아요.</div>`:''}
+   <div class="tcard"><div class="tkick" style="margin:0 0 6px">나는 누구인가요?</div><div class="rvnew"><input id="jnName" class="tin" placeholder="이름" value="${esc(me.name||'')}"><select id="jnRole" class="rvsel">${MROLES.map(r=>`<option ${r===(me.role||'PD')?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="tbtn2" id="jnOk">${cur?'합치고 참가하기':'참가하기'}</button><button class="tbtn2" id="jnNo" style="background:#f2f4f6;color:#4e5968">나중에</button></div>
+    <div class="small muted" style="margin-top:6px">참가하면 이 프로젝트가 이 브라우저에 저장되고, ‘📊 기준·결과’에서 결과를 함께 넣을 수 있어요. 팀 성공 기준은 각자 브라우저 설정을 써요.</div></div></div>`;
+  $('#jnNo').onclick=()=>{ clear(); draw(); };
+  $('#jnOk').onclick=()=>{ const name=($('#jnName').value||'').trim(), role=$('#jnRole').value; if(!name){ $('#jnName').style.borderColor='#e5484d'; $('#jnName').placeholder='이름을 먼저 적어 주세요'; return; }
+    saveMe({name,role}); const all=loadUP(); let u=all.find(x=>x.id===p.id); const clean={...p,id:String(p.id||'U'+Date.now()).replace(/[^\w-]/g,''),meetings:Array.isArray(p.meetings)?p.meetings:[],results:Array.isArray(p.results)?p.results:[],members:Array.isArray(p.members)?p.members:[]};
+    if(u){ const m=mergeShared(u,clean).out; Object.assign(u,m); } else { u=clean; all.push(u); }
+    if(!u.members.some(m=>m.name===name)) u.members.push({name,role,at:new Date().toISOString().slice(0,10)});
+    saveUP(all); refreshUserProjects(); clear(); RSV={...RSV,mode:'input',pid:u.id,v:{},saved:null,msg:''}; gotoTab('rs'); }; }
 function gotoTab(t){ TAB=t; try{ document.activeElement&&document.activeElement.blur(); }catch(e){} document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); draw(); window.scrollTo({top:0}); }
 
 /* ── 연동 ── */
@@ -2822,7 +2967,7 @@ function intView(){ const C=[
 refreshUserProjects(); try{ qbRebuild(); }catch(e){ console.error(e); }
 (async()=>{ if(loadFD().auto){ const r=await syncFeeds(false); if(r.added) draw(); } setInterval(async()=>{ if(loadFD().auto){ const r=await syncFeeds(false); if(r.added&&TAB!=='in') draw(); } },600000); })();
 
-$('#q').value=KW; draw();
+$('#q').value=KW; draw(); checkJoin(); window.addEventListener('hashchange',checkJoin);
 </script>
 </body>
 </html>
