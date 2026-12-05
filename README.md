@@ -29,7 +29,7 @@
 ## AI 기능 (선택)
 - 질문 고르기와 숫자 판정은 규칙(브라우저 JavaScript)으로 동작하며, 인터넷이나 API 키가 없어도 됩니다.
 - Claude API 키를 넣으면 회의 원문 정리, 질문별 방안 생성, 비슷한 게임 자료 검색을 씁니다.
-  - 키는 이 브라우저의 localStorage에 평문으로 저장되고, 브라우저에서 api.anthropic.com으로 직접 전송됩니다. 공용 PC에서는 쓰지 마세요.
+  - 키는 기본으로 이 탭(sessionStorage)에만 남고 탭을 닫으면 지워집니다. '창을 닫아도 기억'을 켜면 localStorage에 평문으로 저장됩니다. 키는 서버를 거치지 않고 브라우저에서 api.anthropic.com으로 직접 전송됩니다.
   - SDK는 `esm.sh`에서 버전을 고정해(`@anthropic-ai/sdk@1.17.0`) 불러옵니다.
 
 ## 다시 만들기
