@@ -1559,38 +1559,6 @@ function wordSection(n){ const items=allWords(WMSCOPE==='early'), N=P.length, li
     <div class="small" style="margin-top:6px"><b>셀 말 목록</b> (${LEXLIST.length}개): ${LEXLIST.map(esc).join(' · ')}</div></details>`; }
 function bindWord3(){ document.querySelectorAll('[data-wmscope]').forEach(b=>b.onclick=()=>{ WMSCOPE=b.dataset.wmscope; draw(); }); bindWord(w=>showWord3(w)); document.querySelectorAll('[data-w3]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); showWord3(el.dataset.w3); }); }
 
-function patternSection(n){ const S=PS_cache||(PS_cache=patternStats()), N=S.N, bad=S.bad;
-  const sec=(n,t,l)=>`<div class="bsec"><span>${n}</span><h2>${t}</h2></div>${l?`<p class="blead">${l}</p>`:''}`;
-  const defBad=S.def.filter(d=>outBad(d.p)&&d.causeL.length), defHit=defBad.filter(d=>d.hitL.length);
-  const both=S.ce.filter(p=>S.fo.includes(p)), late=S.roles.filter(x=>x.lateR), pc=x=>Math.round(x.e/(x.e+x.l)*100), avg=Math.round(S.avgE*100);
-  const lk=ps=>ps.map(p=>`<span class="link" data-pid="${p.id}">${esc(pn(p))}</span>`).join(' · ')||'없음';
-  const chip=(p,sub)=>`<button class="pchip" data-pid="${p.id}"><b>${esc(pn(p))}</b><i class="${sub?'':p.ongoing?'go':outBad(p)?'bad':''}">${esc(sub||outc(p))}</i></button>`;
-  const grp=(t,c,cs)=>`<div class="card pgrp"><h3>${t} <small>${c}</small></h3><div class="pchips">${cs.join('')||'<span class="muted small">없음</span>'}</div></div>`;
-  const tile=(big,unit,t,s,hot)=>`<div class="ptile${hot?' hot':''}"><b>${big}<small>${unit}</small></b><div>${t}</div><span>${s}</span></div>`;
-  return sec(n,'회의 패턴 — 누가, 언제, 무엇을 미뤘나','회의록에서 세기만 하고, 잘했다·못했다는 판정하지 않아요.')+
-  `<div class="ptiles">
-    ${tile(late.length?late.map(x=>esc(x.r)).join('·'):'없음','',`시작 전 회의에서 <b>늦게 말한 역할</b>`,late.length?`말한 것 중 시작 전 ${late.map(pc).join('·')}% (평균 ${avg}%)`:`모든 역할이 평균 ${avg}% 근처`,late.length)}
-    ${tile(S.noPlan.length,`/${N}개`,`<b>기획 회의 없이</b> 바로 개발`,'건너뛴 게 원인인지는 아직 몰라요',S.noPlan.length>=N/3)}
-    ${tile(both.length,`/${S.ce.length}개`,`“소재가 잘 나온다” 뒤 <b>다음 소재</b> 이야기`,'잘 나온 소재 다음을 말한 프로젝트',S.ce.length&&!both.length)}
-    ${tile(defHit.length,`/${defBad.length}개`,`<b>미룬 주제</b>가 나중에 멈춘 이유로`,'아이디어·기획 회의에서 “나중에”라고 한 것',defHit.length>=3)}
-   </div>
-   <div class="teasy" style="margin:12px 0"><i>쉽게 말하면</i>${late.length?`돈(BM)·숫자(데이터)를 맡은 사람이 아이디어·기획 회의에서 거의 말하지 않았어요. 첫 아이디어 회의에 ${late.map(x=>esc(x.r)).join('·')} 담당을 같이 부르는 것부터 해 볼 수 있어요.`:'역할별로 말한 시점은 고른 편이에요.'}${S.ce.length&&!both.length?` 그리고 “소재가 잘 나온다”고 한 ${S.ce.length}개 프로젝트 중 다음 소재를 이야기한 곳은 없었어요.`:''}</div>
-   <div class="card"><h3>역할별로, 시작 전 회의에서 말한 비율</h3>
-    <div class="prole">${S.roles.slice().sort((a,b)=>pc(a)-pc(b)).map(x=>`<div class="${x.lateR?'late':''}"><b>${esc(x.r)}</b><span class="lbar" style="--lc:${x.lateR?'#e8742a':'#3182f6'}"><i style="width:${Math.min(100,pc(x)*2)}%"></i></span><em>${pc(x)}%</em></div>`).join('')}</div>
-    <div class="small muted" style="margin-top:8px">막대 = 그 역할이 말한 것 중 아이디어·기획 회의에서 말한 비율 (이름표가 있는 회의만). 평균 ${avg}%의 80%보다 낮으면 주황색이에요. 시작 전 회의가 프로젝트당 2~3번이라 비율 자체는 낮은 게 정상이에요.</div></div>
-   <details class="pmore"><summary>어느 프로젝트였는지 보기</summary>
-    ${grp('기획 회의 없이 바로 개발',S.noPlan.length+'개',S.noPlan.map(p=>chip(p)))}
-    ${grp('“소재가 잘 나온다”고 한 프로젝트',`${S.ce.length}개 · 다음 소재까지 말한 곳 ${both.length}개`,S.ce.map(p=>chip(p,both.includes(p)?'다음 소재 말함':'다음 소재 없음')))}
-    ${grp('미룬 주제가 멈춘 이유가 됨',`${defHit.length}개 / 기준 미달 ${defBad.length}개`,defHit.map(d=>chip(d.p,d.hitL.map(id=>LES.find(L=>L.id===id).title).join(', '))))}
-    <div class="small muted" style="margin:4px 2px 0">미룬 문장 = “일단·나중에·미정·보류·아직” 등이 들어간 원문 줄. 프로젝트당 평균 ${Math.round(S.def.reduce((a,d)=>a+d.n,0)/N)}개라, 미루는 것 자체보다 <b>무엇을</b> 미뤘는지가 중요해요. 이름을 누르면 그 프로젝트 회의록이 열려요.</div></details>
-   <details class="pmore"><summary>그랬던 프로젝트 vs 안 그랬던 프로젝트 비교</summary>${sideTable()}</details>
-   <details class="pmore"><summary>실제 게임사는 회의를 이렇게 해요 (공개 자료)</summary><div class="card">
-    <table class="t"><tr><th style="width:22%">회사</th><th>방식</th></tr>
-     <tr><td><b>Supercell</b></td><td>접을지는 경영진이 아니라 <b>팀이</b> 정하고, 접은 게임도 포스트모템을 회사 전체에 공유해요. <a href="https://supercell.com/en/news/learning-from-failures/" target="_blank" rel="noopener">출처</a></td></tr>
-     <tr><td><b>Voodoo</b></td><td>핵심 가정 확인에 <b>1주가 넘게 걸리면 버림</b>. CPI → D1 → D7 순서로 봐요. <a href="https://www.pocketgamer.biz/feature/73406/the-voodoo-approach/" target="_blank" rel="noopener">출처</a></td></tr>
-     <tr><td><b>King</b></td><td>오디오·내러티브 같은 역할을 <b>처음부터</b> 넣어요. <a href="https://www.pocketgamer.biz/inside-audio-design-at-king/" target="_blank" rel="noopener">출처</a></td></tr>
-     <tr><td><b>Pixar Braintrust</b></td><td>밖의 사람이 솔직하게 말하지만 <b>결정 권한은 없음</b>. 이 도구가 판정 대신 질문만 보여 주는 이유예요. <a href="https://www.fastcompany.com/3027135/inside-the-pixar-braintrust" target="_blank" rel="noopener">출처</a></td></tr></table></div></details>`; }
-let PS_cache=null;
 function cmRuleBox(){ return `<details class="rulebox"><summary><b>비교표는 무슨 기준인가</b> — 눌러서 보기</summary>
    <div class="small" style="margin:8px 0 6px">회의에서 정한 값(12칸)이나 숫자가 아래 선을 넘는 결정만 줄로 올려요. 단어의 뜻이나 느낌으로 고르지 않아요. <b>선의 숫자(7일, 90초, 4회, 1.3배)는 가정</b>이라 회사 기준으로 바꿔 써야 해요.</div>
    <table class="t"><tr><th>결정</th><th>선</th><th>왜</th><th>그렇게 정한 프로젝트</th></tr>
@@ -1620,9 +1588,8 @@ function cmView(){ const done=P.filter(p=>!p.ongoing), bad=done.filter(outBad), 
       <details class="cp"><summary class="small muted" style="cursor:pointer">프로젝트 ${r.ps.length}개 보기</summary>${r.ps.map(p=>`<span class="link" data-pid="${p.id}">${esc(p.name.replace('Project ',''))}</span> <span class="muted">${esc(r.sub[p.id].join(', '))}</span>`).join('<br>')}</details></div>`).join('')||'<div class="muted small">없음</div>'}</div>
    <div class="bcall">각 배움의 실마리가 된 회의 문장은 <span class="link" onclick="gotoTab('st')">① 새 프로젝트 시작 전</span>의 교훈 카드에 모아 두었어요.</div>
 
-   ${patternSection('02')}
    <details class="pmore" style="margin-top:28px"><summary>초기 결정 비교표 — 프로젝트 × 회의에서 정한 것 (넓은 화면 권장)</summary>
-   ${sec('03','초기 결정 비교표 — 다음엔 다르게 정해 볼 것','가로 = 프로젝트, 세로 = 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 것. 주황 점 = 실제 기준 미달 원인으로 이어짐, 회색 점 = 걸렸지만 원인은 아님. 오른쪽 세 칸은 그렇게 정한 프로젝트 수 · 그중 원인으로 이어진 수 · 만든 뒤에야 처음 나온 수이고, 원인으로 이어진 것이 많은 순서로 정렬했어요.')}
+   ${sec('02','초기 결정 비교표 — 다음엔 다르게 정해 볼 것','가로 = 프로젝트, 세로 = 회의에서 정한 값 중 다른 프로젝트에서 문제가 됐던 것. 주황 점 = 실제 기준 미달 원인으로 이어짐, 회색 점 = 걸렸지만 원인은 아님. 오른쪽 세 칸은 그렇게 정한 프로젝트 수 · 그중 원인으로 이어진 수 · 만든 뒤에야 처음 나온 수이고, 원인으로 이어진 것이 많은 순서로 정렬했어요.')}
    <div class="card" style="overflow-x:auto"><table class="t mat"><tr><th>회의에서 정한 것</th>${cols.map(p=>`<th><span class="link" data-pid="${p.id}">${esc(p.name.replace('Project ',''))}</span></th>`).join('')}<th>정한 수</th><th>원인으로</th><th>늦게 발견</th></tr>
     ${conds.map(x=>`<tr><td>${esc(D.conds[x.c])}</td>${cols.map(p=>{ const on=p.flags.includes(x.c), hit=on&&p.causes.includes(D.condCause[x.c]), s=on?p.sentences.find(q=>q.conds.includes(x.c)):null; return `<td>${on?`<i class="dot ${hit?'h':''}" ${s?`data-raw="${s.meeting}" data-rawp="${p.id}"`:''} data-tip="<b>${esc(p.name)}</b><br>${s?esc(clean(s.text).slice(0,90)):''}"></i>`:''}</td>`; }).join('')}<td><b>${x.ps.length}</b></td><td><b>${x.hit}</b></td><td>${x.late}</td></tr>`).join('')}
     <tr class="res"><td><b>결과</b></td>${cols.map(p=>`<td><span class="badge ${outBad(p)?'b-risk':p.ongoing?'b-stop':'b-fix'}">${esc(p.ongoing?'진행 중':p.stop<5?p.stopName:p.live==='매출 하락'?'매출 하락':'흑자')}</span></td>`).join('')}<td></td></tr></table></div>
@@ -1630,7 +1597,7 @@ function cmView(){ const done=P.filter(p=>!p.ongoing), bad=done.filter(outBad), 
    ${good.length?`<div class="bcall">흑자를 이어간 <b>${good.map(p=>esc(p.name.replace('Project ',''))).join(', ')}</b>${good.length===1?'은(는)':'는'} 위 결정 ${conds.length}개 중 <b>${conds.filter(x=>!good.some(p=>p.flags.includes(x.c))).length}개</b>를 하지 않았어요. 한 프로젝트뿐이라 "이렇게 하면 성공"이 아니라 비교용으로만 보세요.</div>`:''}
 
    </details>
-   <details class="pmore"><summary>모든 프로젝트의 말 지도 (워드맵)</summary>${wordSection('04')}</details>
+   <details class="pmore"><summary>모든 프로젝트의 말 지도 (워드맵)</summary>${wordSection('03')}</details>
    <div class="src" style="margin-top:14px">프로젝트가 ${P.length}개뿐이라 통계가 아니라 사례 비교예요. 회의록이 더 들어오면 같은 화면이 그대로 넓어져요.</div></div>`;
   bindTips($('#view')); bindCommon(); bindWord3(); }
 
