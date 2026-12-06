@@ -1075,7 +1075,12 @@ const SUM_RE=/합계|가중|전체|종합|최종|블렌디드|blended|합산|tot
 const NEXT_RE=/(폴리싱|다음 ?(단계|빌드|테스트)?|Phase ?\d|재테스트|2주 ?(뒤|후))[^\n]{0,6}목표/;
 const PER_RE=/^\s*[-*•]?\s*(소재\s*[A-Z0-9가-힣]|[A-Z](?![A-Za-z0-9]))/;
 const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
-function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분'); const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
+function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분'); { const MK='((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))', V='\\s*\\$?([\\d.]+)\\s*(%|분)?', K='(?:킬|중단|접는)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?', G='(?:진행|통과)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?';
+    const fx=(mk,v,u,k,g)=>`${mk} ${v}${u||''}\n킬 기준: ${mk} ${k}${u||''}\n진행 기준: ${mk} ${g}${u||''}\n`;
+    text=text.replace(new RegExp(MK+V+'\\s*\\(\\s*'+K+'\\s*[,/·]\\s*'+G+'\\s*\\)','g'),(m,mk,v,u,k,g)=>fx(mk,v,u,k,g))
+      .replace(new RegExp(MK+V+'\\s*\\(\\s*'+G+'\\s*[,/·]\\s*'+K+'\\s*\\)','g'),(m,mk,v,u,g,k)=>fx(mk,v,u,k,g))
+      .replace(new RegExp(MK+V+'\\s*[,;]\\s*'+K+'\\s*[,;/]\\s*'+G,'g'),(m,mk,v,u,k,g)=>fx(mk,v,u,k,g))
+      .replace(new RegExp(MK+V+'\\s*[,;]\\s*'+G+'\\s*[,;/]\\s*'+K,'g'),(m,mk,v,u,g,k)=>fx(mk,v,u,k,g)); } const out={}, L=text.split('\n'), head=[], start=[]; let h='', pos=0;
   L.forEach((l,i)=>{ start.push(pos); pos+=l.length+1; if(/^\s*#{1,6}\s/.test(l)) h=l; head.push(h); });
   const lineAt=idx=>{ let i=0; while(i+1<start.length&&start[i+1]<=idx) i++; return i; };
   let snip=null; const add=(m,v,w,line,isT,day,kind)=>{ if(isNaN(v)) return; const o=out[m.k]=out[m.k]||{m,val:null,tgt:null,cand:[]}; if(isT){ if(kind) (o.tgts=o.tgts||[]).push({v,kind,day}); if(o.tgt!=null&&!o.tkind&&kind&&v===o.tgt){ o.tkind=kind; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } if(o.tgt==null){ o.tgt=v; o.tday=day; o.tkind=kind||null; o.tand=kind==='kill'&&/그리고|\bAND\b|&|이면서|동시에/i.test(line); } return; } o.cand.push({v,w,day,drop:w<=-9,ref:w<0&&w>-9,line:snip||line.trim().slice(0,90),full:line}); };
@@ -1531,7 +1536,7 @@ function insightNum(nc){ const bad=nc.rows.filter(r=>r.ok===false), ok=nc.rows.f
   const act=nc.topDep?'1등 소재를 변형한 소재 2~3개를 더 만들어 다시 재기 — 1등을 빼도 기준을 넘는지 확인':worst?(ACT[worst.k.replace(/\s.*$/,'')]||ACT[Object.keys(ACT).find(k=>worst.k.includes(k))]||'이 지표를 올릴 방법 1개를 정하기'):`다음 단계(${({cpi:'폴리싱',pol:'스케일업',scale:'출시 뒤 운영'})[ST.stage]||'다음 단계'}) 목표 숫자와 판정자 정하기`;
   return `<div class="tins"><div class="tl">핵심 인사이트 · 이 숫자가 말하는 것</div>
     ${(v=>{ const i=v.indexOf(' — '); return i<0?`<div class="tb">${v}</div>`:`<div class="tb">${v.slice(0,i)}</div><div class="tr"><b>쉽게 말하면</b><span>${v.slice(i+3)}</span></div>`; })(verdict)}
-    ${worst?`<div class="tr"><b>${kill.length?'걸린 기준':'먼저 볼 지표'}</b><span><b>${esc(worst.k)}</b> ${fmt(worst,worst.o.val)} (기준 ${fmt(worst,worst.th)}${kill.includes(worst)?', 메모의 킬 기준':worst.kind==='go'?', 메모의 진행 기준':''})</span></div>`:''}
+    ${worst?`<div class="tr"><b>${kill.length?'걸린 기준':'먼저 볼 지표'}</b><span><b>${esc(worst.k)}</b> ${fmt(worst,worst.o.val)} (${kill.includes(worst)&&worst.killTh!=null?`메모의 킬 기준 ${fmt(worst,worst.killTh)} · 진행 기준 ${fmt(worst,worst.th)}`:`기준 ${fmt(worst,worst.th)}`}${kill.includes(worst)?(worst.killTh!=null?'':', 메모의 킬 기준'):worst.kind==='go'?', 메모의 진행 기준':''})</span></div>`:''}
     ${(w=>w?`<div class="tr"><b>숫자 사이</b><span>${esc(w)}</span></div>`:'')(nc.warn[nc.topDep?1:0])}
     <div class="tr"><b>먼저 할 일</b><span>${esc(act)}</span></div>
     <div class="tf">기준 넘음 ${ok.length} · 기준 아래 ${bad.length}${nc.miss.length?` · 못 읽음 ${nc.miss.length} (${nc.miss.map(esc).join(', ')})`:''} — 아래 표에서 값과 기준을 직접 고칠 수 있어요.</div></div>`; }
