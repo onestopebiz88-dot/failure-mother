@@ -158,7 +158,7 @@ nav.tabs button.cta.cta2{background:#fff;color:var(--accent);box-shadow:inset 0 
 
 @media(max-width:720px){
  .top{padding:0 12px}.bar{flex-wrap:wrap;gap:4px;padding-top:8px}.brand b{font-size:15px}
- nav.tabs button.cta{order:-1;margin:6px 4px 6px 0;padding:7px 11px}nav.tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;flex:0 0 100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}nav.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+ nav.tabs button.cta{order:-1;margin:6px 4px 6px 0;padding:7px 11px}nav.tabs{flex-wrap:wrap;width:100%;flex:0 0 100%;row-gap:0}nav.tabs .menu{order:9}
  nav.tabs button{padding:9px 9px 8px;font-size:13.5px}nav.tabs .grow{display:none}nav.tabs button.cta{padding:6px 10px;margin-left:4px}
  .menu{position:static}.mlist{right:8px;left:auto;top:auto}
  main{padding:10px 10px 50px}.notice{font-size:12px}
@@ -2414,7 +2414,7 @@ function buildUserProject(up){ const ms=[], sents=[], state={}, known={}, parsed
 function stageReached(n){ if(n['D7']!=null) return 3; if(n['D1']!=null) return 2; if(n['IPM']!=null) return 1; return 0; }
 const lsArr=k=>{ try{ const v=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[]; }catch(e){ return []; } };
 const loadUP=()=>lsArr(LS_UP).map(u=>({meetings:[],results:[],causes:[],...u,id:String(u.id||'U'+Math.random().toString(36).slice(2,9)).replace(/[^\w-]/g,''),meetings:Array.isArray(u.meetings)?u.meetings:[],results:Array.isArray(u.results)?u.results:[],causes:Array.isArray(u.causes)?u.causes:[]}));
-const saveUP=a=>{ try{ localStorage.setItem(LS_UP,JSON.stringify(a)); return true; }catch(e){ alert('브라우저 저장 공간이 가득 찼어요. 연동 탭에서 내보내기로 백업한 뒤 오래된 회의를 정리해 주세요. (서버 저장으로 옮기면 해결)'); throw e; } };
+const saveUP=a=>{ try{ localStorage.setItem(LS_UP,JSON.stringify(a)); return true; }catch(e){ alert('브라우저 저장 공간이 가득 찼어요. ‘만든 과정 ▾ → 연동’에서 내보내기로 백업한 뒤 오래된 회의를 정리해 주세요. (서버 저장으로 옮기면 해결)'); throw e; } };
 const LS_INBOX='fm_inbox_v1'; const loadIN=()=>lsArr(LS_INBOX); const saveIN=a=>localStorage.setItem(LS_INBOX,JSON.stringify(a));
 const ORIGP=P.slice();
 function mergeBase(orig,up){ const b=buildUserProject({id:orig.id,name:orig.name,genre:orig.genre,core:orig.core,status:'go',meetings:orig.meetings.map(m=>({no:m.no,raw:m.raw,refined:m.refined,kind:m.kind,source:m.file})).concat(up.meetings)});
@@ -2796,7 +2796,7 @@ function inView(){ if(INP.mode==='data') return dataView(); const ups=loadUP(); 
   const hasKey=!!getKey();
   const inbox=loadIN();
   $('#view').innerHTML=`${inbox.length?`<div class="card"><h3>정제 대기함 <span class="badge b-stop">${inbox.length}</span></h3><div class="sub">연동·가져오기로 원문만 들어온 회의예요. '불러오기'를 누르면 아래 입력 칸에 채워져요</div>
-   <table class="t"><tr><th>프로젝트</th><th>#</th><th>날짜</th><th>단계</th><th>출처</th><th>원문 앞부분</th><th></th></tr>${inbox.map((x,i)=>`<tr><td>${esc(x.project||'')}</td><td>${esc(String(x.meeting_no||''))}</td><td>${esc(x.date||'')}</td><td>${esc(x.stage||'')}</td><td>${esc(x.source||'')}</td><td class="small muted">${esc((x.raw_text||'').slice(0,60))}…</td><td><span class="link" data-inb="${esc(x.id)}">불러오기</span> · <span class="link" data-inbdel="${esc(x.id)}">지우기</span></td></tr>`).join('')}</table></div>`:''}<div class="card"><div class="seg" style="margin-bottom:10px"><button class="on" data-mode="meet">회의 기록 넣기</button><button data-mode="data">날짜별 지표 기록</button></div><h3>회의 입력</h3><div class="sub">정리 안 된 회의 기록을 그대로 넣으면 돼요. 저장하면 모든 분석 화면에 바로 반영돼요 (지금은 이 브라우저에 저장 · 연동 탭에서 내보내기)</div>
+   <table class="t"><tr><th>프로젝트</th><th>#</th><th>날짜</th><th>단계</th><th>출처</th><th>원문 앞부분</th><th></th></tr>${inbox.map((x,i)=>`<tr><td>${esc(x.project||'')}</td><td>${esc(String(x.meeting_no||''))}</td><td>${esc(x.date||'')}</td><td>${esc(x.stage||'')}</td><td>${esc(x.source||'')}</td><td class="small muted">${esc((x.raw_text||'').slice(0,60))}…</td><td><span class="link" data-inb="${esc(x.id)}">불러오기</span> · <span class="link" data-inbdel="${esc(x.id)}">지우기</span></td></tr>`).join('')}</table></div>`:''}<div class="card"><div class="seg" style="margin-bottom:10px"><button class="on" data-mode="meet">회의 기록 넣기</button><button data-mode="data">날짜별 지표 기록</button></div><h3>회의 입력</h3><div class="sub">정리 안 된 회의 기록을 그대로 넣으면 돼요. 저장하면 모든 분석 화면에 바로 반영돼요 (지금은 이 브라우저에 저장 · ‘만든 과정 ▾ → 연동’에서 내보내기)</div>
    <div class="steps"><span class="${INP.raw?'done':'cur'}">① 원문 넣기</span><i>→</i><span class="${INP.refined?'done':INP.raw?'cur':''}">② AI 정제 · 확인</span><i>→</i><span class="${INP.parsed&&!INP.parsed.errs.length?'done':INP.refined?'cur':''}">③ 뽑은 것 · 과거 사례 보기</span><i>→</i><span class="${INP.parsed&&!INP.parsed.errs.length?'cur':''}">④ 저장</span></div>
    <div class="grid2">
     <div>
