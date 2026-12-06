@@ -967,6 +967,7 @@ const ROLE_A2={PD:/(킬|중단|접는|멈추는|통과) ?기준[^\n]{0,40}\d/,UA
 const ROLE_Q3={PD:'이번 숫자로 진행·피벗·킬 중 무엇이고, 그 판단을 다시 볼 날짜와 사람은 누구인가요?',기획:'실패가 가장 많이 난 레벨과 이유는 무엇이고, 다음 빌드에서 그 레벨을 어떻게 바꾸나요?',UA:'소재별로 들어온 사람의 D1·플레이타임이 어떻게 다른가요? 싼 소재가 낚시는 아닌가요?',BM:'광고 시청이 어느 자리에서 나오고, 실패 직후 이어하기 광고를 몇 %가 보나요?',개발:'같은 봇·같은 시드로 이전 빌드와 비교했나요? 재실행하면 숫자가 얼마나 흔들리나요?',소재:'1등 소재의 장면이 게임 첫 판 몇 초에 나오나요? 게임에 없는 장면을 약속하고 있진 않나요?',라이브:'7일째에 돌아올 이유(일일 레벨·도감·이벤트)는 이번 빌드에 무엇이 들어 있나요?'};
 const ROLE_Q2={PD:'접는 기준(킬)과 진행 기준은 각각 무엇이고, 그 사이 회색 구간에 떨어지면 무엇을 하나요? (숫자·날짜·판정자)',기획:'첫 1분 안에 플레이어가 "아 이런 게임이구나"를 아는 장면은 무엇인가요?',UA:'광고 첫 3초 장면이 실제 게임 몇 초 안에 나오나요?',BM:'보상형 광고는 어느 순간에 보고, 그게 경제(재화)를 얼마나 흔드나요?',개발:'MVP 2~3주 안에 손맛까지 만들 수 있는 범위는 어디까지인가요?',소재:'실제 플레이 장면으로 만든 소재와 연출 소재, 각각 몇 개 만드나요?',라이브:'출시 뒤 첫 4주에 바꿀 수 있는 것(이벤트·리모트 설정)은 지금 설계에 들어가 있나요?'};
 const STG=[['idea','아이디어'],['mvp','MVP 범위'],['cpi','CPI 테스트 결과'],['pol','폴리싱·피벗 빌드'],['scale','스케일업·소프트런칭']];
+const STG_HELP={idea:'아이디어: 무엇을 만들지 정하는 단계',mvp:'MVP 범위: 핵심 재미만 담은 첫 시제품에 무엇을 넣을지 정하는 단계',cpi:'CPI 테스트: 광고를 잠깐 돌려 설치 1건당 광고비와 반응을 재는 시험',pol:'폴리싱: 게임을 다듬으며 다시 오는 비율·수익을 확인하는 단계 · 피벗: 방향 바꾸기',scale:'스케일업: 광고비를 늘려 본격적으로 키우는 단계 · 소프트런칭: 일부 국가에 먼저 출시해 보기'};
 
 /* ── 살아 있는 질문 목록: 회의록이 쌓이면 질문이 늘고, 순서가 바뀌고, 졸업한다 ──
    근거: NASA GAO-02-195(교훈 DB는 안 쓰임 → 회의 순간에 밀어 넣기) · Google SRE·Jeli(원인을 여러 태그로 모아 반복 추세 보기)
@@ -1361,7 +1362,7 @@ function numList(nc){ const ok=nc.rows.filter(r=>r.ok===true).length, bad=nc.row
    <div class="tcard tlist">${nc.rows.map(row).join('')}<div class="small muted" style="margin-top:10px">막대: 파란 칸 = 이번 값 · 검은 선 = 기준 · 회색 선 = 지난 프로젝트 중간값</div>${!inst&&nc.rows.some(r=>/^D\d+$/.test(r.k)&&r.o.val!=null)?'<div class="small muted" style="margin-top:4px">설치 수(예: “설치 800건”)를 같이 적어 주시면 D1·D7이 얼마나 흔들릴 수 있는지(확신도)도 보여 드려요.</div>':''}</div>`; }
 /* 용어 옆에 괄호로 뜻 붙이기 — 화면마다 처음 한 번만 */
 const TERMS=[['ROAS D7','7일 동안 쓴 광고비 대비 번 돈 비율'],['ROAS D30','30일 동안 쓴 광고비 대비 번 돈 비율'],['CPI','설치 1건당 광고비'],['IPM','광고 1,000번 노출당 설치 수'],['CTR','광고 클릭률'],['D1','설치 다음 날 다시 들어온 사람 비율'],['D7','설치 7일째 다시 들어온 사람 비율'],['D14','설치 14일째 다시 들어온 사람 비율'],['D30','설치 30일째 다시 들어온 사람 비율'],['ROAS','쓴 광고비 대비 번 돈'],['LTV','한 명이 벌어 줄 예상 수익'],['MVP','핵심만 넣은 첫 버전'],['UA','광고로 사용자 모으기'],['BM','돈 버는 방식'],['IAA','게임 속 광고 수익'],['IAP','인앱 결제'],
- ['킬 기준','접기로 하는 숫자'],['피벗','방향 바꾸기'],['회색 구간','접지도 밀지도 애매한 구간'],['보상형 광고','보면 보상을 주는 광고'],['소재','광고 영상·이미지'],['리텐션','다시 오는 비율'],['ARPDAU','하루 한 명당 매출'],['코호트','같은 때·같은 경로로 들어온 사람 묶음'],['메타','판 밖의 장기 목표'],['소프트런칭','일부 국가 먼저 출시'],['스케일업','광고 예산 키우기'],['플레이타임','하루 평균 플레이 시간'],['세션','한 번 켜서 끌 때까지'],['봇','자동으로 플레이하는 프로그램'],['폴리싱','다듬기']];
+ ['킬 기준','접기로 하는 숫자'],['피벗','방향 바꾸기'],['회색 구간','접지도 밀지도 애매한 구간'],['보상형 광고','보면 보상을 주는 광고'],['소재','광고 영상·이미지'],['리텐션','다시 오는 비율'],['ARPDAU','하루 한 명당 매출'],['코호트','같은 때·같은 경로로 들어온 사람 묶음'],['메타','판 밖의 장기 목표'],['소프트런칭','일부 국가에 먼저 출시해 보기'],['스케일업','광고비를 늘려 본격적으로 키우는 단계'],['CPI 테스트','광고를 잠깐 돌려 설치 반응을 재는 시험'],['하이퍼캐주얼','조작이 아주 단순한 짧은 게임'],['퍼블리셔','게임 출시·마케팅을 맡는 회사'],['플레이타임','하루 평균 플레이 시간'],['세션','한 번 켜서 끌 때까지'],['봇','자동으로 플레이하는 프로그램'],['폴리싱','게임을 다듬으며 다시 오는 비율·수익을 확인하는 단계']];
 const TERM_RE=TERMS.map(([k,v])=>[new RegExp((/^D\d/.test(k)?'(?<!ROAS\s?)':'')+(/^[A-Za-z]/.test(k)?'(?<![A-Za-z0-9])':'')+k.replace(/[.*+?^${}()|[\]\\%]/g,'\\$&')+(/[A-Za-z0-9]$/.test(k)?'(?![A-Za-z0-9])':'')+(/^D\d/.test(k)?'(?!\s?ROAS)':'')+'(?!\\s?[(（])'),v,k]);
 function glossify(root){ if(!root) return; const usedB=new Map(), blk=n=>(n.parentElement&&n.parentElement.closest('.tcard,.card,.wsol,.wrow,.tw > h1,.tw > p,tr,li,.bhero,.teasy,.bcall'))||root, used={has:k=>false,add:k=>0}, skip='textarea,select,option,input,script,style,.tgl,.tg,code,svg,button,.nogl,.tpd:not([open])';
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.nodeValue.trim()&&!(n.parentElement&&n.parentElement.closest(skip))?1:3}); const nodes=[]; while(tw.nextNode()) nodes.push(tw.currentNode);
@@ -1560,8 +1561,8 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    ${ST.stage==='idea'?`<div class="tcard"><div class="tkick" style="margin:0 0 4px">이 아이디어, 어떻게 보세요?</div><div class="small muted" style="margin-bottom:8px">좋은 아이디어인지 별로인지 골라 주세요. 평가가 모이면 ‘작성하기’ 초안이 팀이 좋아한 조작·테마 쪽으로 바뀌어요. 이 기기에만 저장돼요.</div>${ivButtons(ideaTitle(ST.text),ST.text,'m')}</div>`:''}
    ${ideaCards(r)}`}
   </div>`; }
-const GLOSS=[['CPI','설치 1건에 쓴 광고비 (낮을수록 좋음)'],['IPM','광고 1,000번 보여 줄 때 설치 수 (높을수록 광고가 끌림)'],['CTR','광고를 본 사람 중 누른 비율'],['D1 · D7','설치 다음 날 · 7일째에 다시 들어온 비율'],['플레이타임','하루 평균 플레이한 분'],['LTV','한 사람이 평생 벌어다 줄 것으로 예상하는 돈'],['ROAS','쓴 광고비 대비 번 돈 비율 (D30 ROAS = 30일까지)'],['IAA · IAP','게임 속 광고 수익 · 인앱 결제 수익'],['소재','UA 광고 영상·이미지']];
-function glossHtml(){ return `<details class="tpd tgl"><summary>용어가 낯설면 — CPI · IPM · D7 · ROAS 뜻 보기</summary><div class="tcard" style="margin-top:6px">${GLOSS.map(g=>`<div class="small" style="margin:4px 0"><b>${esc(g[0])}</b> · ${esc(g[1])}</div>`).join('')}</div></details>`; }
+const GLOSS=[['CPI','설치 1건에 쓴 광고비 (낮을수록 좋음)'],['IPM','광고 1,000번 보여 줄 때 설치 수 (높을수록 광고가 끌림)'],['CTR','광고를 본 사람 중 누른 비율'],['D1 · D7','설치 다음 날 · 7일째에 다시 들어온 비율'],['플레이타임','하루 평균 플레이한 분'],['LTV','한 사람이 평생 벌어다 줄 것으로 예상하는 돈'],['ROAS','쓴 광고비 대비 번 돈 비율 (D30 ROAS = 30일까지)'],['IAA · IAP','게임 속 광고 수익 · 인앱 결제 수익'],['소재','UA 광고 영상·이미지'],['MVP','핵심 재미만 담은 첫 시제품'],['폴리싱','게임을 다듬으며 다시 오는 비율·수익을 확인하는 단계'],['스케일업','광고비를 늘려 본격적으로 키우는 단계'],['피벗 · 킬','방향 바꾸기 · 개발 접기']];
+function glossHtml(){ return `<details class="tpd tgl"><summary>용어가 낯설면 — CPI · D7 · 폴리싱 · 스케일업 뜻 보기</summary><div class="tcard" style="margin-top:6px">${GLOSS.map(g=>`<div class="small" style="margin:4px 0"><b>${esc(g[0])}</b> · ${esc(g[1])}</div>`).join('')}</div></details>`; }
 
 /* ── 아이디어 작성하기: 지난 기록을 피해 가는 초안 3개 → 고르면 메모 칸에 ── */
 const IG_MECH=['드래그해서 줄 세우기','같은 것 합치기(머지)','타이밍 맞춰 탭','손가락으로 그려서 길 만들기','던져서 맞히기','쌓아 올리기','잘라서 나누기','굴려서 모으기','정렬해서 빼내기','당겨서 쏘기'];
@@ -1630,7 +1631,7 @@ function tossInput(){ const ex=P.filter(p=>p.meetings[0]&&p.meetings[0].raw), ba
    ${qbBanner()}
    <div class="tstep"><div><b>1 붙여 넣기</b>메모 그대로</div><div><b>2 비교</b>지난 프로젝트 ${P.length}개와</div><div><b>3 받는 것</b>${late?'숫자 판정 + 먼저 할 일':'회의 전에 정할 질문 (최대 3개)'}</div></div>
    <div class="tlab">지금 어느 단계예요?</div>
-   <div class="tseg">${STG.map(x=>`<button class="${ST.stage===x[0]?'on':''}" data-stg="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
+   <div class="tseg">${STG.map(x=>`<button class="${ST.stage===x[0]?'on':''}" data-stg="${x[0]}">${esc(x[1])}</button>`).join('')}</div><div class="small muted nogl" style="margin:-2px 0 6px">${esc(STG_HELP[ST.stage]||'')}</div>
    <div class="tlab">내 역할 <span>(고르면 내 관점 질문부터 보여 줘요)</span></div>
    <div class="tseg">${ROLES2.map(x=>`<button class="${ST.role===x[0]?'on':''}" data-role="${x[0]}">${esc(x[1])}</button>`).join('')}</div>
    <textarea id="stIn" class="tin" rows="5" placeholder="${late?'예) CPI $0.62, IPM 41, D1 38%, D7 9.1% (기준 10%), 플레이타임 14분, 예산 2배 날 CPI +29%':'예) 고양이 카페 타이쿤. 손님이 오면 고양이를 배치하고 커피를 판다. 소재는 고양이가 귀여워서 잘 나올 것 같음…'}">${esc(ST.text)}</textarea>
@@ -2605,7 +2606,7 @@ const GATES=[['market','시장성','CPI 테스트 — 광고로 사람을 싸게
   ['retention','지속성','일주일 뒤에도 남아 있나',['D7','D30','플레이타임']],['monetize','수익성','남은 사람이 돈을 벌어 주나',['ARPDAU','ROAS7','LTV','결제율','광고수']],['scale','확장성','예산을 키워도 효율이 버티나',['CPI 상승','ROAS30','설치']]];
 const genreList=()=>[...new Set(['하이퍼캐주얼','하이브리드 캐주얼'].concat(typeof FENUM!=='undefined'?FENUM.F1:[],P.map(p=>p.genre)))].filter(Boolean);
 const GATE_PH={market:'CPI 테스트',first:'CPI 테스트',retention:'폴리싱',monetize:'폴리싱',scale:'스케일업'};
-const GATE_MAP_TXT='단계 이름: 시장성·첫인상 = CPI 테스트, 지속성·수익성 = 폴리싱, 확장성 = 스케일업';
+const GATE_MAP_TXT='단계 이름: 시장성·첫인상 = CPI 테스트(광고 반응 시험), 지속성·수익성 = 폴리싱(다듬으며 재방문·수익 확인), 확장성 = 스케일업(광고비 키우기)';
 const RES_CRIT={D0PT:'플레이타임',ROAS7:'ROAS D7',ROAS30:'ROAS D30'};
 const upKind=up=>kindOfText((up.genre||'')+' '+(up.core||''));
 function resCrit(k,up){ const ck=RES_CRIT[k]||k; if(TEAM[ck]!=null&&TEAM[ck]!=='') return {v:+TEAM[ck],src:'우리 팀 기준'}; const pb=PUB[upKind(up)]; if(pb&&pb.v[ck]!=null) return {v:pb.v[ck],src:'공개 기준 · '+pb.name}; return null; }
