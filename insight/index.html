@@ -1076,7 +1076,7 @@ const NEXT_RE=/(폴리싱|다음 ?(단계|빌드|테스트)?|Phase ?\d|재테스
 const PER_RE=/^\s*[-*•]?\s*(소재\s*[A-Z0-9가-힣]|[A-Z](?![A-Za-z0-9]))/;
 const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 const KRW=1400;
-function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분').replace(/(?<![A-Za-z0-9])(D\d{1,2})(\s*(?:[:：=]|은|는|이|가)?\s*)(0?\.\d+)(?![\d.]|\s*%)/g,(m,a,b,c)=>a+b+(Math.round(parseFloat(c)*1000)/10)+'%').replace(/((?:CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?)(\d[\d,]*)\s*원/g,(m,a,b)=>a+'$'+(parseFloat(b.replace(/,/g,''))/KRW).toFixed(2)); text=text.replace(/(\d)\s*프로(?![가-힣A-Za-z])/g,'$1%').replace(/(?<![가-힣A-Za-z0-9])(?:첫\s*날|다음\s*날|1\s*일\s*(?:차|째)?)\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D1 $1%').replace(/(?<![가-힣A-Za-z0-9D])(\d{1,2})\s*일\s*(?:차|째)?\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D$1 $2%'); { const MK='((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))', V='\\s*\\$?([\\d.]+)\\s*(%|분)?', K='(?:킬|중단|접는)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?', G='(?:진행|통과)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?';
+function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분').replace(/(?<![A-Za-z0-9])(D\d{1,2})(\s*(?:[:：=]|은|는|이|가)?\s*)(0?\.\d+)(?![\d.]|\s*%)/g,(m,a,b,c)=>a+b+(Math.round(parseFloat(c)*1000)/10)+'%').replace(/((?:CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?)(\d[\d,]*)\s*원/g,(m,a,b)=>a+'$'+(parseFloat(b.replace(/,/g,''))/KRW).toFixed(2)); text=text.replace(/(\d[\d.]*)(\s*%|\s*분)?\s*에서\s*(\d[\d.]*)\s*(%|분)?\s*(?:으로|로)(?![가-힣])?/g,(m,a,u1,b,u2)=>`${a}${(u1||u2||'').trim()} → ${b}${(u2||u1||'').trim()} `).replace(/((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))\s*(?:이|가|은|는)?\s*(목표|기준)\s*(?:는|은)?\s*\$?(\d[\d.]*)\s*(%|분)?\s*(?:였|이었|인데|였는데|이었는데)\S*\s*(?:실제\s*)?\$?(\d[\d.]*)\s*(%|분)?/g,(m,k,w,a,u1,b,u2)=>`${k} ${b}${u2||u1||''} (${w} ${a}${u1||u2||''}) `).replace(/(\d)\s*프로(?![가-힣A-Za-z])/g,'$1%').replace(/(?<![가-힣A-Za-z0-9])(?:첫\s*날|다음\s*날|1\s*일\s*(?:차|째)?)\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D1 $1%').replace(/(?<![가-힣A-Za-z0-9D])(\d{1,2})\s*일\s*(?:차|째)?\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D$1 $2%'); { const MK='((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))', V='\\s*\\$?([\\d.]+)\\s*(%|분)?', K='(?:킬|중단|접는)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?', G='(?:진행|통과)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?';
     const fx=(mk,v,u,k,g)=>`${mk} ${v}${u||''}\n킬 기준: ${mk} ${k}${u||''}\n진행 기준: ${mk} ${g}${u||''}\n`;
     text=text.replace(new RegExp(MK+V+'\\s*\\(\\s*'+K+'\\s*[,/·]\\s*'+G+'\\s*\\)','g'),(m,mk,v,u,k,g)=>fx(mk,v,u,k,g))
       .replace(new RegExp(MK+V+'\\s*\\(\\s*'+G+'\\s*[,/·]\\s*'+K+'\\s*\\)','g'),(m,mk,v,u,g,k)=>fx(mk,v,u,k,g))
@@ -1096,7 +1096,7 @@ function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초
     if(cmp){ add(m,v,3,line,false); add(m,parseFloat(cmp[2]),0,line,true); continue; }
     const pre=line.slice(0,col), tp=Math.max(pre.lastIndexOf('목표'),pre.lastIndexOf('기준')), listT=tp>=0&&!/[.;→]\s|[.;→]$|\)/.test(pre.slice(tp).replace(/^(목표|기준)\s*\([^)]{0,12}\)/,''))&&!/대비|대조/.test(pre.slice(tp,tp+6));
     const kp=Math.max(...['킬 기준','킬기준','중단 기준','통과 기준','통과선','기준선','허들'].map(w=>pre.lastIndexOf(w))), isKill=kp>=0&&!/[.;→]\s|[.;→]$/.test(pre.slice(kp));
-    const lab=line.match(/^\s*[-*•]?\s*(킬|중단|드롭|접기|진행|통과|Go|Kill)[^:：\n]{0,8}[:：]/i), isT=!!lab||isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(?:\(\s*[+-]?\d[\d.]*\s*%?\s*\))?(?:를|을|이|가)?\s*(멈춤|멈추|넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표|(?:이하|이상|미만|초과|아래|위)(?:로|으로)\s*(?:나오|나와|내려|올라|떨어|맞추|잡)|[^\n]{0,10}(?:좋겠|목표|나와야|되어야|돼야|바람)|밑이면|밑으로|밑돌면|아래로|(?:이상|이하|초과|미만)(?=\s*(?:$|[+,/·)]|또는|그리고|and|or)))/.test(after);
+    const lab=line.match(/^\s*[-*•]?\s*(킬|중단|드롭|접기|진행|통과|Go|Kill)[^:：\n]{0,8}[:：]/i), isT=!!lab||isKill||listT||TGT_RE.test(x[0])||/[≤≥<>]/.test(x[0])||TGT_RE.test(before)||/^[%분일\s)]*(?:\(\s*[+-]?\d[\d.]*\s*%?\s*\))?(?:를|을|이|가)?\s*(멈춤|멈추|넘기|넘으면|넘어야|이상이면|이하면|넘거나|넘을|넘어가면|미만이면|아래면|이상 ?나오면|이하 ?나오면|이상이어야|이상\s*\(|이하\s*\(|초과|미만|되면|전엔|전에는|이상 ?목표|(?:이하|이상|미만|초과|아래|위)(?:로|으로)\s*(?:나오|나와|내려|올라|떨어|맞추|잡)|[^\n,;·()]{0,10}(?:좋겠|나와야|되어야|돼야|바람)|밑이면|밑으로|밑돌면|아래로|(?:이상|이하|초과|미만)(?=\s*(?:$|[+,/·)]|또는|그리고|and|or)))/.test(after);
     const lineNP=line.replace(/\([^)]*\)/g,''), clause=pre.split(/[,;]|\)\s/).pop(), refHere=/\([^)]*$/.test(pre)&&/(벤치|참고|이전|지난|과거|전작|평균|전\s*$)/.test(pre.slice(pre.lastIndexOf('(')))||/(벤치|참고|이전|지난|과거|전작|장르 ?평균)/.test(clause)||/^\s*[%분]?\s*\([^)]*\b전\)/.test(line.slice(end));
     const fake=PER_RE.test(line)&&/페이크|가짜 ?(장면|소재)|실제 ?게임에 ?없|게임에 없는|낚시/.test(line); if(fake){ (out._fake=out._fake||new Set()).add(line.trim().slice(0,30)); continue; }
     let w=DROP_RE.test(lineNP)?-9:(refHere||REF_RE.test(lineNP)||REFH_RE.test(head[li]))?-2:SUM_RE.test(lineNP)?2:PER_RE.test(line)?-1:0;
@@ -1327,13 +1327,13 @@ function pmCard(){ const ls=String(ST.pm||'').split('\n').map(l=>l.replace(/^[\s
    <div class="tdo2" style="margin-top:12px"><b>광고비를 쓰기 전, 손맛 점검 3가지</b>① 새 핵심 손동작을 안 써도 판을 깰 수 있지 않나요? (그 동작을 안 쓰고 해 본 결과와 비교)<br>② 효과(흔들림·소리)를 꺼도 똑같이 재미있다면, 손맛이 아직 약한 거예요<br>③ 사람 5명 중 절반 넘게 스스로 ‘한 판 더’를 누르나요?</div></div>`; }
 /* 쉽게 말하면: 비율을 '100명 중 몇 명', 돈을 '원'으로 바꿔 말하기 */
 function easyNum(k,v){ if(v==null) return ''; k=String(k);
-  if(/^CPI$/.test(k)) return `한 명 데려오는 데 약 ${(Math.round(v*1350/10)*10).toLocaleString()}원`;
+  if(/^CPI$/.test(k)) return `한 명 데려오는 데 약 ${(Math.round(v*KRW/10)*10).toLocaleString()}원`;
   if(/^IPM$/.test(k)) return `광고 1,000번 보여 주면 ${v}명이 설치`;
   if(/^CTR$/.test(k)) return `광고 100번에 ${v}번 눌러요`;
   const d=k.match(/^D(\d+)$/); if(d) return Number.isInteger(+v)?`100명이 깔면 ${d[1]==='1'?'다음 날':d[1]+'일째'} ${v}명이 다시 와요`:`1,000명이 깔면 ${d[1]==='1'?'다음 날':d[1]+'일째'} ${Math.round(v*10)}명이 다시 와요`;
   if(/플레이타임/.test(k)) return `하루에 ${v}분쯤 놀아요`;
   if(/ROAS/.test(k)) return `광고비 1만 원 쓰면 ${Math.round(v*100).toLocaleString()}원이 돌아와요`;
-  if(/LTV/.test(k)) return `한 명이 평생 약 ${(Math.round(v*1350/10)*10).toLocaleString()}원을 벌어 줘요`;
+  if(/LTV/.test(k)) return `한 명이 평생 약 ${(Math.round(v*KRW/10)*10).toLocaleString()}원을 벌어 줘요`;
   return ''; }
 function easyLog(g){ if(!g.fun.length&&!g.nf) return ''; const half=g.fun.filter(f=>f.n>=g.S/2).pop(), w=wallOf(g), top=(g.fails.find(f=>f[0]!=='이유 없음')||null), out=[];
   if(half) out.push(`10판 중 ${Math.round(half.n/g.S*10)}판은 레벨 ${half.lv}까지 가요`);
@@ -1555,7 +1555,7 @@ function tossResult(r){ const xs=todoItems(r), bad=P.filter(outBad), late=ST.sta
    ${trackCard()}
    ${(n=>n?`<div class="tcard tnote" style="margin-top:6px">메모 끝의 <b>‘보완’ 줄 ${n}개</b>는 도구가 넣은 제안이에요. 아직 팀이 정한 게 아니라서 질문은 그대로 남겨 뒀어요. 회의에서 정하면 ‘다시 입력하기’에서 그 줄의 ‘(제안)’을 지워 주세요.</div>`:'')(((ST.text.split('[보완 — 도구가 채운 줄]').slice(1).join('\n')).split('\n').filter(l=>/[:：]/.test(l))).length)}
    <div class="tkick nogl">‘${esc(ideaTitle(ST.text))}’ · ${esc(STG.find(x=>x[0]===ST.stage)[1])} 점검${ST.role?` · ${esc((ROLES2.find(x=>x[0]===ST.role)||[0,ST.role])[1])} 관점`:''}</div>
-   ${late?(nc=>{ const n0=installsOf(ST.text), nz=isHold, badA=nc.rows.filter(x=>x.ok===false), bad2=badA.filter(x=>!nz(x)).length, hold=nc.rows.filter(x=>x.ok!=null&&nz(x)).length; return `<h1 class="th1">${nc.miss.length&&!badA.length?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:!bad2&&hold?`숫자로 보면<br><em>판단 보류</em>예요 (표본 부족)`:`숫자로 보면<br><em>${bad2}개</em>가 기준 미달이에요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
+   ${late?(nc=>{ const n0=installsOf(ST.text), nz=isHold, badA=nc.rows.filter(x=>x.ok===false), bad2=badA.filter(x=>!nz(x)).length, hold=nc.rows.filter(x=>x.ok!=null&&nz(x)).length; const grayN=nc.rows.filter(x=>x.between).length; const okN=nc.rows.filter(x=>x.ok===true).length; return `<h1 class="th1">${!badA.length&&okN&&nc.miss.length?`읽은 <em>${okN}개</em>는<br>기준을 넘었어요`:grayN&&!badA.filter(x=>!x.between&&!nz(x)).length?`숫자로 보면<br><em>회색 구간</em>이에요`:grayN?`숫자로 보면<br><em>${bad2-grayN}개</em> 미달 · 회색 구간 ${grayN}개`:nc.miss.length&&!badA.length?`숫자 <em>${nc.miss.length}개</em>를<br>못 읽었어요`:!bad2&&hold?`숫자로 보면<br><em>판단 보류</em>예요 (표본 부족)`:`숫자로 보면<br><em>${bad2}개</em>가 기준 미달이에요`}</h1><p class="tsub">${nc.miss.length?`못 읽은 지표: <b>${nc.miss.map(esc).join(', ')}</b> — 아래 표에 직접 넣으면 바로 다시 판정해요. `:''}메모에 적힌 숫자를 기준과 비교하고, 같은 단계에서 멈춘 지난 프로젝트를 보여 드려요.</p>${insightNum(nc)}${stageResult()}`; })(numCheck(ST.text))
    :`<h1 class="th1">${xs.length?`회의 전에 <em>${xs.length}가지</em>만<br>같이 정해 볼까요?`:(pendList(ST.text).length?`메모에 ‘미정’이<br><em>${pendList(ST.text).length}개</em> 남아 있어요`:doneX.length?'남은 질문이<br>없어요':'자주 비던 칸은<br>다 적혀 있어요')}</h1>
    <p class="tsub">${xs.length?'지난 프로젝트들이 자주 비워 둔 칸 중, 이 메모에서 찾지 못한 것이에요.':pendList(ST.text).length?'자주 비던 칸은 메모에 있거나 이미 정했다고 표시했어요. 대신 메모에 ‘미정’이라고 적은 것부터 회의에서 정해 보세요.':(doneX.length?'‘이미 정했어요’로 넘긴 것도 포함이에요. ':'')+'좋은 아이디어라는 뜻은 아니에요. 지난 프로젝트들이 자주 비워 둔 칸(손맛 확인·돈 버는 방식·7일째 할 일 등)이 메모에 있는지만 봤어요.'}</p>
    ${xs.length?'':pendCard()}${xs.length?'':worryCard()}${genreQCard()}
@@ -2594,7 +2594,7 @@ function templateFor(no,date,stage){ return `# #${String(no).padStart(2,'0')} �
 - 없음`; }
 
 /* 키 없이 규칙으로: 줄마다 숫자 / 열린 질문 / 결정 / 메모로 나눔. 결정은 사람이 확인하기 전이라 [임시] */
-function ruleRefine(raw,no,date,stage){ const N=String(no).padStart(2,'0'), ls=String(raw).split('\n').map(l=>l.replace(/^(\s*([-*•·>#]+|\d{1,2}[.)](?!\d)))+\s*/,'').trim()).filter(l=>l.length>=2), dec=[], num=[], q=[], memo=[];
+function ruleRefine(raw,no,date,stage){ const N=String(no).padStart(2,'0'), ls=String(raw).split('\n').map(l=>l.replace(/^(\s*([-*•·>#]+|\d{1,2}[.)](?!\d)))+\s*/,'').trim()).filter(l=>l.length>=2), dec=[], num=[], q=[], memo=[], pr=[];
   const MK=METRICS_OK.slice().sort((a,b)=>b.length-a.length);
   ls.forEach(l=>{ const c=l.replace(/ · /g,', ').replace(/[{}]/g,'').replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,x,y)=>(+x+ +y/60).toFixed(1)+'분');
     if(/\d\s*(%|분|달러|\$)?\s*(안 ?되면|못 ?넘으면|미만이면|이하면|아래면|밑이면|넘으면|이상이면|넘기면|나오면)[^\n]{0,10}(접|킬|중단|드롭|포기|진행|가자|간다|스케일|넘어가)/.test(c)){ dec.push(`D${N}-${dec.length+1} [임시] 기준: ${c} · 이유: 메모에 이유 없음`); return; }
@@ -2604,14 +2604,16 @@ function ruleRefine(raw,no,date,stage){ const N=String(no).padStart(2,'0'), ls=S
       return k+' = '+pick[1].replace(/\s/g,''); }).filter(Boolean); if(ns.length&&/(블렌디드|blended|전체)/i.test(c)&&/소재/.test(c)) memo.push('소재별 값: '+c);
     if(ns.length){ ns.forEach(x=>{ if(!num.includes(x)) num.push(x); }); return; }
     { const DW=/정했|정함|확정|하기로|결정|가기로|로 ?간다|하자|가자|합의/, QW=/\?|미정|모르|확인 ?필요|정해야|고민|나중에|추후|보류/, ps=c.split(/\s*[,;]\s*|\s+(?:근데|다만|대신)\s+/).filter(x=>x.length>=2); if(ps.length>1&&ps.some(x=>DW.test(x)&&!QW.test(x))&&ps.some(x=>QW.test(x))){ ps.forEach(x=>{ if(QW.test(x)) q.push(/\?$/.test(x)?x:x+' — 언제 정할까요?'); else if(DW.test(x)) dec.push(`D${N}-${dec.length+1} [임시] ${x} · 이유: 메모에 이유 없음`); else memo.push(x); }); return; } }
+    if(/안 ?정했|못 ?정했|아직 ?(안|못)|정할게|정하겠|정해 ?볼게/.test(c)){ q.push(c.replace(/[.。]\s*$/,'')+(/(까지|이번 ?주|다음 ?주|내일)/.test(c)?'':' — 언제 정할까요?')); return; }
+    if(/(월|화|수|목|금|토|일)요일 ?까지|\d{1,2}\s*[\/월]\s*\d{1,2}\s*일?\s*까지|이번 ?주 ?(안|까지|중)|다음 ?주까지|내일까지|담당\s*[:：]/.test(c)&&!/\?/.test(c)){ const dl=(c.match(/((월|화|수|목|금|토|일)요일 ?까지|\d{1,2}\s*[\/월]\s*\d{1,2}\s*일?\s*까지|이번 ?주 ?(안|까지|중)|다음 ?주까지|내일까지)/)||[''])[0]; dec.push(`D${N}-${dec.length+1} [임시] ${c.replace(dl,'').trim()||c}${dl?` (기한: ${dl.replace(/까지$/,'').trim()})`:''} · 이유: 메모에 이유 없음`); return; }
     if(/나중에|추후|보류|미룸|미뤄|미루|후순위|일단 ?패스|TBD|다음에 ?(정|보)/.test(c)&&!/\?/.test(c)) { q.push(c.replace(/[.。]\s*$/,'')+' — 언제 다시 정할까요?'); return; }
     if(/\?|미정|모르|확인 ?필요|어떻게 ?할|정해야|고민/.test(c)) q.push(/미정$|필요$/.test(c)?c:c.replace(/\s*\?+$/,'')+'?');
-    else if(/정했|정함|확정|하기로|결정|가기로|로 ?간다|진행|합의|하자|가자/.test(c)) dec.push(`D${N}-${dec.length+1} [임시] ${c} · 이유: 메모에 이유 없음`);
+    else if(/정했|정함|확정|하기로|결정|가기로|로 ?간다|진행|합의|(하|가|만들|넣|빼|쓰|돌리|맞추|바꾸|줄이|늘리)자(?![가-힣])/.test(c)) dec.push(`D${N}-${dec.length+1} [임시] ${c} · 이유: 메모에 이유 없음`);
     else memo.push(c); });
   const tagMap=[[/광고 ?(소재|영상|컷)|소재|크리에이티브|CPI|IPM|CTR|광고비/,'#마케팅소재'],[/광고 ?(는|를|을)? ?(넣|안 ?넣|빼|뺄|위치|자리|빈도|횟수)|전면 ?광고|인터스티셜/,'#게임속광고'],[/D1|D7|리텐션|재방문/,'#리텐션'],[/수익|ARPDAU|ROAS|결제|광고 ?(위치|자리)|보상형|BM/,'#수익성'],[/스케일업|킬 ?기준|진행 ?기준|멈춤 ?기준|접는 ?기준/,'#멈춤기준'],[/일정|마감|주차|까지/,'#일정'],[/조작|손맛|핵심/,'#핵심기능'],[/장기|도감|목표|7일째|일주일|D7 ?할 ?일/,'#장기목표']];
   let tags=tagMap.filter(([r])=>r.test(raw)).map(x=>x[1]).filter(t=>TAGS_OK.includes(t)); ['#아이디어','#컨셉테스트'].forEach(t=>{ if(tags.length<2&&TAGS_OK.includes(t)&&!tags.includes(t)) tags.push(t); }); tags=tags.slice(0,5);
   const title=(ls[0]||'회의').replace(/[#]/g,'').slice(0,24), sec=a=>a.length?a.map(x=>'- '+x).join('\n'):'- 없음';
-  return `# #${N} ${title}\n- 날짜: ${date} · 단계: ${stage}\n- 태그: ${tags.join(' ')}\n\n## 결정\n${sec(dec)}\n\n## 숫자\n${sec(num)}\n\n## 약속\n- 없음\n\n## 열린 질문\n${sec(q)}\n\n## 메모\n${sec(memo)}`; }
+  return `# #${N} ${title}\n- 날짜: ${date} · 단계: ${stage}\n- 태그: ${tags.join(' ')}\n\n## 결정\n${sec(dec)}\n\n## 숫자\n${sec(num)}\n\n## 약속\n${sec(pr)}\n\n## 열린 질문\n${sec(q)}\n\n## 메모\n${sec(memo)}`; }
 /* ── 결과 입력: 관문(시장성→첫인상→지속성→수익성→확장성)마다 보는 지표를 정해 두고, 기준과 바로 비교.
    단계 이름과 키는 프로젝트 상태값(market·first·retention·monetize·scale)과 같아서, 미달이면 '여기서 멈춤'으로 바로 이어짐.
    기준: 팀 기준(성공 기준 입력) → 없으면 공개 기준(장르별) → 없으면 판정 안 함 */
