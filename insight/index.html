@@ -158,7 +158,7 @@ nav.tabs button.cta.cta2{background:#fff;color:var(--accent);box-shadow:inset 0 
 
 @media(max-width:720px){
  .top{padding:0 12px}.bar{flex-wrap:wrap;gap:4px;padding-top:8px}.brand b{font-size:15px}
- nav.tabs button.cta{order:-1;margin:6px 4px 6px 0;padding:7px 11px}nav.tabs{flex-wrap:wrap;width:100%;flex:0 0 100%;row-gap:0}nav.tabs .menu{order:9}
+ nav.tabs button.cta{order:8;margin:6px 4px 6px 0;padding:7px 11px}nav.tabs{flex-wrap:wrap;width:100%;flex:0 0 100%;row-gap:0}nav.tabs .menu{order:9}
  nav.tabs button{padding:9px 9px 8px;font-size:13.5px}nav.tabs .grow{display:none}nav.tabs button.cta{padding:6px 10px;margin-left:4px}
  .menu{position:static}.mlist{right:8px;left:auto;top:auto}
  main{padding:10px 10px 50px}.notice{font-size:12px}
@@ -1076,7 +1076,7 @@ const NEXT_RE=/(폴리싱|다음 ?(단계|빌드|테스트)?|Phase ?\d|재테스
 const PER_RE=/^\s*[-*•]?\s*(소재\s*[A-Z0-9가-힣]|[A-Z](?![A-Za-z0-9]))/;
 const TGT_RE=/목표|기준|컷|허들|KPI|통과선|허용/;
 const KRW=1400;
-function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분').replace(/((?:CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?)(\d[\d,]*)\s*원/g,(m,a,b)=>a+'$'+(parseFloat(b.replace(/,/g,''))/KRW).toFixed(2)); text=text.replace(/(\d)\s*프로(?![가-힣A-Za-z])/g,'$1%').replace(/(?<![가-힣A-Za-z0-9])(?:첫\s*날|다음\s*날|1\s*일\s*(?:차|째)?)\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D1 $1%').replace(/(?<![가-힣A-Za-z0-9D])(\d{1,2})\s*일\s*(?:차|째)?\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D$1 $2%'); { const MK='((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))', V='\\s*\\$?([\\d.]+)\\s*(%|분)?', K='(?:킬|중단|접는)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?', G='(?:진행|통과)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?';
+function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초/g,(m,a,b)=>(+a+ +b/60).toFixed(1)+'분').replace(/(?<![A-Za-z0-9])(D\d{1,2})(\s*(?:[:：=]|은|는|이|가)?\s*)(0?\.\d+)(?![\d.]|\s*%)/g,(m,a,b,c)=>a+b+(Math.round(parseFloat(c)*1000)/10)+'%').replace(/((?:CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?)(\d[\d,]*)\s*원/g,(m,a,b)=>a+'$'+(parseFloat(b.replace(/,/g,''))/KRW).toFixed(2)); text=text.replace(/(\d)\s*프로(?![가-힣A-Za-z])/g,'$1%').replace(/(?<![가-힣A-Za-z0-9])(?:첫\s*날|다음\s*날|1\s*일\s*(?:차|째)?)\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D1 $1%').replace(/(?<![가-힣A-Za-z0-9D])(\d{1,2})\s*일\s*(?:차|째)?\s*(?:리텐션|잔존율?|재방문율?)?\s*[:：]?\s*(\d[\d.]*)\s*%/g,'D$1 $2%'); { const MK='((?<![A-Za-z0-9])(?:CPI|IPM|CTR|D\\d{1,2}|플레이타임|LTV)(?![A-Za-z0-9]))', V='\\s*\\$?([\\d.]+)\\s*(%|분)?', K='(?:킬|중단|접는)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?', G='(?:진행|통과)(?:\\s*기준|\\s*선)?\\s*[:：]?\\s*\\$?([\\d.]+)\\s*(?:%|분)?';
     const fx=(mk,v,u,k,g)=>`${mk} ${v}${u||''}\n킬 기준: ${mk} ${k}${u||''}\n진행 기준: ${mk} ${g}${u||''}\n`;
     text=text.replace(new RegExp(MK+V+'\\s*\\(\\s*'+K+'\\s*[,/·]\\s*'+G+'\\s*\\)','g'),(m,mk,v,u,k,g)=>fx(mk,v,u,k,g))
       .replace(new RegExp(MK+V+'\\s*\\(\\s*'+G+'\\s*[,/·]\\s*'+K+'\\s*\\)','g'),(m,mk,v,u,g,k)=>fx(mk,v,u,k,g))
@@ -1140,7 +1140,7 @@ function readMetrics(text){ text=String(text).replace(/(\d+)\s*분\s*(\d+)\s*초
   return out; }
 function pastAt(k){ const key={CPI:'CPI',IPM:'IPM',D1:'D1',D7:'D7',플레이타임:'플레이타임',ROAS:'ROAS30',LTV:'LTV'}[k]; if(!key) return null; const v=P.map(p=>p.metrics[key]).filter(x=>x!=null).sort((a,b)=>a-b); if(!v.length) return null; return {med:v[Math.floor(v.length/2)],n:v.length}; }
 const CORE={cpi:['CPI','IPM','D1','플레이타임'],pol:['CPI','D1','D7','플레이타임'],scale:['CPI','D7','ROAS','CPI 상승']};
-function numCheck(text){ let topDep=null; const M=readMetrics(text), rows=[], warn=/(CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?\d[\d,]*\s*원/.test(text)?[`원화로 적은 금액은 1달러 = ${KRW.toLocaleString()}원으로 바꿔 달러 기준과 비교했어요. 환율이 다르면 메모에 달러로 적어 주세요.`]:[], pv=pjPrev().filter(x=>STG.findIndex(s=>s[0]===x.k)<STG.findIndex(s=>s[0]===ST.stage)), PM=pv.length?readMetrics(pv.map(x=>x.t).join('\n')):{};
+function numCheck(text){ let topDep=null; const M=readMetrics(text), rows=[], warn=[...(/(CPI|LTV|ARPDAU|ARPU)[^\n\d$]{0,6}?\d[\d,]*\s*원/.test(text)?[`원화로 적은 금액은 1달러 = ${KRW.toLocaleString()}원으로 바꿔 달러 기준과 비교했어요. 환율이 다르면 메모에 달러로 적어 주세요.`]:[]),...(/(?<!D\d{1,2}\s*)ROAS(?!\s*D\d)[^\n\dD]{0,6}\d/i.test(text)&&!/D\d{1,2}\s*ROAS|ROAS\s*\(?\s*D\d/i.test(text)?['ROAS는 며칠째 값인지에 따라 기준이 달라서, 7일째·30일째처럼 날짜를 붙여 적은 값만 판정해요.']:[])], pv=pjPrev().filter(x=>STG.findIndex(s=>s[0]===x.k)<STG.findIndex(s=>s[0]===ST.stage)), PM=pv.length?readMetrics(pv.map(x=>x.t).join('\n')):{};
   Object.keys(M).forEach(k=>{ const q=PM[k]; if(!q) return; if(M[k].tgt==null&&q.tgt!=null){ M[k].tgt=q.tgt; M[k].tkind=q.tkind; M[k].tgts=q.tgts; M[k].tprev=true; } if(q.val!=null) M[k].prev=q.val; });
   (CORE[ST.stage]||[]).forEach(k=>{ if(!M[k]) M[k]={m:MET.find(m=>m.k===k),val:null,tgt:null,cand:[],miss:true}; });
   Object.keys(ST.val).forEach(k=>{ if(M[k]&&ST.val[k]!=null){ M[k].read=M[k].val; M[k].val=ST.val[k]; M[k].edited=true; } });
